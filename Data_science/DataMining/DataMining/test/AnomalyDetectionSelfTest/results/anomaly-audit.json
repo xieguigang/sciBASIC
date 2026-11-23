@@ -1,0 +1,98 @@
+﻿{
+  "captures": {
+  },
+  "failureCount": 0,
+  "records": [
+    {
+      "time": "2026-12-06T13:53:21.436",
+      "kind": "Mark",
+      "level": "infom",
+      "expression": null,
+      "message": "1. 算法注册与名称解析",
+      "sourceFile": "g:\\pixelArtist\\src\\framework\\Data_science\\DataMining\\DataMining\\test\\AnomalyDetectionSelfTest\\Program.vb",
+      "line": 31,
+      "member": "Main",
+      "threadId": 2,
+      "elapsedMs": 0,
+      "succeeded": true
+    },
+    {
+      "time": "2026-12-06T13:53:21.564",
+      "kind": "Mark",
+      "level": "infom",
+      "expression": null,
+      "message": "2. 八种算法输出契约",
+      "sourceFile": "g:\\pixelArtist\\src\\framework\\Data_science\\DataMining\\DataMining\\test\\AnomalyDetectionSelfTest\\Program.vb",
+      "line": 34,
+      "member": "Main",
+      "threadId": 2,
+      "elapsedMs": 0,
+      "succeeded": true
+    },
+    {
+      "time": "2026-12-06T13:53:21.596",
+      "kind": "Mark",
+      "level": "infom",
+      "expression": null,
+      "message": "3. 离群点排名与标签数量",
+      "sourceFile": "g:\\pixelArtist\\src\\framework\\Data_science\\DataMining\\DataMining\\test\\AnomalyDetectionSelfTest\\Program.vb",
+      "line": 39,
+      "member": "Main",
+      "threadId": 2,
+      "elapsedMs": 0,
+      "succeeded": true
+    },
+    {
+      "time": "2026-12-06T13:53:21.606",
+      "kind": "Mark",
+      "level": "infom",
+      "expression": null,
+      "message": "4. 统一入口与直接调用一致性",
+      "sourceFile": "g:\\pixelArtist\\src\\framework\\Data_science\\DataMining\\DataMining\\test\\AnomalyDetectionSelfTest\\Program.vb",
+      "line": 42,
+      "member": "Main",
+      "threadId": 2,
+      "elapsedMs": 0,
+      "succeeded": true
+    },
+    {
+      "time": "2026-12-06T13:53:21.607",
+      "kind": "Mark",
+      "level": "infom",
+      "expression": null,
+      "message": "5. NumericTable 适配与 JSON 输出",
+      "sourceFile": "g:\\pixelArtist\\src\\framework\\Data_science\\DataMining\\DataMining\\test\\AnomalyDetectionSelfTest\\Program.vb",
+      "line": 45,
+      "member": "Main",
+      "threadId": 2,
+      "elapsedMs": 0,
+      "succeeded": true
+    },
+    {
+      "time": "2026-12-06T13:53:21.636",
+      "kind": "Mark",
+      "level": "infom",
+      "expression": null,
+      "message": "6. 随机种子可重复性",
+      "sourceFile": "g:\\pixelArtist\\src\\framework\\Data_science\\DataMining\\DataMining\\test\\AnomalyDetectionSelfTest\\Program.vb",
+      "line": 48,
+      "member": "Main",
+      "threadId": 2,
+      "elapsedMs": 0,
+      "succeeded": true
+    },
+    {
+      "time": "2026-12-06T13:53:21.645",
+      "kind": "Mark",
+      "level": "infom",
+      "expression": null,
+      "message": "7. 参数边界检查",
+      "sourceFile": "g:\\pixelArtist\\src\\framework\\Data_science\\DataMining\\DataMining\\test\\AnomalyDetectionSelfTest\\Program.vb",
+      "line": 51,
+      "member": "Main",
+      "threadId": 2,
+      "elapsedMs": 0,
+      "succeeded": true
+    }
+  ]
+}
