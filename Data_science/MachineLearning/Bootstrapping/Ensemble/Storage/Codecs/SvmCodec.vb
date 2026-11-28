@@ -298,8 +298,8 @@ Namespace Ensemble.Persistence
         Private Shared Function RestoreParameter(manifest As ModelManifest) As SvmParameter
             Dim parameter As New SvmParameter()
 
-            Dim svmType As Microsoft.VisualBasic.MachineLearning.SVM.SvmType
-            Dim kernelType As Microsoft.VisualBasic.MachineLearning.SVM.KernelType
+            Dim svmType As Global.Microsoft.VisualBasic.MachineLearning.SVM.SvmType
+            Dim kernelType As Global.Microsoft.VisualBasic.MachineLearning.SVM.KernelType
             Dim text As String = Nothing
 
             If manifest.parameters IsNot Nothing AndAlso manifest.parameters.TryGetValue("svmType", text) Then
