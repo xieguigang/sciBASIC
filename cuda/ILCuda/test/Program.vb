@@ -117,6 +117,8 @@ Module Program
         Public Property ShowSource As Boolean = True
         ''' <summary>il 命令是否打印原始 IL 与基本块结构</summary>
         Public Property DumpIl As Boolean = False
+        ''' <summary>audit 命令的报告输出目录（默认 audit）</summary>
+        Public Property ReportDir As String = "audit"
     End Class
 
     Function Main(args As String()) As Integer
@@ -155,6 +157,8 @@ Module Program
                 Return RunIlCompare(options)
             Case "demo"
                 Return RunDemo(options)
+            Case "audit"
+                Return RunAudit(options)
             Case Else
                 Console.WriteLine($"未知命令: {options.Command}")
                 PrintHelp()
@@ -255,6 +259,24 @@ Module Program
         Console.WriteLine()
         Console.WriteLine($"  共 {KernelCatalog.All().Count} 个内核。")
         Return 0
+    End Function
+
+    ''' <summary>
+    ''' 新增内核的 CPU / GPU 对拍审计，结果通过 DebugAudit 生成结构化报告。
+    ''' </summary>
+    Private Function RunAudit(options As CliOptions) As Integer
+        ConsoleReporter.PrintTitle("新增内核审计（排序 / 随机数 / 线性代数 / 批量求解）")
+
+        Call Audit.AuditRunner.Setup(options.CpuOnly, options.DeviceOrdinal,
+                                     options.NvrtcPath, options.ImagePath,
+                                     options.ForceImage, options.ReportDir)
+
+        Call Audit.SortAudit.Run()
+        Call Audit.RngAudit.Run()
+        Call Audit.LinalgAudit.Run()
+        Call Audit.SolveAudit.Run()
+
+        Return Audit.AuditRunner.Flush()
     End Function
 
     Private Function RunSelfTest(options As CliOptions) As Integer
@@ -517,6 +539,8 @@ Module Program
                     options.Elements = Integer.Parse(value)
                 Case "preview"
                     options.Preview = Integer.Parse(value)
+                Case "out", "report"
+                    options.ReportDir = value
                 Case "cpu-only"
                     options.CpuOnly = True
                 Case "no-ast"
@@ -559,6 +583,7 @@ Module Program
         Console.WriteLine("  ILCuda.Demo emit-kernels <dir>       导出参与编译的 CUDA 内核源码")
         Console.WriteLine("  ILCuda.Demo il                       IL 反编译：AST 伪代码 + 生成的 .cu + 解释求值自检（不需要 GPU）")
         Console.WriteLine("  ILCuda.Demo il-compare               GPU 上对比「IL 生成内核」与手写 metrics.cu 的结果")
+        Console.WriteLine("  ILCuda.Demo audit [--out <dir>]      新增内核（排序/RNG/分解/批量求解）的 CPU-GPU 对拍审计")
         Console.WriteLine("  ILCuda.Demo help                     显示本帮助")
         Console.WriteLine()
         Console.WriteLine("常用参数:")
@@ -576,6 +601,7 @@ Module Program
         Console.WriteLine("  --no-source     il 命令不打印生成的 CUDA 源码")
         Console.WriteLine("  --async         用页锁定内存 + 独立流跑异步流水线")
         Console.WriteLine("  --force-image   跳过镜像/驱动版本兼容性预检（仅供调试，可能崩溃）")
+        Console.WriteLine("  --out <dir>     audit 命令的报告输出目录（默认 audit）")
         Console.WriteLine()
         Console.WriteLine("示例:")
         Console.WriteLine("  ILCuda.Demo demo --rows 1024 --cols 512")
