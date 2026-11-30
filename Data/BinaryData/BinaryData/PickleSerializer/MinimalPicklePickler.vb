@@ -750,9 +750,9 @@ Namespace Pickle
         '''   - 使用补码表示负数
         '''   - 如果最高字节的最高位与符号不一致，需要额外的符号字节
         ''' </summary>
-        ''' <summary>
+        ''' <remarks>
         ''' 每个线程复用的 8 字节暂存区。
-        ''' </summary>
+        ''' </remarks>>
         <ThreadStatic>
         Private Shared _tlsScratch As Byte()
 

@@ -664,6 +664,7 @@ Namespace Pickle
             Return done
         End Function
 
+        ''' <summary>
         ''' 读取一行文本（以 LF 换行符结尾）。协议0使用换行符作为分隔符。
         ''' </summary>
         Private Shared Function ReadLine(reader As BinaryReader) As String
