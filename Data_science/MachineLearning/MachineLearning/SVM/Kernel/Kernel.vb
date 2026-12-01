@@ -61,8 +61,7 @@ Imports std = System.Math
 
 Namespace SVM
 
-    Friend MustInherit Class Kernel
-        Implements IQMatrix
+    Friend MustInherit Class Kernel : Implements IQMatrix
 
         Private _x As Node()()
         Private _xSquare As Double()
