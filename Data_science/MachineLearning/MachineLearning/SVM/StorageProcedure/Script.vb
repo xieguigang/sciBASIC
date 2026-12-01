@@ -2,6 +2,11 @@
 
     Public Module Script
 
+        ''' <summary>
+        ''' Parse the <see cref="KernelType"/> from the script term input
+        ''' </summary>
+        ''' <param name="name"></param>
+        ''' <returns></returns>
         Public Function getKernel(name As String) As KernelType
             If name Is Nothing Then
                 Return KernelType.RBF
