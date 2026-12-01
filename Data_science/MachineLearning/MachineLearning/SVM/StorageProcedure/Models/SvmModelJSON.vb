@@ -313,8 +313,26 @@ Namespace SVM.StorageProcedure
             Return New SVMModel With {
                 .factors = New ClassEncoder(factors),
                 .model = model.CreateModel,
-                .transform = If(rangeTransform Is Nothing, gaussianTransform.GetTransform, rangeTransform.GetTransform)
+                .transform = CreateTransform()
             }
+        End Function
+
+        ''' <summary>
+        ''' Restore the feature transform of the model.
+        ''' </summary>
+        ''' <returns>
+        ''' A <see cref="RangeTransform"/> or <see cref="GaussianTransform"/>, or 
+        ''' <c>Nothing</c> when the stored model has no transform (the model was trained
+        ''' on un-scaled features, which is allowed and produces sparse-compatible models).
+        ''' </returns>
+        Private Function CreateTransform() As IRangeTransform
+            If rangeTransform IsNot Nothing Then
+                Return rangeTransform.GetTransform
+            ElseIf gaussianTransform IsNot Nothing Then
+                Return gaussianTransform.GetTransform
+            Else
+                Return Nothing
+            End If
         End Function
 
     End Class
