@@ -500,14 +500,15 @@ Public Module PathExtensions
     <Extension>
     Public Function NormalizePathString(str$,
                                         Optional alphabetOnly As Boolean = True,
-                                        Optional replacement As String = "_") As String
+                                        Optional replacement As String = "_",
+                                        Optional niceName As Boolean = False) As String
 
-        Return NormalizePathString(str, replacement, alphabetOnly)
+        Return NormalizePathString(str, replacement, alphabetOnly, niceName:=niceName)
     End Function
 
     <ExportAPI("NormalizePathString")>
     <Extension>
-    Public Function NormalizePathString(str$, normAs As String, Optional alphabetOnly As Boolean = True) As String
+    Public Function NormalizePathString(str$, normAs As String, Optional alphabetOnly As Boolean = True, Optional niceName As Boolean = True) As String
         Dim sb As New StringBuilder(str)
 
         For Each ch As Char In ILLEGAL_FILENAME_CHARACTERS
@@ -520,7 +521,14 @@ Public Module PathExtensions
             Next
         End If
 
-        Return sb.ToString
+        If niceName Then
+            Call sb.Replace(" " & normAs, normAs)
+            Call sb.Replace(normAs & " ", normAs)
+
+            Return sb.ToString.StringReplace("\s+", " ")
+        Else
+            Return sb.ToString
+        End If
     End Function
 
     Const PathTooLongException =
