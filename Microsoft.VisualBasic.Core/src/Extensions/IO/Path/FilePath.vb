@@ -116,7 +116,7 @@ Namespace FileIO.Path
             If filepath.EndsWith("/"c) OrElse filepath.EndsWith("\"c) Then
                 IsDirectory = True
             End If
-            If filepath.StartsWith("/"c) OrElse filepath.StartsWith("\"c) Then
+            If System.IO.Path.IsPathRooted(filepath) Then
                 IsAbsolutePath = True
             End If
 

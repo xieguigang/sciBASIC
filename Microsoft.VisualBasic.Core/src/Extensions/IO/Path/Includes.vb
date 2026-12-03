@@ -66,10 +66,10 @@ Namespace FileIO.Path
     ''' </summary>
     Public Class Includes
 
-        Dim __innerDIRs As List(Of String)
+        Dim innerDirs As List(Of String)
 
-        Sub New(ParamArray DIR As String())
-            __innerDIRs = New List(Of String)(DIR)
+        Sub New(ParamArray dirs As String())
+            innerDirs = New List(Of String)(dirs)
         End Sub
 
         ''' <summary>
@@ -77,7 +77,7 @@ Namespace FileIO.Path
         ''' </summary>
         ''' <param name="DIR"></param>
         Public Sub Add(DIR As String)
-            __innerDIRs += DIR
+            innerDirs += DIR
         End Sub
 
         ''' <summary>
@@ -86,7 +86,7 @@ Namespace FileIO.Path
         ''' <param name="relPath"></param>
         ''' <returns></returns>
         Public Function GetPath(relPath As String) As String
-            For Each DIR As String In __innerDIRs
+            For Each DIR As String In innerDirs
                 Dim path As String = DIR & "/" & relPath
                 path = FileIO.FileSystem.GetFileInfo(path).FullName
                 If path.FileExists Then
@@ -98,7 +98,7 @@ Namespace FileIO.Path
         End Function
 
         Public Overrides Function ToString() As String
-            Return "Searchs in directories: " & __innerDIRs.GetJson
+            Return "Searchs in directories: " & innerDirs.GetJson
         End Function
     End Class
 End Namespace
