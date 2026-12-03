@@ -267,7 +267,7 @@ Re0:
         End If
 
 #If DEBUG Then
-        Call html.SaveTo($"{App.AppSystemTemp}/{App.PID}/{url.NormalizePathString}.html")
+        Call html.SaveTo($"{App.AppSystemTemp}/{App.PID}/{url.SanitizeFileName}.html")
 #End If
         Return New WebResponseResult With {
             .url = url,
