@@ -496,17 +496,17 @@ Public Module PathExtensions
     <ExportAPI("NormalizePathString")>
     <MethodImpl(MethodImplOptions.AggressiveInlining)>
     <Extension>
-    Public Function NormalizePathString(str$,
-                                        Optional alphabetOnly As Boolean = True,
-                                        Optional replacement As String = "_",
-                                        Optional niceName As Boolean = False) As String
+    Public Function SanitizeFileName(str$,
+                                     Optional alphabetOnly As Boolean = True,
+                                     Optional replacement As String = "_",
+                                     Optional niceName As Boolean = False) As String
 
-        Return NormalizePathString(str, replacement, alphabetOnly, niceName:=niceName)
+        Return SanitizeFileName(str, replacement, alphabetOnly, niceName:=niceName)
     End Function
 
     <ExportAPI("NormalizePathString")>
     <Extension>
-    Public Function NormalizePathString(str$, normAs As String, Optional alphabetOnly As Boolean = True, Optional niceName As Boolean = True) As String
+    Public Function SanitizeFileName(str$, normAs As String, Optional alphabetOnly As Boolean = True, Optional niceName As Boolean = True) As String
         Dim sb As New StringBuilder(str)
 
         For Each ch As Char In ILLEGAL_FILENAME_CHARACTERS
@@ -541,7 +541,8 @@ Public Module PathExtensions
     ''' System.IO.PathTooLongException: The specified path, file name, or both are too long.
     ''' The fully qualified file name must be less than 260 characters, and the directory name must be less than 248 characters.
     ''' </remarks>
-    <Extension> Public Function Long2Short(path As String, <CallerMemberName> Optional caller As String = "") As String
+    <Extension>
+    Public Function Long2Short(path As String, <CallerMemberName> Optional caller As String = "") As String
         Dim parent As String = path.ParentPath
         Dim DIRTokens As String() = parent.Replace("\", "/").Split("/"c)
         ' 请注意，由于path参数可能是相对路径，所以在这里DIRname和name要分开讨论
