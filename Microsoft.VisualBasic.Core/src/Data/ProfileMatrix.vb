@@ -23,7 +23,7 @@ Namespace ComponentModel.DataSourceModel
 
         Default Public ReadOnly Property Item(name As String) As Dictionary(Of String, Integer)
             Get
-                Return counts(name)
+                Return counts.TryGetValue(name)
             End Get
         End Property
 
