@@ -387,7 +387,7 @@ Friend Module DebugAuditSelfTest
 
         Call DebugAudit.Reset()
 
-        Call DebugAudit.Capture("alpha", "quote"" inside")
+        Call DebugAudit.Capture("alpha", CObj("quote"" inside"))
         Call DebugAudit.Capture("beta", 12.5)
         Call DebugAudit.Mark("checkpoint")
         Call DebugAudit.Check(1 = 2)
