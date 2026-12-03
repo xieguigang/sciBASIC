@@ -22,7 +22,7 @@ Namespace FileIO
         '''  + c/a.txt
         '''  + d/d.txt
         '''  
-        ''' Dim dir As New Glob(".")
+        ''' Dim dir As New Glob("/")
         ''' Dim files As Dictionary(Of String, String) = dir.GlobFiles("a.txt")
         ''' Dim dump As String = files.GetJson
         ''' 
@@ -63,7 +63,7 @@ Namespace FileIO
         '''  - d.json
         '''  - e.txt
         '''  
-        ''' Dim dir As New Glob(".")
+        ''' Dim dir As New Glob("/")
         ''' Dim files As Dictionary(Of String, String) = dir.GlobTopFiles("*.txt")
         ''' Dim dump As String = files.GetJson
         ''' 
