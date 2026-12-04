@@ -108,6 +108,9 @@ Public Class HistogramPlot
         MyBase.New(g, theme)
     End Sub
 
+    Sub New()
+    End Sub
+
     Protected Overrides Sub PlotInternal(ByRef g As IGraphics, canvas As GraphicsRegion)
         Dim sources = ResolveSources()
 
