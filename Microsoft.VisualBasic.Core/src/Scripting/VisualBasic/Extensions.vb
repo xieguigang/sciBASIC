@@ -80,7 +80,7 @@ Namespace Scripting.SymbolBuilder.VBLanguage
         ''' <returns></returns>
         <MethodImpl(MethodImplOptions.AggressiveInlining)>
         Public Function AsVBIdentifier(key As String) As String
-            Return key.NormalizePathString(alphabetOnly:=True).Replace(" ", "_")
+            Return key.SanitizeFileName(alphabetOnly:=True).Replace(" ", "_")
         End Function
 
         ''' <summary>

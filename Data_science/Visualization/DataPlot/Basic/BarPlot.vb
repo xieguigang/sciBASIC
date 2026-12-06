@@ -145,6 +145,9 @@ Public Class BarPlot : Inherits PlotEngine
         MyBase.New(g, theme)
     End Sub
 
+    Sub New()
+    End Sub
+
     Protected Overrides Sub PlotInternal(ByRef g As IGraphics, canvas As GraphicsRegion)
         If Serials IsNot Nothing AndAlso Serials.Length > 0 Then
             DrawCustomSerials()

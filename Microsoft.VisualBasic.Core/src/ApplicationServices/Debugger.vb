@@ -81,6 +81,7 @@ Imports Microsoft.VisualBasic.Scripting.Runtime
 <Assembly: InternalsVisibleTo("REnv")>
 <Assembly: InternalsVisibleTo("R#")>
 <Assembly: InternalsVisibleTo("Microsoft.VisualBasic.Data.visualize.Network.Visualizer")>
+<Assembly: InternalsVisibleTo("FullTextBuffer")>
 
 ''' <summary>
 ''' Debugger helper module for VisualBasic Enterprises System.
@@ -218,12 +219,58 @@ Public Module VBDebugger
         Call log(msg, "warning", AnsiColor.BrightYellow, MSG_TYPES.WRN, mute, "")
     End Sub
 
+    ''' <summary>
+    ''' 进程信息采样的同步锁。<see cref="Process.Refresh"/> 与 <see cref="Process.Threads"/>
+    ''' 既慢又不是线程安全的：并发调用会抛出 NullReferenceException（多线程训练时踩到过）。
+    ''' </summary>
+    Private ReadOnly processSync As New Object()
+
+    ''' <summary>进程信息采样的缓存有效期（毫秒）</summary>
+    Private Const ProcessInfoCacheMs As Integer = 1000
+
+    Private processInfoCache As String = Nothing
+    Private processInfoTime As Long = 0
+
+    ''' <summary>
+    ''' 采样当前进程的内存与线程数；失败时返回 "n/a" 而不是抛出异常。
+    ''' </summary>
+    ''' <remarks>
+    ''' 结果缓存 1 秒：<see cref="Process.Refresh"/> 会重新枚举整个进程的线程集合，
+    ''' 在几十个线程并发的训练场景下，每次日志都重新采样会变成明显的瓶颈。
+    ''' </remarks>
+    Private Function ProcessInfo() As String
+        SyncLock processSync
+            Dim now As Long = Environment.TickCount64
+
+            If processInfoCache IsNot Nothing AndAlso (now - processInfoTime) < ProcessInfoCacheMs Then
+                Return processInfoCache
+            End If
+
+            Try
+                Static p As Process = Process.GetCurrentProcess
+
+                Call p.Refresh()
+
+                processInfoCache = $"{StringFormats.Lanudry(p.WorkingSet64)}, {p.Threads.Count} threads"
+            Catch ex As Exception
+                processInfoCache = "n/a"
+            End Try
+
+            processInfoTime = now
+
+            Return processInfoCache
+        End SyncLock
+    End Function
+
     <Extension>
     Public Sub debug(msg As String, Optional mute As Boolean = False)
-        Static p As Process = Process.GetCurrentProcess
+        ' 先判断静默再采样进程信息：静默时完全跳过 Refresh/Threads 的采样开销，
+        ' 避免多线程训练下被日志采样拖慢甚至抛异常
+        If mute OrElse m_mute Then
+            Return
+        End If
 
-        Call p.Refresh()
-        Call log(msg, $"debug[{StringFormats.Lanudry(p.WorkingSet64)}, {p.Threads.Count} threads]", AnsiColor.Green, MSG_TYPES.DEBUG, mute, "")
+        Call log(msg, $"debug[{ProcessInfo()}]", AnsiColor.Green, MSG_TYPES.DEBUG, mute, "")
     End Sub
 
     <Extension>

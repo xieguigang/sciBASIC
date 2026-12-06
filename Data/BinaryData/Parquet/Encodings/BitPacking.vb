@@ -2,7 +2,9 @@ Option Strict On
 Option Explicit On
 Option Infer On
 
+Imports System.Buffers.Binary
 Imports System.IO
+Imports BufferPool = Microsoft.VisualBasic.Data.IO.BufferPool
 
 Namespace Encodings
 
@@ -206,49 +208,81 @@ Namespace Encodings
 
         Private Sub WriteRunValue(stream As Stream, value As Integer, bitWidth As Integer)
             Dim bytes As Integer = (bitWidth + 7) \ 8
-            Dim buffer As Byte() = BitConverter.GetBytes(value)
 
-            If Not BitConverter.IsLittleEndian Then
-                Array.Reverse(buffer)
+            If bytes <= 0 Then
+                Return
             End If
 
-            Call stream.Write(buffer, 0, bytes)
+            ' 复用线程静态暂存区写入小端字节序，再按有效字节数输出，
+            ' 避免 BitConverter.GetBytes 的数组分配（VB 没有 stackalloc 关键字）
+            Dim buffer As Byte() = ByteWriter.ScratchOf(4)
+
+            BinaryPrimitives.WriteInt32LittleEndian(buffer.AsSpan(0, 4), value)
+            stream.Write(buffer, 0, System.Math.Min(bytes, 4))
         End Sub
 
         Private Function ReadRunValue(reader As ByteReader, bitWidth As Integer) As Integer
             Dim bytes As Integer = (bitWidth + 7) \ 8
-            Dim buffer As Byte() = reader.ReadBytes(bytes)
-            Dim full As Byte() = New Byte(3) {}
 
-            System.Buffer.BlockCopy(buffer, 0, full, 0, bytes)
-
-            If Not BitConverter.IsLittleEndian Then
-                Array.Reverse(full)
+            If bytes <= 0 Then
+                Return 0
             End If
 
-            Return BitConverter.ToInt32(full, 0)
+            ' 直接从页缓冲的目标位置读取：不再经过 ReadBytes 的临时数组，也不再补齐出一份 4 字节数组
+            Dim start As Integer = reader.Position
+            Call reader.Skip(bytes)
+
+            Dim data As Byte() = reader.Data
+            Dim value As Integer = 0
+
+            If BitConverter.IsLittleEndian Then
+                For b As Integer = 0 To bytes - 1
+                    value = value Or (CInt(data(start + b)) << (b * 8))
+                Next
+            Else
+                For b As Integer = 0 To bytes - 1
+                    value = (value << 8) Or CInt(data(start + b))
+                Next
+            End If
+
+            Return value
         End Function
 
         Private Sub WriteBitPackedRun(stream As Stream, values As Integer(), start As Integer, count As Integer, bitWidth As Integer)
             Dim groups As Integer = (count + 7) \ 8
             Dim totalBits As Integer = groups * 8 * bitWidth
-            Dim buffer As Byte() = New Byte((totalBits + 7) \ 8 - 1) {}
+            Dim bytes As Integer = (totalBits + 7) \ 8
 
-            For k As Integer = 0 To count - 1
-                Dim value As Integer = values(start + k)
-                Dim bitOffset As Integer = k * bitWidth
+            If bytes <= 0 Then
+                Call ByteWriter.WriteVarint(stream, CULng((CLng(groups) << 1) Or 1L))
+                Return
+            End If
 
-                For b As Integer = 0 To bitWidth - 1
-                    If ((value >> b) And 1) <> 0 Then
-                        Dim position As Integer = bitOffset + b
-                        Dim index As Integer = position >> 3
-                        buffer(index) = CByte(buffer(index) Or CByte(1 << (position And 7)))
-                    End If
+            ' 位打包输出缓冲从池中租用（每个 run 一块），注意 Shared 池不清零，
+            ' 位打包依赖初始零值，因此必须显式清零。
+            Dim buffer As Byte() = BufferPool.RentBytes(bytes)
+
+            Try
+                Call Array.Clear(buffer, 0, bytes)
+
+                For k As Integer = 0 To count - 1
+                    Dim value As Integer = values(start + k)
+                    Dim bitOffset As Integer = k * bitWidth
+
+                    For b As Integer = 0 To bitWidth - 1
+                        If ((value >> b) And 1) <> 0 Then
+                            Dim position As Integer = bitOffset + b
+                            Dim index As Integer = position >> 3
+                            buffer(index) = CByte(buffer(index) Or CByte(1 << (position And 7)))
+                        End If
+                    Next
                 Next
-            Next
 
-            Call ByteWriter.WriteVarint(stream, CULng((CLng(groups) << 1) Or 1L))
-            Call stream.Write(buffer, 0, buffer.Length)
+                Call ByteWriter.WriteVarint(stream, CULng((CLng(groups) << 1) Or 1L))
+                Call stream.Write(buffer, 0, bytes)
+            Finally
+                BufferPool.ReturnBytes(buffer)
+            End Try
         End Sub
 
         ''' <summary>
@@ -261,13 +295,29 @@ Namespace Encodings
         ''' 否则会溢出成负数导致解码结果错误。
         ''' </remarks>
         Public Function UnpackValue(buffer As Byte(), bitOffset As Integer, bitWidth As Integer) As Long
+            Return UnpackValue(buffer, If(buffer Is Nothing, 0, buffer.Length), bitOffset, bitWidth)
+        End Function
+
+        ''' <summary>
+        ''' 从 bit-packed 缓冲区中解出指定偏移处的无符号数值，并显式指定缓冲区的<b>有效</b>长度。
+        ''' </summary>
+        ''' <param name="buffer">位打包数据。</param>
+        ''' <param name="bufferLength">有效字节数；超过该长度的内容不应被读取。</param>
+        ''' <param name="bitOffset">起始位偏移。</param>
+        ''' <param name="bitWidth">每个数值的位宽。</param>
+        ''' <remarks>
+        ''' 池化缓冲的实际长度可能大于有效数据长度，此时必须使用 <paramref name="bufferLength"/>
+        ''' 界定读取边界，否则会读到上一次使用者留下的字节而产生错误的解码结果。
+        ''' </remarks>
+        Public Function UnpackValue(buffer As Byte(), bufferLength As Integer,
+                                    bitOffset As Integer, bitWidth As Integer) As Long
             Dim value As Long = 0L
 
             For b As Integer = 0 To bitWidth - 1
                 Dim position As Integer = bitOffset + b
                 Dim index As Integer = position >> 3
 
-                If index >= buffer.Length Then
+                If index >= bufferLength Then
                     Exit For
                 End If
 

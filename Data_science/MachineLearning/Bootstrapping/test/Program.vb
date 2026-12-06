@@ -32,6 +32,7 @@ Module Program
             Call CheckStacking()
             Call CheckBoundary()
             Call CheckPersistence()
+            Call CheckBoruta()
         Catch ex As Exception
             Call DebugAudit.Mark("audit.crash", ex.ToString())
             Call DebugAudit.Test(False, $"审计套件不应抛出未处理异常: {ex.Message}")

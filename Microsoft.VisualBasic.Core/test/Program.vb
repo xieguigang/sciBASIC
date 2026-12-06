@@ -138,6 +138,15 @@ Module Program
     End Function
 
     ''' <summary>
+    ''' runs the SanitizeFileName (PathExtensions) regression checks only: test.exe --sanitize
+    ''' </summary>
+    ''' <returns>the number of the failed checks</returns>
+    <ExportAPI("--sanitize")>
+    Public Function test_sanitize() As Integer
+        Return pathSanitizeTest.Run()
+    End Function
+
+    ''' <summary>
     ''' other test
     ''' </summary>
     ''' <returns></returns>

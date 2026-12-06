@@ -36,7 +36,9 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\gr\Drawing-net4.8\Drawing-net4.8.vbproj" />
     <ProjectReference Include="..\..\Microsoft.VisualBasic.Core\src\Core.vbproj" />
+    <ProjectReference Include="..\..\gr\MathDraw\MathDraw.vbproj" />
     <ProjectReference Include="..\..\mime\application%json\JSON-netcore5.vbproj" />
     <ProjectReference Include="..\..\mime\application%pdf\Pdf.NET5.vbproj" />
     <ProjectReference Include="..\..\mime\application%rtf\RTF.vbproj" />

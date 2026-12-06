@@ -187,7 +187,7 @@ Namespace KMeans
                 .Kmeans(expected:=clusterN)
 
             If Not DIR.StringEmpty Then
-                Call clusters.SaveTo($"{DIR}/{catagory.Keys.JoinBy(",").NormalizePathString}-Kmeans.csv")
+                Call clusters.SaveTo($"{DIR}/{catagory.Keys.JoinBy(",").SanitizeFileName}-Kmeans.csv")
             End If
 
             For Each member As EntityClusterModel In clusters

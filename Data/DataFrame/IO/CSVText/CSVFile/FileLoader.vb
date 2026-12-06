@@ -197,11 +197,13 @@ Namespace IO.CSVFile
         ''' </returns>
         <Extension>
         Private Function LoadTableData(buf$(), headerIndex%, isTsv As Boolean, skipWhile As Func(Of String, Boolean)) As IEnumerable(Of RowObject)
-            Dim loader As New RowSetParser(buf, workers:=App.CPUCoreNumbers - 1)
             Dim table As IEnumerable(Of RowObject)
 
             If buf.Length > 10000 Then
+                Dim loader As New RowSetParser(buf, workers:=App.CPUCoreNumbers - 1)
+
                 ' needs run in parallel on processing large dataset
+                loader.isTsv = isTsv
                 loader.Run()
                 table = loader.GetAllRows
             Else

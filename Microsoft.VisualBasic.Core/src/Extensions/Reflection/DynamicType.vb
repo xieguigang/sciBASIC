@@ -263,7 +263,7 @@ Public Class DynamicType
     ''' 
     <MethodImpl(MethodImplOptions.AggressiveInlining)>
     Public Shared Function CreateValidSymbolName(key As String) As String
-        Return key.NormalizePathString().StringReplace("\s+", "_")
+        Return key.SanitizeFileName().StringReplace("\s+", "_")
     End Function
 
     Public Shared Function CreateEnum(members As Dictionary(Of String, String), Optional typeName As String = "DynamicEnumType") As Type

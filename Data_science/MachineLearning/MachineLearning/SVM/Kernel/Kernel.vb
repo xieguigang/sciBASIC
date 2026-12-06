@@ -61,8 +61,7 @@ Imports std = System.Math
 
 Namespace SVM
 
-    Friend MustInherit Class Kernel
-        Implements IQMatrix
+    Friend MustInherit Class Kernel : Implements IQMatrix
 
         Private _x As Node()()
         Private _xSquare As Double()
@@ -213,50 +212,30 @@ Namespace SVM
         End Function
 
         Private Shared Function computeSquaredDistance(xNodes As Node(), yNodes As Node()) As Double
-            Dim x = xNodes(0)
-            Dim y = yNodes(0)
             Dim xLength = xNodes.Length
             Dim yLength = yNodes.Length
             Dim xIndex As i32 = 0
             Dim yIndex As i32 = 0
             Dim sum As Double = 0
 
-            While True
+            ' 双指针归并：只出现在一侧的维度按「另一侧为 0」计入 (0 - v)^2 = v^2，
+            ' 这与 libsvm 的 k_function 完全一致，因此稀疏节点数组（长度可以不同、
+            ' 下标可以不对齐）与稠密节点数组会得到相同的结果。
+            While xIndex < xLength AndAlso yIndex < yLength
+                Dim x = xNodes(xIndex)
+                Dim y = yNodes(yIndex)
 
                 If x.index = y.index Then
                     Dim d = x.value - y.value
                     sum += d * d
                     xIndex += 1
                     yIndex += 1
-
-                    If xIndex < xLength AndAlso yIndex < yLength Then
-                        x = xNodes(xIndex)
-                        y = yNodes(yIndex)
-                    ElseIf xIndex < xLength Then
-                        x = xNodes(xIndex)
-                        Exit While
-                    ElseIf yIndex < yLength Then
-                        y = yNodes(yIndex)
-                        Exit While
-                    Else
-                        Exit While
-                    End If
                 ElseIf x.index > y.index Then
                     sum += y.value * y.value
-
-                    If ++yIndex < yLength Then
-                        y = yNodes(yIndex)
-                    Else
-                        Exit While
-                    End If
+                    yIndex += 1
                 Else
                     sum += x.value * x.value
-
-                    If ++xIndex < xLength Then
-                        x = xNodes(xIndex)
-                    Else
-                        Exit While
-                    End If
+                    xIndex += 1
                 End If
             End While
 

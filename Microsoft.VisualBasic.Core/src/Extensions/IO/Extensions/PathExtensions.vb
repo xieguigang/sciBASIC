@@ -54,6 +54,9 @@
     '               SplitPath, TheFile, ToDIR_URL, ToFileURL, TrimDIR
     '               TrimSuffix, UnixPath
     ' 
+    '     Private Function: AvoidReservedName, BuildInvalidChars, BuildReservedDeviceNames
+    '                       CollapseNiceName, SanitizeCore, TruncateFileName, TrimInvalidTail
+    ' 
     ' /********************************************************************************/
 
 #End Region
@@ -63,7 +66,6 @@ Imports System.Math
 Imports System.Reflection
 Imports System.Runtime.CompilerServices
 Imports System.Text
-Imports System.Text.RegularExpressions
 Imports Microsoft.VisualBasic.CommandLine.Reflection
 Imports Microsoft.VisualBasic.FileIO
 Imports Microsoft.VisualBasic.Language.Default
@@ -71,7 +73,6 @@ Imports Microsoft.VisualBasic.Language.UnixBash
 Imports Microsoft.VisualBasic.Linq
 Imports Microsoft.VisualBasic.Linq.Extensions
 Imports Microsoft.VisualBasic.Scripting.MetaData
-Imports Microsoft.VisualBasic.Serialization.JSON
 Imports ASCII = Microsoft.VisualBasic.Text.ASCII
 
 ''' <summary>
@@ -489,38 +490,290 @@ Public Module PathExtensions
     Public Const ILLEGAL_FILENAME_CHARACTERS As String = "\/" & ILLEGAL_PATH_CHARACTERS
 
     ''' <summary>
-    ''' 将目标字符串之中的非法的字符替换为"_"符号以成为正确的文件名字符串。当参数<paramref name="alphabetOnly"/>为真的时候，意味着所有的非字母或者数字的字符都会被替换为下划线，默认为真
+    ''' 当<c>alphabetOnly</c>参数为真的时候，额外需要被替换掉的标点符号
     ''' </summary>
-    ''' <param name="str"></param>
-    ''' <param name="alphabetOnly">当本参数为真的时候，仅26个字母，0-9数字和下划线_以及小数点可以被保留下来</param>
-    ''' <returns></returns>
+    Private Const ALPHABET_ONLY_PUNCTUATIONS As String = "()[]+-~!@#$%^&=;',"
+
+    ''' <summary>
+    ''' Windows 系统所允许的单个文件名组件的最大长度
+    ''' </summary>
+    Private Const MAX_FILENAME_LENGTH As Integer = 255
+
+    ''' <summary>
+    ''' Windows 系统之中被保留的设备名称，这些名称以及带有扩展名的形式都不能作为文件名使用
+    ''' </summary>
+    Private ReadOnly RESERVED_DEVICE_NAMES As String() = BuildReservedDeviceNames()
+
+    ''' <summary>
+    ''' 非法的文件名字符表：0x00-0x1F 控制字符 + <see cref="ILLEGAL_FILENAME_CHARACTERS"/>。
+    ''' 所有的非法字符都是 ASCII 字符，所以这里使用 128 个元素的查表数组来完成 O(1) 的判定
+    ''' </summary>
+    Private ReadOnly INVALID_FILENAME_CHARS As Boolean() = BuildInvalidChars(alphabetOnly:=False)
+
+    ''' <summary>
+    ''' 在<see cref="INVALID_FILENAME_CHARS"/>的基础之上再追加<see cref="ALPHABET_ONLY_PUNCTUATIONS"/>标点符号
+    ''' </summary>
+    Private ReadOnly INVALID_FILENAME_CHARS_ALPHA As Boolean() = BuildInvalidChars(alphabetOnly:=True)
+
+    ''' <summary>
+    ''' 将目标字符串之中的非法的字符替换为<paramref name="replacement"/>符号以成为正确的文件名字符串。
+    ''' </summary>
+    ''' <param name="str">任意来源的字符串，例如文件的标题或者URL</param>
+    ''' <param name="alphabetOnly">
+    ''' 当本参数为真的时候，会额外将常见的标点符号替换为下划线；中文等非 ASCII 字符会被保留下来，默认为真
+    ''' </param>
+    ''' <param name="replacement">非法字符的替换符号，默认为下划线</param>
+    ''' <param name="niceName">是否将连续的空白字符压缩为一个空格字符，默认为否</param>
+    ''' <returns>合法的 Windows 文件名字符串</returns>
     ''' <remarks></remarks>
     <ExportAPI("NormalizePathString")>
     <MethodImpl(MethodImplOptions.AggressiveInlining)>
     <Extension>
-    Public Function NormalizePathString(str$,
-                                        Optional alphabetOnly As Boolean = True,
-                                        Optional replacement As String = "_") As String
+    Public Function SanitizeFileName(str$,
+                                     Optional alphabetOnly As Boolean = True,
+                                     Optional replacement As String = "_",
+                                     Optional niceName As Boolean = False) As String
 
-        Return NormalizePathString(str, replacement, alphabetOnly)
+        Return SanitizeFileName(str, replacement, alphabetOnly, niceName:=niceName)
     End Function
 
+    ''' <summary>
+    ''' 将目标字符串之中的非法的字符替换为<paramref name="normAs"/>符号以成为正确的文件名字符串。
+    ''' </summary>
+    ''' <param name="str">任意来源的字符串，例如文件的标题或者URL</param>
+    ''' <param name="normAs">非法字符的替换符号，当本参数为空的时候会回退为下划线</param>
+    ''' <param name="alphabetOnly">当本参数为真的时候，会额外将常见的标点符号替换掉；中文等非 ASCII 字符会被保留下来</param>
+    ''' <param name="niceName">是否将连续的空白字符压缩为一个空格字符</param>
+    ''' <returns>合法的 Windows 文件名字符串</returns>
     <ExportAPI("NormalizePathString")>
     <Extension>
-    Public Function NormalizePathString(str$, normAs As String, Optional alphabetOnly As Boolean = True) As String
-        Dim sb As New StringBuilder(str)
+    Public Function SanitizeFileName(str$, normAs As String, Optional alphabetOnly As Boolean = True, Optional niceName As Boolean = True) As String
+        Return SanitizeCore(str, normAs, alphabetOnly, niceName)
+    End Function
+
+    ''' <summary>
+    ''' <see cref="SanitizeFileName(String, String, Boolean, Boolean)"/>的核心实现流程：
+    ''' 单次扫描替换非法字符 -> 空白字符折叠 -> 清理结尾的空格与小数点 -> 规避保留设备名称 -> 超长截断
+    ''' </summary>
+    Private Function SanitizeCore(str As String, normAs As String, alphabetOnly As Boolean, niceName As Boolean) As String
+        If String.IsNullOrEmpty(str) Then
+            Return ""
+        End If
+
+        If String.IsNullOrEmpty(normAs) Then
+            normAs = "_"
+        End If
+
+        Dim invalid As Boolean() = If(alphabetOnly, INVALID_FILENAME_CHARS_ALPHA, INVALID_FILENAME_CHARS)
+        Dim buffer As StringBuilder = Nothing
+        Dim start As Integer = 0
+
+        ' 单次扫描：只有确实存在非法字符的时候才会分配 StringBuilder
+        For i As Integer = 0 To str.Length - 1
+            Dim code As Integer = AscW(str(i))
+
+            If code < 128 AndAlso invalid(code) Then
+                If buffer Is Nothing Then
+                    buffer = New StringBuilder(str.Length + 16)
+                End If
+
+                If i > start Then
+                    Call buffer.Append(str, start, i - start)
+                End If
+
+                Call buffer.Append(normAs)
+                start = i + 1
+            End If
+        Next
+
+        Dim name As String
+
+        If buffer Is Nothing Then
+            ' 快路径：没有任何非法字符，直接返回原始字符串的引用
+            name = str
+        Else
+            If start < str.Length Then
+                Call buffer.Append(str, start, str.Length - start)
+            End If
+
+            name = buffer.ToString
+        End If
+
+        If niceName Then
+            name = CollapseNiceName(name, normAs)
+        End If
+
+        name = TrimInvalidTail(name)
+
+        If name.Length = 0 Then
+            Return normAs
+        End If
+
+        name = AvoidReservedName(name, normAs)
+
+        If name.Length > MAX_FILENAME_LENGTH Then
+            name = TruncateFileName(name, MAX_FILENAME_LENGTH)
+        End If
+
+        Return name
+    End Function
+
+    ''' <summary>
+    ''' 将字符串之中的连续空白字符压缩为一个空格字符，并且清理占位符号两侧多余的空格
+    ''' </summary>
+    Private Function CollapseNiceName(name As String, normAs As String) As String
+        Dim buffer As New StringBuilder(name.Length)
+        Dim whiteSpace As Boolean = False
+
+        For Each ch As Char In name
+            If Char.IsWhiteSpace(ch) Then
+                whiteSpace = True
+            Else
+                If whiteSpace Then
+                    Call buffer.Append(" "c)
+                End If
+
+                whiteSpace = False
+                Call buffer.Append(ch)
+            End If
+        Next
+
+        Dim result As String = buffer.ToString
+
+        ' 占位符号本身是空白字符的时候，跳过这一步，否则会产生自我吞噬的替换
+        If Not Char.IsWhiteSpace(normAs(0)) Then
+            If result.Contains(" " & normAs) Then
+                result = result.Replace(" " & normAs, normAs)
+            End If
+
+            If result.Contains(normAs & " ") Then
+                result = result.Replace(normAs & " ", normAs)
+            End If
+        End If
+
+        Return result
+    End Function
+
+    ''' <summary>
+    ''' 去除文件名结尾的空格字符以及小数点：Windows 系统会静默地将这些字符丢弃掉
+    ''' </summary>
+    Private Function TrimInvalidTail(name As String) As String
+        Dim i As Integer = name.Length - 1
+
+        While i >= 0 AndAlso (name(i) = " "c OrElse name(i) = "."c)
+            i -= 1
+        End While
+
+        If i = name.Length - 1 Then
+            Return name
+        ElseIf i < 0 Then
+            Return ""
+        Else
+            Return name.Substring(0, i + 1)
+        End If
+    End Function
+
+    ''' <summary>
+    ''' 当文件名的主干部分为 Windows 系统的保留设备名称的时候，在文件名之前添加占位符号以规避冲突。
+    ''' 这里不产生任何字符串分配，以保证快路径的性能
+    ''' </summary>
+    Private Function AvoidReservedName(name As String, normAs As String) As String
+        Dim dot As Integer = name.IndexOf("."c)
+        Dim len As Integer = If(dot < 0, name.Length, dot)
+
+        ' 主干部分结尾的空格在 Windows 系统之中会被忽略掉
+        While len > 0 AndAlso name(len - 1) = " "c
+            len -= 1
+        End While
+
+        ' 保留的设备名称的长度介于3到8个字符之间，长度不符合的时候可以直接跳过
+        If len < 3 OrElse len > 8 Then
+            Return name
+        End If
+
+        For Each reserved As String In RESERVED_DEVICE_NAMES
+            If reserved.Length = len AndAlso String.Compare(name, 0, reserved, 0, len, StringComparison.OrdinalIgnoreCase) = 0 Then
+                Return normAs & name
+            End If
+        Next
+
+        Return name
+    End Function
+
+    ''' <summary>
+    ''' 将超长的文件名截断，并且在可能的情况之下保留文件拓展名
+    ''' </summary>
+    Private Function TruncateFileName(name As String, maxLength As Integer) As String
+        Dim ext As String = ""
+        Dim dot As Integer = name.LastIndexOf("."c)
+
+        If dot > 0 Then
+            ext = name.Substring(dot)
+        End If
+
+        ' 过长的“拓展名”没有保留的意义
+        If ext.Length > 32 Then
+            ext = ""
+        End If
+
+        Dim len As Integer = maxLength - ext.Length
+
+        If len < 1 Then
+            ext = ""
+            len = maxLength
+        End If
+
+        If len >= name.Length Then
+            Return name
+        End If
+
+        Dim head As String = TrimInvalidTail(name.Substring(0, len))
+
+        ' 不要在代理对(增补平面字符)的中间截断
+        If head.Length > 0 AndAlso Char.IsHighSurrogate(head(head.Length - 1)) Then
+            head = head.Substring(0, head.Length - 1)
+        End If
+
+        Return head & ext
+    End Function
+
+    ''' <summary>
+    ''' 构建非法的文件名字符表
+    ''' </summary>
+    Private Function BuildInvalidChars(alphabetOnly As Boolean) As Boolean()
+        Dim table As Boolean() = New Boolean(127) {}
+
+        For i As Integer = 0 To &H1F
+            table(i) = True
+        Next
 
         For Each ch As Char In ILLEGAL_FILENAME_CHARACTERS
-            Call sb.Replace(ch, normAs)
+            table(AscW(ch)) = True
         Next
 
         If alphabetOnly Then
-            For Each ch As Char In "()[]+-~!@#$%^&=;',"
-                Call sb.Replace(ch, normAs)
+            For Each ch As Char In ALPHABET_ONLY_PUNCTUATIONS
+                table(AscW(ch)) = True
             Next
         End If
 
-        Return sb.ToString
+        Return table
+    End Function
+
+    ''' <summary>
+    ''' 构建 Windows 系统的保留设备名称集合
+    ''' </summary>
+    Private Function BuildReservedDeviceNames() As String()
+        Dim names As New System.Collections.Generic.List(Of String) From {
+            "CON", "PRN", "AUX", "NUL", "CLOCK$", "CONIN$", "CONOUT$"
+        }
+
+        For i As Integer = 1 To 9
+            Call names.Add("COM" & i)
+            Call names.Add("LPT" & i)
+        Next
+
+        Return names.ToArray()
     End Function
 
     Const PathTooLongException =
@@ -535,7 +788,8 @@ Public Module PathExtensions
     ''' System.IO.PathTooLongException: The specified path, file name, or both are too long.
     ''' The fully qualified file name must be less than 260 characters, and the directory name must be less than 248 characters.
     ''' </remarks>
-    <Extension> Public Function Long2Short(path As String, <CallerMemberName> Optional caller As String = "") As String
+    <Extension>
+    Public Function Long2Short(path As String, <CallerMemberName> Optional caller As String = "") As String
         Dim parent As String = path.ParentPath
         Dim DIRTokens As String() = parent.Replace("\", "/").Split("/"c)
         ' 请注意，由于path参数可能是相对路径，所以在这里DIRname和name要分开讨论

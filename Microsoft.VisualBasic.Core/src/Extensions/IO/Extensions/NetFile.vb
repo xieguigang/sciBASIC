@@ -146,7 +146,7 @@ Namespace FileIO
             Dim tokens$() = url.Split("/"c)
             Dim folders As String = tokens.Take(tokens.Length - 1).JoinBy("/")
 
-            url = tokens.Last.NormalizePathString
+            url = tokens.Last.SanitizeFileName
             url = App.AppSystemTemp & "/" & folders & "/" & url
 
             Call folders.MakeDir
