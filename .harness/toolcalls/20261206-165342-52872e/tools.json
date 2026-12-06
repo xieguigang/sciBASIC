@@ -1,0 +1,372 @@
+[
+  {
+    "tool": "list_skills",
+    "source": "skill",
+    "kind": "tool",
+    "originalName": "list_skills",
+    "description": "List every installed and enabled skill of this workbench. A skill is the only way to gain extra capability here: the workbench itself ships no file, shell or web tools. Returns a json array of { name, description, version, tags }.",
+    "parameters": [],
+    "registeredAtUtc": "2026-12-06T08:53:42.6085523+00:00"
+  },
+  {
+    "tool": "load_skill",
+    "source": "skill",
+    "kind": "tool",
+    "originalName": "load_skill",
+    "description": "Load the complete instruction document of one skill (Markdown body, execution flow, input/output spec, constraints) together with the list of files and scripts the skill ships. Call this before following a skill, and read the files it references with read_skill_file on demand.",
+    "parameters": [
+      {
+        "name": "skill_name",
+        "type": "string",
+        "required": true,
+        "description": "The exact skill name as returned by list_skills."
+      }
+    ],
+    "registeredAtUtc": "2026-12-06T08:53:42.6085864+00:00"
+  },
+  {
+    "tool": "read_skill_file",
+    "source": "skill",
+    "kind": "tool",
+    "originalName": "read_skill_file",
+    "description": "Read one text file that belongs to a skill. Paths are resolved inside the skill package: a path escaping it is rejected. Use it for documentation and small data samples, not for executing anything.",
+    "parameters": [
+      {
+        "name": "skill_name",
+        "type": "string",
+        "required": true,
+        "description": "The skill that references the file."
+      },
+      {
+        "name": "relative_path",
+        "type": "string",
+        "required": true,
+        "description": "The path exactly as written in the skill, e.g. 'references/spec.md' or 'scripts/run.py'."
+      }
+    ],
+    "registeredAtUtc": "2026-12-06T08:53:42.6085892+00:00"
+  },
+  {
+    "tool": "execute_skill_script",
+    "source": "skill",
+    "kind": "tool",
+    "originalName": "execute_skill_script",
+    "description": "Run a Python / PowerShell / batch / bash / Node script that a skill ships. The child process starts in the workspace (unless working_dir says otherwise) and receives HARNESS_WORKSPACE, HARNESS_SKILL_NAME and HARNESS_SKILL_DIR in its environment. Returns json { success, exitCode, stdout, stderr, workingDir }.",
+    "parameters": [
+      {
+        "name": "skill_name",
+        "type": "string",
+        "required": true,
+        "description": "The skill whose script should run."
+      },
+      {
+        "name": "script_name",
+        "type": "string",
+        "required": true,
+        "description": "The script path inside the skill folder, e.g. 'scripts/extract_text.py'."
+      },
+      {
+        "name": "args",
+        "type": "string",
+        "required": false,
+        "description": "Optional command line forwarded to the script; it is split on whitespace like a shell would (quote a value to keep its spaces)."
+      },
+      {
+        "name": "working_dir",
+        "type": "string",
+        "required": false,
+        "description": "Optional working directory for the child process, relative to the workspace or absolute inside it. Defaults to the workspace root, so relative outputs land in the workspace."
+      }
+    ],
+    "registeredAtUtc": "2026-12-06T08:53:42.6085911+00:00"
+  },
+  {
+    "tool": "create_skill",
+    "source": "skill",
+    "kind": "tool",
+    "originalName": "create_skill",
+    "description": "Create a skill package (SKILL.md plus optional files) inside the global skill folder and verify that the skill system recognises it. Use it when the user asks to turn a workflow into a reusable skill: the package becomes available to every later session. Returns json { success, skill, folder, recognized, files, sections, warnings }. The call is rolled back when the written package does not parse.",
+    "parameters": [
+      {
+        "name": "skill_name",
+        "type": "string",
+        "required": true,
+        "description": "The front matter name and the folder name: lower case ascii letters, digits, '-' and '.' only, e.g. 'weekly-csv-report'. It must not end with '-shared'."
+      },
+      {
+        "name": "description",
+        "type": "string",
+        "required": true,
+        "description": "One factual line telling the router when this skill applies; it is the only signal the router sees, so name the user goals and the trigger words."
+      },
+      {
+        "name": "execution_flow",
+        "type": "string",
+        "required": true,
+        "description": "Markdown body of the '## Execution Flow' section: numbered steps, each stating what it does, what it reads and what it produces."
+      },
+      {
+        "name": "input_spec",
+        "type": "string",
+        "required": false,
+        "description": "Optional markdown body of the '## Input Specification' section."
+      },
+      {
+        "name": "output_spec",
+        "type": "string",
+        "required": false,
+        "description": "Optional markdown body of the '## Output Specification' section."
+      },
+      {
+        "name": "constraints",
+        "type": "string",
+        "required": false,
+        "description": "Optional markdown body of the '## Constraints' section."
+      },
+      {
+        "name": "tags",
+        "type": "string",
+        "required": false,
+        "description": "Optional comma separated tags, e.g. 'csv, reporting'."
+      },
+      {
+        "name": "version",
+        "type": "string",
+        "required": false,
+        "description": "Optional version string written into the front matter. Defaults to 1.0.0."
+      },
+      {
+        "name": "author",
+        "type": "string",
+        "required": false,
+        "description": "Optional author written into the front matter."
+      },
+      {
+        "name": "files",
+        "type": "string",
+        "required": false,
+        "description": "Optional JSON array encoded as a string, each entry shaped {\"path\":\"references/usage.md\",\"content\":\"...\"}. Text extensions only, at most 200 KB per file; paths may not escape the skill folder or overwrite SKILL.md."
+      },
+      {
+        "name": "mode",
+        "type": "string",
+        "required": false,
+        "description": "'create' (the default) refuses to touch an existing skill of the same name; 'replace' overwrites it after keeping a backup."
+      },
+      {
+        "name": "sandbox_permissions",
+        "type": "string",
+        "required": false,
+        "description": "The narrowest wider sandbox mode for a one-shot retry of the exact operation the sandbox just denied; the retry asks the user for approval. One of \"workspace-write\" (target inside the workspace) or \"danger-full-access\" (target outside it). Leave empty unless the sandbox denied the operation."
+      },
+      {
+        "name": "justification",
+        "type": "string",
+        "required": false,
+        "description": "Required with sandbox_permissions: one sentence for the user explaining why this exact write needs the wider access. Use the language of the user's current request."
+      }
+    ],
+    "registeredAtUtc": "2026-12-06T08:53:42.6085972+00:00"
+  },
+  {
+    "tool": "read",
+    "source": "sandbox",
+    "kind": "tool",
+    "originalName": "read",
+    "description": "Read a UTF-8 text file and return line-numbered content.",
+    "parameters": [
+      {
+        "name": "file_path",
+        "type": "string",
+        "required": true,
+        "default": "",
+        "description": "Path to read, resolved by the filesystem backend."
+      },
+      {
+        "name": "offset",
+        "type": "number",
+        "required": false,
+        "default": "1",
+        "description": "1-based first line to return. Defaults to 1."
+      },
+      {
+        "name": "limit",
+        "type": "number",
+        "required": false,
+        "default": "2000",
+        "description": "Maximum number of lines to return. Defaults to 2000."
+      },
+      {
+        "name": "sandbox_permissions",
+        "type": "string",
+        "required": false,
+        "default": "",
+        "description": "The narrowest wider sandbox mode for a one-shot retry of the exact operation the sandbox just denied; the retry asks the user for approval. One of \"workspace-write\" (target inside the workspace) or \"danger-full-access\" (target outside it). Leave empty unless the sandbox denied the operation."
+      },
+      {
+        "name": "justification",
+        "type": "string",
+        "required": false,
+        "default": "",
+        "description": "Required with sandbox_permissions: one sentence for the user explaining why this exact read needs the wider access. Use the language of the user's current request."
+      }
+    ],
+    "registeredAtUtc": "2026-12-06T08:53:42.6094608+00:00"
+  },
+  {
+    "tool": "glob",
+    "source": "sandbox",
+    "kind": "tool",
+    "originalName": "glob",
+    "description": "Find files, not directories, whose paths match a glob pattern, including hidden and ignored files. Returns up to 100 paths in modification-time order; a larger result keeps the first paths and reports where the complete list was saved.",
+    "parameters": [
+      {
+        "name": "pattern",
+        "type": "string",
+        "required": true,
+        "default": "",
+        "description": "Glob pattern to match file paths against (e.g. \"**/*.ts\", \"src/**/*.test.js\"). A pattern with no \"/\" matches the basename at any depth, so \"*\" and \"*.ts\" both search the whole tree; include a separator to anchor the depth."
+      },
+      {
+        "name": "path",
+        "type": "string",
+        "required": false,
+        "default": "",
+        "description": "Directory to search in. Defaults to the session workspace; a relative path resolves against it."
+      },
+      {
+        "name": "sandbox_permissions",
+        "type": "string",
+        "required": false,
+        "default": "",
+        "description": "The narrowest wider sandbox mode for a one-shot retry of the exact operation the sandbox just denied; the retry asks the user for approval. One of \"workspace-write\" (target inside the workspace) or \"danger-full-access\" (target outside it). Leave empty unless the sandbox denied the operation."
+      },
+      {
+        "name": "justification",
+        "type": "string",
+        "required": false,
+        "default": "",
+        "description": "Required with sandbox_permissions: one sentence for the user explaining why this exact search needs the wider access. Use the language of the user's current request."
+      }
+    ],
+    "registeredAtUtc": "2026-12-06T08:53:42.6096459+00:00"
+  },
+  {
+    "tool": "grep",
+    "source": "sandbox",
+    "kind": "tool",
+    "originalName": "grep",
+    "description": "Search file contents with a ripgrep regular expression. By default returns the matching lines with line numbers, grouped by file, and with the surrounding context lines when context/before/after are given (context lines are marked \"Line n- \"). output_mode=\"files_with_matches\" returns the paths of the matched files only, output_mode=\"count\" returns one \"path: count\" line per file. Returns up to 250 matches (or 250 files for the two list modes); a larger result reports where the match list was saved.",
+    "parameters": [
+      {
+        "name": "pattern",
+        "type": "string",
+        "required": true,
+        "default": "",
+        "description": "Regular expression to search for (ripgrep syntax)."
+      },
+      {
+        "name": "path",
+        "type": "string",
+        "required": false,
+        "default": "",
+        "description": "File or directory to search. Defaults to the session workspace; a relative path resolves against it."
+      },
+      {
+        "name": "include",
+        "type": "string",
+        "required": false,
+        "default": "",
+        "description": "Comma separated glob filters for which files to search, e.g. \"*.vb,*.vbproj\" or \"*.{js,jsx}\". A leading \"!\" excludes a pattern, e.g. \"*.vb,!*Tests.vb\". A pattern without a \"/\" is matched against the file name at any depth. Omitted: every text file."
+      },
+      {
+        "name": "context",
+        "type": "number",
+        "required": false,
+        "default": "0",
+        "description": "Lines of context to show on both sides of every match. Defaults to 0 (only the matching lines); capped at 50."
+      },
+      {
+        "name": "before",
+        "type": "number",
+        "required": false,
+        "default": "0",
+        "description": "Lines of context before every match. Defaults to 0; the effective value is max(context, before)."
+      },
+      {
+        "name": "after",
+        "type": "number",
+        "required": false,
+        "default": "0",
+        "description": "Lines of context after every match. Defaults to 0; the effective value is max(context, after)."
+      },
+      {
+        "name": "output_mode",
+        "type": "string",
+        "required": false,
+        "default": "",
+        "description": "What to report: \"content\" (default) returns the matching lines, \"files_with_matches\" returns only the paths of the matching files, \"count\" returns one \"path: count\" line per matching file."
+      },
+      {
+        "name": "ignore_case",
+        "type": "boolean",
+        "required": false,
+        "default": "False",
+        "description": "Match case insensitively. Defaults to false."
+      },
+      {
+        "name": "sandbox_permissions",
+        "type": "string",
+        "required": false,
+        "default": "",
+        "description": "The narrowest wider sandbox mode for a one-shot retry of the exact operation the sandbox just denied; the retry asks the user for approval. One of \"workspace-write\" (target inside the workspace) or \"danger-full-access\" (target outside it). Leave empty unless the sandbox denied the operation."
+      },
+      {
+        "name": "justification",
+        "type": "string",
+        "required": false,
+        "default": "",
+        "description": "Required with sandbox_permissions: one sentence for the user explaining why this exact search needs the wider access. Use the language of the user's current request."
+      }
+    ],
+    "registeredAtUtc": "2026-12-06T08:53:42.6098401+00:00"
+  },
+  {
+    "tool": "ls",
+    "source": "sandbox",
+    "kind": "tool",
+    "originalName": "ls",
+    "description": "List the children of a directory: sub directories and files, one entry per line, hidden entries included. Sub directories are marked [DIR] and files [FILE]. Set depth above 1 to walk several levels; the tree is then shown indented below its parent.",
+    "parameters": [
+      {
+        "name": "path",
+        "type": "string",
+        "required": false,
+        "default": "",
+        "description": "Directory to list. Defaults to the session workspace; a relative path resolves against it."
+      },
+      {
+        "name": "depth",
+        "type": "number",
+        "required": false,
+        "default": "1",
+        "description": "How many directory levels to descend, 1 meaning only the direct children. Defaults to 1, capped at 4."
+      },
+      {
+        "name": "sandbox_permissions",
+        "type": "string",
+        "required": false,
+        "default": "",
+        "description": "The narrowest wider sandbox mode for a one-shot retry of the exact operation the sandbox just denied; the retry asks the user for approval. One of \"workspace-write\" (target inside the workspace) or \"danger-full-access\" (target outside it). Leave empty unless the sandbox denied the operation."
+      },
+      {
+        "name": "justification",
+        "type": "string",
+        "required": false,
+        "default": "",
+        "description": "Required with sandbox_permissions: one sentence for the user explaining why this exact listing needs the wider access. Use the language of the user's current request."
+      }
+    ],
+    "registeredAtUtc": "2026-12-06T08:53:42.6099857+00:00"
+  }
+]

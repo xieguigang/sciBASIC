@@ -1,0 +1,1096 @@
+[{
+  "seq": 1,
+  "id": "f493de225335",
+  "sessionId": "20261206-165342-52872e",
+  "timestampUtc": "2026-12-06T08:56:18.9652351+00:00",
+  "timestampLocal": "2026-12-06T16:56:18.9652351+08:00",
+  "elapsedSinceStartMs": 156360.905,
+  "tool": "ls",
+  "source": "sandbox",
+  "kind": "tool",
+  "originalName": "ls",
+  "description": "List the children of a directory: sub directories and files, one entry per line, hidden entries included. Sub directories are marked [DIR] and files [FILE]. Set depth above 1 to walk several levels; the tree is then shown indented below its parent.",
+  "threadId": 13,
+  "threadName": ".NET TP Worker",
+  "callIndex": 0,
+  "strict": false,
+  "arguments": {
+    "path": "cuda/ILCuda",
+    "depth": "2"
+  },
+  "argumentsTruncated": false,
+  "parameters": [
+    {
+      "name": "path",
+      "type": "string",
+      "required": false,
+      "default": "",
+      "origin": "model",
+      "value": "cuda/ILCuda",
+      "truncated": false
+    },
+    {
+      "name": "depth",
+      "type": "number",
+      "required": false,
+      "default": "1",
+      "origin": "model",
+      "value": "2",
+      "truncated": false
+    },
+    {
+      "name": "sandbox_permissions",
+      "type": "string",
+      "required": false,
+      "default": "",
+      "origin": "default",
+      "truncated": false
+    },
+    {
+      "name": "justification",
+      "type": "string",
+      "required": false,
+      "default": "",
+      "origin": "default",
+      "truncated": false
+    }
+  ],
+  "durationMs": 3.697,
+  "status": "ok",
+  "result": "[DIR]  .codebuddy/\r\n[DIR]    plans/\r\n[DIR]  bin/\r\n[DIR]    Debug/\r\n[DIR]    Release/\r\n[DIR]    x64/\r\n[DIR]  IL2Cuda/\r\n[FILE]   CudaAttributes.vb\r\n[FILE]   CudaEmitter.vb\r\n[FILE]   CudaTypeMap.vb\r\n[FILE]   IlCudaKernel.vb\r\n[FILE]   NamespaceDoc.vb\r\n[DIR]  Interop/\r\n[DIR]    CUresult/\r\n[FILE]   CudaDriverApi.vb\r\n[FILE]   CuptiApi.vb\r\n[FILE]   NvmlApi.vb\r\n[FILE]   NvrtcApi.vb\r\n[FILE]   NvrtcLibrary.vb\r\n[FILE]   PdhApi.vb\r\n[DIR]  Kernels/\r\n[FILE]   basic.cu\r\n[FILE]   blas.cu\r\n[FILE]   elementwise.cu\r\n[FILE]   KernelSourceFile.vb\r\n[FILE]   KernelSources.vb\r\n[FILE]   linalg.cu\r\n[FILE]   NamespaceDoc.vb\r\n[FILE]   reduce.cu\r\n[FILE]   rng.cu\r\n[FILE]   solve.cu\r\n[FILE]   sort.cu\r\n[DIR]  Math/\r\n[FILE]   GpuBasicMath.vb\r\n[FILE]   GpuBlas.vb\r\n[FILE]   GpuElementwise.vb\r\n[FILE]   GpuLinalg.vb\r\n[FILE]   GpuRandom.vb\r\n[FILE]   GpuReduce.vb\r\n[FILE]   GpuSolve.vb\r\n[FILE]   GpuSort.vb\r\n[FILE]   NamespaceDoc.vb\r\n[DIR]  My Project/\r\n[DIR]  obj/\r\n[DIR]    Debug/\r\n[DIR]    nuget_release/\r\n[DIR]    Release/\r\n[DIR]    Rsharp_app_release/\r\n[DIR]    x64/\r\n[FILE]   ILCuda.vbproj.nuget.dgspec.json\r\n[FILE]   ILCuda.vbproj.nuget.g.props\r\n[FILE]   ILCuda.vbproj.nuget.g.targets\r\n[FILE]   project.assets.json\r\n[FILE]   project.nuget.cache\r\n[DIR]  Runtime/\r\n[DIR]    CudaEngine/\r\n[DIR]    Diagnostics/\r\n[FILE]   CubinInspector.vb\r\n[FILE]   CudaContext.vb\r\n[FILE]   CudaDevice.vb\r\n[FILE]   CudaEvent.vb\r\n[FILE]   CudaKernel.vb\r\n[FILE]   CudaMemory.vb\r\n[FILE]   CudaModule.vb\r\n[FILE]   CudaRuntime.vb\r\n[FILE]   CudaStream.vb\r\n[FILE]   CudaTimer.vb\r\n[FILE]   DeviceBuffer.vb\r\n[FILE]   DeviceMemory.vb\r\n[FILE]   GpuProcessCounters.vb\r\n[FILE]   KernelCatalog.vb\r\n[FILE]   KernelImage.vb\r\n[FILE]   LaunchConfig.vb\r\n[FILE]   NamespaceDoc.vb\r\n[FILE]   Nvml.vb\r\n[FILE]   NvrtcCompiler.vb\r\n[FILE]   PinnedHostBuffer.vb\r\n[DIR]  test/\r\n[DIR]    Audit/\r\n[DIR]    bin/\r\n[DIR]    IlDecompile/\r\n[DIR]    Kernels/\r\n[DIR]    Metrics/\r\n[DIR]    My Project/\r\n[DIR]    obj/\r\n[FILE]   Program.vb\r\n[FILE]   Reporter.vb\r\n[FILE]   test.vbproj\r\n[FILE] ILCuda.vbproj\r\n[FILE] NamespaceDoc.vb\r\n[FILE] README.md\r\n",
+  "resultLength": 2067,
+  "resultTruncated": false,
+  "workspace": "G:\\GCModeller\\src\\runtime\\sciBASIC#",
+  "securityPolicy": "Readonly"
+}
+,
+{
+  "seq": 2,
+  "id": "a8562fb74b6b",
+  "sessionId": "20261206-165342-52872e",
+  "timestampUtc": "2026-12-06T08:56:18.9824420+00:00",
+  "timestampLocal": "2026-12-06T16:56:18.9824420+08:00",
+  "elapsedSinceStartMs": 156378.112,
+  "tool": "glob",
+  "source": "sandbox",
+  "kind": "tool",
+  "originalName": "glob",
+  "description": "Find files, not directories, whose paths match a glob pattern, including hidden and ignored files. Returns up to 100 paths in modification-time order; a larger result keeps the first paths and reports where the complete list was saved.",
+  "threadId": 13,
+  "threadName": ".NET TP Worker",
+  "callIndex": 0,
+  "strict": false,
+  "arguments": {
+    "pattern": "cuda/ILCuda/**/*.{md,txt,vb,vbproj,cs,cuh,cu,sln,vbproj.user,config,json,xml}"
+  },
+  "argumentsTruncated": false,
+  "parameters": [
+    {
+      "name": "pattern",
+      "type": "string",
+      "required": true,
+      "default": "",
+      "origin": "model",
+      "value": "cuda/ILCuda/**/*.{md,txt,vb,vbproj,cs,cuh,cu,sln,vbproj.user,config,json,xml}",
+      "truncated": false
+    },
+    {
+      "name": "path",
+      "type": "string",
+      "required": false,
+      "default": "",
+      "origin": "default",
+      "truncated": false
+    },
+    {
+      "name": "sandbox_permissions",
+      "type": "string",
+      "required": false,
+      "default": "",
+      "origin": "default",
+      "truncated": false
+    },
+    {
+      "name": "justification",
+      "type": "string",
+      "required": false,
+      "default": "",
+      "origin": "default",
+      "truncated": false
+    }
+  ],
+  "durationMs": 390.166,
+  "status": "denied",
+  "result": "cuda\\ILCuda\\test\\bin\\Debug\\net10.0\\Microsoft.VisualBasic.Math.Core.dll.config\r\ncuda\\ILCuda\\bin\\Debug\\net10.0\\Microsoft.VisualBasic.Runtime.dll.config\r\ncuda\\ILCuda\\bin\\x64\\Debug\\net10.0\\Microsoft.VisualBasic.Runtime.dll.config\r\ncuda\\ILCuda\\test\\bin\\Debug\\net10.0\\Microsoft.VisualBasic.Runtime.dll.config\r\ncuda\\ILCuda\\test\\bin\\x64\\Debug\\net10.0\\Microsoft.VisualBasic.Runtime.dll.config\r\ncuda\\ILCuda\\test\\bin\\x64\\Release\\net10.0\\Microsoft.VisualBasic.Runtime.dll.config\r\ncuda\\ILCuda\\bin\\Debug\\net10.0\\Microsoft.VisualBasic.Runtime.xml\r\ncuda\\ILCuda\\bin\\Debug\\net10.0\\ILCuda.runtimeconfig.json\r\ncuda\\ILCuda\\Kernels\\basic.cu\r\ncuda\\ILCuda\\bin\\Debug\\net10.0\\ILCuda.deps.json\r\ncuda\\ILCuda\\test\\bin\\Debug\\net10.0\\Microsoft.VisualBasic.Data.Framework.xml\r\ncuda\\ILCuda\\test\\bin\\Debug\\net10.0\\Microsoft.VisualBasic.Math.Core.xml\r\ncuda\\ILCuda\\test\\bin\\Debug\\net10.0\\test.deps.json\r\ncuda\\ILCuda\\test\\bin\\Debug\\net10.0\\test.runtimeconfig.json\r\ncuda\\ILCuda\\test\\Kernels\\metrics.cu\r\ncuda\\ILCuda\\Kernels\\reduce.cu\r\ncuda\\ILCuda\\Kernels\\elementwise.cu\r\ncuda\\ILCuda\\Kernels\\blas.cu\r\ncuda\\ILCuda\\bin\\x64\\Debug\\net10.0\\Enigma.ILCuda.deps.json\r\ncuda\\ILCuda\\.codebuddy\\plans\\ILCuda-CUDA框架重构与demo迁移_889c3f78.md\r\ncuda\\ILCuda\\bin\\Debug\\net10.0\\Microsoft.VisualBasic.ApplicationServices.Development.VisualStudio.xml\r\ncuda\\ILCuda\\bin\\Debug\\net10.0\\Microsoft.VisualBasic.Computing.ILCuda.deps.json\r\ncuda\\ILCuda\\test\\bin\\Debug\\net10.0\\ILCuda.Demo.deps.json\r\ncuda\\ILCuda\\test\\bin\\Debug\\net10.0\\ILCuda.Demo.runtimeconfig.json\r\ncuda\\ILCuda\\test\\obj\\Debug\\net10.0\\test.vbproj.FileListAbsolute.txt\r\ncuda\\ILCuda\\bin\\x64\\Debug\\net10.0\\Microsoft.VisualBasic.Computing.ILCuda.deps.json\r\ncuda\\ILCuda\\test\\obj\\x64\\Debug\\net10.0\\test.vbproj.FileListAbsolute.txt\r\ncuda\\ILCuda\\bin\\x64\\Debug\\net10.0\\Microsoft.VisualBasic.Runtime.xml\r\ncuda\\ILCuda\\bin\\x64\\Debug\\net10.0\\Microsoft.VisualBasic.ApplicationServices.Development.VisualStudio.xml\r\ncuda\\ILCuda\\test\\bin\\Debug\\net10.0\\Microsoft.VisualBasic.Runtime.xml\r\ncuda\\ILCuda\\test\\bin\\Debug\\net10.0\\Microsoft.VisualBasic.ApplicationServices.Development.VisualStudio.xml\r\ncuda\\ILCuda\\test\\obj\\Debug\\net10.0\\test.sourcelink.json\r\ncuda\\ILCuda\\test\\My Project\\launchSettings.json\r\ncuda\\ILCuda\\obj\\x64\\nuget_release\\net10.0\\ILCuda.vbproj.FileListAbsolute.txt\r\ncuda\\ILCuda\\test\\bin\\x64\\Debug\\net10.0\\Microsoft.VisualBasic.Runtime.xml\r\ncuda\\ILCuda\\test\\bin\\x64\\Debug\\net10.0\\Microsoft.VisualBasic.ApplicationServices.Development.VisualStudio.xml\r\ncuda\\ILCuda\\test\\obj\\x64\\Debug\\net10.0\\test.sourcelink.json\r\ncuda\\ILCuda\\test\\bin\\x64\\Debug\\net10.0\\ILCuda.Demo.deps.json\r\ncuda\\ILCuda\\test\\bin\\x64\\Debug\\net10.0\\ILCuda.Demo.runtimeconfig.json\r\ncuda\\ILCuda\\test\\obj\\x64\\Release\\net10.0\\test.vbproj.FileListAbsolute.txt\r\ncuda\\ILCuda\\NamespaceDoc.vb\r\ncuda\\ILCuda\\IL2Cuda\\CudaAttributes.vb\r\ncuda\\ILCuda\\IL2Cuda\\CudaEmitter.vb\r\ncuda\\ILCuda\\IL2Cuda\\CudaTypeMap.vb\r\ncuda\\ILCuda\\IL2Cuda\\IlCudaKernel.vb\r\ncuda\\ILCuda\\IL2Cuda\\NamespaceDoc.vb\r\ncuda\\ILCuda\\Interop\\CudaDriverApi.vb\r\ncuda\\ILCuda\\Interop\\NvmlApi.vb\r\ncuda\\ILCuda\\Interop\\NvrtcApi.vb\r\ncuda\\ILCuda\\Interop\\NvrtcLibrary.vb\r\ncuda\\ILCuda\\Interop\\PdhApi.vb\r\ncuda\\ILCuda\\Kernels\\KernelSourceFile.vb\r\ncuda\\ILCuda\\Kernels\\KernelSources.vb\r\ncuda\\ILCuda\\Kernels\\NamespaceDoc.vb\r\ncuda\\ILCuda\\Math\\GpuBasicMath.vb\r\ncuda\\ILCuda\\Math\\GpuElementwise.vb\r\ncuda\\ILCuda\\Math\\GpuReduce.vb\r\ncuda\\ILCuda\\Math\\NamespaceDoc.vb\r\ncuda\\ILCuda\\Runtime\\CubinInspector.vb\r\ncuda\\ILCuda\\Runtime\\CudaContext.vb\r\ncuda\\ILCuda\\Runtime\\CudaDevice.vb\r\ncuda\\ILCuda\\Runtime\\CudaEvent.vb\r\ncuda\\ILCuda\\Runtime\\CudaKernel.vb\r\ncuda\\ILCuda\\Runtime\\CudaMemory.vb\r\ncuda\\ILCuda\\Runtime\\CudaModule.vb\r\ncuda\\ILCuda\\Runtime\\CudaRuntime.vb\r\ncuda\\ILCuda\\Runtime\\CudaStream.vb\r\ncuda\\ILCuda\\Runtime\\CudaTimer.vb\r\ncuda\\ILCuda\\Runtime\\DeviceBuffer.vb\r\ncuda\\ILCuda\\Runtime\\DeviceMemory.vb\r\ncuda\\ILCuda\\Runtime\\GpuProcessCounters.vb\r\ncuda\\ILCuda\\Runtime\\KernelImage.vb\r\ncuda\\ILCuda\\Runtime\\LaunchConfig.vb\r\ncuda\\ILCuda\\Runtime\\NamespaceDoc.vb\r\ncuda\\ILCuda\\Runtime\\Nvml.vb\r\ncuda\\ILCuda\\Runtime\\PinnedHostBuffer.vb\r\ncuda\\ILCuda\\Interop\\CUresult\\CudaException.vb\r\ncuda\\ILCuda\\Interop\\CUresult\\CUdevice_attribute.vb\r\ncuda\\ILCuda\\Interop\\CUresult\\CUresult.vb\r\ncuda\\ILCuda\\Interop\\CUresult\\NvmlException.vb\r\ncuda\\ILCuda\\Interop\\CUresult\\nvrtcResult.vb\r\ncuda\\ILCuda\\Interop\\CUresult\\PdhException.vb\r\ncuda\\ILCuda\\Runtime\\CudaEngine\\CudaEngine.vb\r\ncuda\\ILCuda\\Runtime\\CudaEngine\\EngineOptions.vb\r\ncuda\\ILCuda\\Runtime\\Diagnostics\\DeviceReport.vb\r\ncuda\\ILCuda\\Runtime\\Diagnostics\\EnvironmentReport.vb\r\ncuda\\ILCuda\\Runtime\\Diagnostics\\FixSuggestion.vb\r\ncuda\\ILCuda\\test\\Reporter.vb\r\ncuda\\ILCuda\\test\\IlDecompile\\IlCudaComparison.vb\r\ncuda\\ILCuda\\test\\IlDecompile\\MetricFunctions.vb\r\ncuda\\ILCuda\\test\\Metrics\\CpuMetrics.vb\r\ncuda\\ILCuda\\test\\Metrics\\GpuMetrics.vb\r\ncuda\\ILCuda\\test\\Metrics\\KernelEmulator.vb\r\ncuda\\ILCuda\\test\\Metrics\\MatrixData.vb\r\ncuda\\ILCuda\\Runtime\\Diagnostics\\CuptiPerSmEvents.vb\r\ncuda\\ILCuda\\test\\obj\\project.assets.json\r\ncuda\\ILCuda\\test\\obj\\test.vbproj.nuget.dgspec.json\r\ncuda\\ILCuda\\Interop\\CuptiApi.vb\r\ncuda\\ILCuda\\test\\bin\\x64\\Release\\net10.0\\Microsoft.VisualBasic.Runtime.xml\r\ncuda\\ILCuda\\obj\\x64\\Release\\net10.0\\ILCuda.vbproj.FileListAbsolute.txt\r\n\r\n(Showing the first 100 of 162 paths. The complete file list could not be saved under the current security policy.)\r\n",
+  "resultLength": 5261,
+  "resultTruncated": false,
+  "workspace": "G:\\GCModeller\\src\\runtime\\sciBASIC#",
+  "securityPolicy": "Readonly"
+}
+,
+{
+  "seq": 3,
+  "id": "22a3490fc418",
+  "sessionId": "20261206-165342-52872e",
+  "timestampUtc": "2026-12-06T08:56:20.4404748+00:00",
+  "timestampLocal": "2026-12-06T16:56:20.4404748+08:00",
+  "elapsedSinceStartMs": 157836.139,
+  "tool": "read",
+  "source": "sandbox",
+  "kind": "tool",
+  "originalName": "read",
+  "description": "Read a UTF-8 text file and return line-numbered content.",
+  "threadId": 13,
+  "threadName": ".NET TP Worker",
+  "callIndex": 0,
+  "strict": false,
+  "arguments": {
+    "file_path": "cuda/ILCuda/README.md"
+  },
+  "argumentsTruncated": false,
+  "parameters": [
+    {
+      "name": "file_path",
+      "type": "string",
+      "required": true,
+      "default": "",
+      "origin": "model",
+      "value": "cuda/ILCuda/README.md",
+      "truncated": false
+    },
+    {
+      "name": "offset",
+      "type": "number",
+      "required": false,
+      "default": "1",
+      "origin": "default",
+      "truncated": false
+    },
+    {
+      "name": "limit",
+      "type": "number",
+      "required": false,
+      "default": "2000",
+      "origin": "default",
+      "truncated": false
+    },
+    {
+      "name": "sandbox_permissions",
+      "type": "string",
+      "required": false,
+      "default": "",
+      "origin": "default",
+      "truncated": false
+    },
+    {
+      "name": "justification",
+      "type": "string",
+      "required": false,
+      "default": "",
+      "origin": "default",
+      "truncated": false
+    }
+  ],
+  "durationMs": 0.724,
+  "status": "ok",
+  "result": "<path>G:\\GCModeller\\src\\runtime\\sciBASIC#\\cuda\\ILCuda\\README.md</path>\r\n<type>file</type>\r\n<content>\r\n1: # ILCuda —— 纯 Interop 的 VB.NET CUDA 计算框架 + demo\r\n2: \r\n3: 不引用**任何第三方 NuGet 程序包**，只用 .NET 基类库的 `System.Runtime.InteropServices`\r\n4: 直接 P/Invoke `nvcuda.dll`（CUDA Driver API）与 `nvrtc64_*.dll`（NVRTC 运行时编译）。\r\n5: \r\n6: 解决方案现在分成两层：\r\n7: \r\n8: | 工程 | 类型 | 职责 |\r\n9: | --- | --- | --- |\r\n10: | `ILCuda.vbproj` | Library | **CUDA 计算框架**：设备/上下文/流、显存与页锁定内存、NVRTC 多通道内核编译、内核注册表与启动规划、通用归约与线性代数内核。不依赖 `Console`。 |\r\n11: | `test\\test.vbproj` | Exe | **demo**：矩阵行间皮尔逊相关系数矩阵 + 欧氏距离矩阵，引用框架并运行。 |\r\n12: \r\n13: ## 目录结构\r\n14: \r\n15: ```\r\n16: ILCuda\\\r\n17: ├── ILCuda.vbproj               # net10.0 / x64 框架库，零 NuGet 依赖\r\n18: ├── Interop\\\r\n19: │   ├── CudaDriverApi.vb        # nvcuda.dll 的全部 DllImport 与 Check() 包装\r\n20: │   ├── NvrtcApi.vb             # NVRTC 动态绑定（NativeLibrary + GetDelegateForFunctionPointer）\r\n21: │   ├── NvrtcLibrary.vb         # 已绑定函数入口的 NVRTC 实例\r\n22: │   └── CUresult\\               # CUresult / CUdevice_attribute / nvrtcResult / CudaException\r\n23: ├── Runtime\\\r\n24: │   ├── CudaDevice.vb           # 设备枚举与属性（计算能力、SM、共享内存...）\r\n25: │   ├── CudaContext.vb          # primary context 的建立与释放\r\n26: │   ├── CudaModule.vb           # PTX/cubin 加载与 cuModuleGetFunction\r\n27: │   ├── CudaKernel.vb           # cuLaunchKernel 参数封送（支持流 / LaunchConfig）\r\n28: │   ├── CudaStream.vb           # 流：让拷贝与计算重叠、按顺序排队\r\n29: │   ├── CudaEvent.vb            # 事件：流间依赖、同步与 GPU 侧计时\r\n30: │   ├── CudaTimer.vb            # 基于 CUDA event 的计时\r\n31: │   ├── DeviceMemory.vb         # 与类型无关的显存基类\r\n32: │   ├── DeviceBuffer.vb         # 强类型显存缓冲（同步/异步 H<->D、D->D、Fill）\r\n33: │   ├── PinnedHostBuffer.vb     # 页锁定主机内存（异步拷贝的主机端）\r\n34: │   ├── CudaMemory.vb           # 显存信息查询（总/可用/已用）\r\n35: │   ├── LaunchConfig.vb         # LaunchConfig + LaunchPlanner（grid/block 推导、occupancy）\r\n36: │   ├── KernelCatalog.vb        # 内核注册表（名称/来源/默认 block/共享内存）\r\n37: │   ├── NvrtcCompiler.vb        # 多通道内核镜像获取（NVRTC 编译 -> 预编译镜像 -> 失败诊断）\r\n38: │   ├── CubinInspector.vb       # 预编译镜像与驱动版本的兼容性预检\r\n39: │   ├── CudaEngine\\             # 引擎组装入口 + EngineOptions + 内核名常量\r\n40: │   └── Diagnostics\\            # 结构化诊断（DeviceReport / EnvironmentReport / FixSuggestion）\r\n41: ├── Kernels\\\r\n42: │   ├── basic.cu                # vecAdd / saxpy（框架自带冒烟内核，内嵌资源）\r\n43: │   ├── reduce.cu               # 通用归约 sum / max / min（两阶段）\r\n44: │   ├── elementwise.cu          # 逐元素算子族（add/sub/mul/div/scale/axpy/relu/exp/log/sqrt/abs）\r\n45: │   ├── blas.cu                 # 分块 GEMM 与 GEMV\r\n46: │   └── KernelSources.vb        # 内嵌 .cu 资源读取 + 外部源码注册\r\n47: ├── Math\\\r\n48: │   ├── GpuBasicMath.vb         # 内置基础内核的冒烟示例\r\n49: │   ├── GpuReduce.vb            # GpuReduce.Sum/Max/Min\r\n50: │   ├── GpuElementwise.vb       # GpuElementwise 算子族（显存版 + 主机数组版）\r\n51: │   └── GpuBlas.vb              # GpuBlas.Gemm / Gemv\r\n52: ├── IL2Cuda\\                    # IL -> AST -> CUDA 流水线（详见下文）\r\n53: │   ├── CudaAttributes.vb       # <CudaKernel> / <CudaIndex> / <CudaInput> / <CudaOutput>\r\n54: │   ├── CudaTypeMap.vb          # .NET 类型 / Math 函数 / 字面量 -> CUDA C\r\n55: │   ├── CudaEmitter.vb          # 表达式与语句 -> CUDA C 文本\r\n56: │   └── IlCudaKernel.vb         # 端到端翻译 + 内核注册与启动\r\n57: └── test\\\r\n58:     ├── test.vbproj             # demo 工程（Exe），ProjectReference 引用 ILCuda\r\n59:     ├── Program.vb              # CLI：info / demo / selftest / kernels / emit-kernels / il / il-compare\r\n60:     ├── Reporter.vb             # 控制台输出层（消费框架的结构化诊断对象）\r\n61:     ├── Metrics\\\r\n62:     │   ├── MatrixData.vb       # 矩阵容器与结果类型（demo 领域模型）\r\n63:     │   ├── GpuMetrics.vb       # 同步 / 异步 GPU 流水线 + 内核名与元数据注册\r\n64:     │   ├── CpuMetrics.vb       # CPU 两遍算法参考实现 + 误差比较\r\n65:     │   └── KernelEmulator.vb   # 内核索引/公式的 CPU 精确模拟自检\r\n66:     ├── IlDecompile\\\r\n67:     │   ├── MetricFunctions.vb  # 待反编译的 VB.NET 度量函数（对应 metrics.cu 三个内核）\r\n68:     │   └── IlCudaComparison.vb # 反编译自检 + IL 内核与手写内核的 GPU 结果对比\r\n69:     └── Kernels\\metrics.cu      # demo 专用内核（内嵌资源，运行时注册进框架）\r\n70: ```\r\n71: \r\n72: ## 使用方法\r\n73: \r\n74: ```bat\r\n75: dotnet build test\\test.vbproj -c Debug -p:Platform=x64\r\n76: cd test\\bin\\x64\\Debug\\net10.0\r\n77: \r\n78: dotnet ILCuda.Demo.dll info            :: 设备与 NVRTC 环境探测（含显存信息）\r\n79: dotnet ILCuda.Demo.dll demo            :: 完整演示（默认 512x256）\r\n80: dotnet ILCuda.Demo.dll selftest        :: 内核逻辑自检（不需要 GPU）\r\n81: dotnet ILCuda.Demo.dll kernels         :: 列出内核注册表（框架内置 + demo 注册）\r\n82: dotnet ILCuda.Demo.dll emit-kernels kernels\r\n83: ```\r\n84: \r\n85: | `ILCuda.Demo il` | IL 反编译：打印 AST 伪代码、生成的 `.cu` 与解释求值自检（**不需要 GPU**） |\r\n86: | `ILCuda.Demo il-compare` | GPU 上对比「IL 生成内核」与手写 `metrics.cu` 的计算结果 |\r\n87: \r\n88: 常用参数：\r\n89: \r\n90: | 参数 | 说明 |\r\n91: | --- | --- |\r\n92: | `--rows <n> / --cols <n>` | 合成随机矩阵的行数/列数（默认 512 / 256） |\r\n93: | `--seed <n>` | 随机数种子（默认 42，结果可复现） |\r\n94: | `--csv <file>` | 从 CSV/TSV 载入矩阵（自动识别分隔符，支持行名） |\r\n95: | `--device <n>` | 使用第几块 GPU（默认 0） |\r\n96: | `--nvrtc <dll>` | 显式指定 `nvrtc64_*.dll` |\r\n97: | `--cubin <file>` | 显式指定预编译的 `.ptx` / `.cubin` / `.fatbin` |\r\n98: | `--elements <n>` | 基础数学示例的向量规模（默认 1048576） |\r\n99: | `--preview <n>` | 结果矩阵预览大小（默认 6） |\r\n100: | `--cpu-only` | 只跑 CPU 参考实现 |\r\n101: | `--async` | 用页锁定内存 + 独立流跑异步流水线 |\r\n102: | `--force-image` | 跳过镜像/驱动版本兼容性预检（仅供调试，可能让驱动崩溃） |\r\n103: | `--no-ast` | `il` 命令不打印还原出的伪代码 |\r\n104: | `--no-source` | `il` 命令不打印生成的 CUDA 源码 |\r\n105: | `--dump-il` | `il` 命令额外打印原始 IL 与基本块 / 支配 / 循环结构（排查反编译失败用） |\r\n106: | `--out <dir>` | `audit` 命令的报告输出目录（默认 `audit`） |\r\n107: \r\n108: `audit` 命令会用 DebugAudit 生成结构化报告（JSON + Markdown），\r\n109: 覆盖排序 / 随机数 / 分解 / 批量求解四类内核的 CPU 与 GPU 对拍。\r\n110: 在无显卡的机器上它会自动全部走 CPU 参考路径，仍然输出同样的报告。\r\n111: \r\n112: ## 框架能力\r\n113: \r\n114: ### 1. 内核源码可编程注册\r\n115: \r\n116: 框架自带的内核以内嵌资源分发；使用方可以把属于自己的 `.cu` 一起编译进同一个模块：\r\n117: \r\n118: ```vbnet\r\n119: ' 注册本程序集内嵌的全部 *.cu 资源（必须在 CudaEngine.TryCreate 之前调用）\r\n120: Enigma.ILCuda.Kernels.KernelSources.Register(GetType(Program).Assembly)\r\n121: \r\n122: ' 也可以直接注册一段内联源码\r\n123: KernelSources.RegisterSource(\"myKernel.cu\", \"...cuda source...\")\r\n124: ```\r\n125: \r\n126: `KernelSources.All()` / `CombinedSource()` 会按\"内置优先、外部按注册顺序\"稳定合并，\r\n127: 并用 `来源::资源名` 去重，避免 NVRTC 因重复定义报错。\r\n128: `demo` 的 `Kernels\\metrics.cu` 就是通过这个机制参与编译的。\r\n129: \r\n130: ### 2. 内核注册表\r\n131: \r\n132: ```vbnet\r\n133: KernelCatalog.Add(New KernelInfo(\"rowStatsKernel\", \"metrics.cu\", 256, 2048, \"每行的 sum / sumSq\"))\r\n134: \r\n135: Dim info = KernelCatalog.Require(\"gemmKernel\")   ' 名字写错时会列出全部已知内核\r\n136: ```\r\n137: \r\n138: `ILCuda.Demo kernels` 可以打印整张表。\r\n139: \r\n140: ### 3. Stream 与异步执行\r\n141: \r\n142: ```vbnet\r\n143: Using stream As New CudaStream(CudaStreamFlags.NonBlocking),\r\n144:       stageIn As New PinnedHostBuffer(Of Single)(n),\r\n145:       device  As New DeviceBuffer(Of Single)(n)\r\n146: \r\n147:     stageIn.Write(hostData)\r\n148:     device.WriteAsync(stageIn, stream)                       ' 异步 H -> D\r\n149:     engine.GetKernel(KernelNames.EwScale).Launch(stream, config, device, 2.0F, device, n)\r\n150:     device.ReadAsync(stageOut, stream)                       ' 异步 D -> H\r\n151:     stream.Synchronize()\r\n152: End Using\r\n153: ```\r\n154: \r\n155: `CudaEvent` 可用于流间依赖（`stream.WaitEvent(evt)`）与 GPU 侧精确计时（`CudaEvent.ElapsedMs`）。\r\n156: \r\n157: ### 4. 通用数值内核\r\n158: \r\n159: ```vbnet\r\n160: Dim total = GpuReduce.Sum(engine, deviceBuffer)        ' 还有 Max / Min / Summarize\r\n161: GpuElementwise.Scale(engine, x, 2.0F, out)             ' Add/Subtract/Multiply/Divide/Axpy/Relu/Exp/Log/Sqrt/Abs\r\n162: Dim c = GpuBlas.Gemm(engine, a, b, m, n, k)            ' 矩阵乘（主机数组便捷入口）\r\n163: Dim y = GpuBlas.Gemv(engine, a, x, m, k)               ' 矩阵-向量乘\r\n164: ```\r\n165: \r\n166: 归约采用\"两阶段\"结构（每 block 一个部分结果 + 单 block 汇总），全程不需要主机端同步；\r\n167: elementwise 内核全部使用 grid-stride 循环，可处理任意长度的向量。\r\n168: \r\n169: ### 5. 排序 / 随机数 / 分解 / 批量求解\r\n170: \r\n171: 这一组内核是为\"复现 CellularAI 虚拟细胞模型\"补齐的：\r\n172: 上游是 numpy/scipy 的向量化实现，这里需要把它们还原成设备端原语。\r\n173: \r\n174: | 源码 | 内核 | 主机封装 | 用途 |\r\n175: |---|---|---|---|\r\n176: | `sort.cu` | `ilcudaSortSegmentsF32/F64`、`ilcudaSegBoundsF32/F64`、`ilcudaSegSelectF32`、`ilcudaSegCollectF32`、`ilcudaSegTieSumF32/F64` | `GpuSort` | 每基因一段的对照细胞排序、批量二分、前 K 名、并列和 |\r\n177: | `rng.cu` | `ilcudaRngUniformF32/F64`、`ilcudaRngNormalF32/F64`、`ilcudaRngPermutation`、`ilcudaRngChoiceF64` | `GpuRandom` | 计数器式 PCG64：均匀 / 正态 / 置换 / 加权抽样 |\r\n178: | `linalg.cu` | `ilcudaGemmF64`、`ilcudaGemvF64`、`ilcudaQrHouseholderF64` | `GpuLinalg`（`GpuBlas` 有 Double 重载） | 带转置的双精度 GEMM 与 economy QR |\r\n179: | `solve.cu` | `ilcudaCholSolveSmallF64`、`ilcudaCholSolveMediumF64`、`ilcudaGramMaskedF64` | `GpuSolve` | 批量小 Cholesky 与带掩码的 Gram + 岭项 |\r\n180: \r\n181: 几条实现约定：\r\n182: \r\n183: - **按键值位模式排序**。浮点转成可无符号比较的键（正数置符号位、负数取反、\r\n184:   `-0.0` 归一、NaN 沉尾），因此基数排序不依赖任何浮点比较。\r\n185: - **LSD 基数排序必须逐趟稳定**。散播用 `__match_any_sync` 求 warp 内名次，\r\n186:   再叠加前面 warp 的计数，保证\"低位顺序不被破坏\"；`block` 固定 256。\r\n187: - **随机数是计数器式的**：第 i 个数只由 `(seed, subsequence, offset+i)` 决定，\r\n188:   与线程划分无关。`GpuRandom.Pcg64` 是与设备逐位一致的 CPU 参考实现\r\n189:   （均匀通道完全逐位相等；正态通道因 `sqrt/log/cos` 属超越函数，按 1e-12 判据）。\r\n190: - **QR 只上卡\"高瘦\"部分**：`A·Ω`、`AᵀQ`、`Q` 的组装都是 GEMM 型；\r\n191:   ℓ≤168 的对称特征分解留在主机（单 block Jacobi 在 GPU 上更慢）。\r\n192: - **批量求解分两档**：`n ≤ 32` 走共享内存，`n ≤ 256` 走全局暂存；\r\n193:   主元非正时该列因子置 0，解退化为 0 而不是 NaN。\r\n194: - **双栈**：F64 与 F32 都有实现；F32 用于\"与上游 float32 排序栅格一致\"的场合\r\n195:   （例如每细胞 CPM 的并列判定）。\r\n196: \r\n197: > 注意：`ILCuda.vbproj` 里 `RemoveIntegerChecks` 已关闭 ——\r\n198: > PCG64 的 128 位 LCG 依赖 64 位无符号整数的模 2^64 回绕。\r\n199: \r\n200: ### 6. 显存与启动配置\r\n201: \r\n202: ```vbnet\r\n203: Dim info = engine.GetMemoryInfo()                      ' 总 / 可用 / 已用\r\n204: Dim config = LaunchPlanner.For1D(n)                    ' 一维向量运算\r\n205: Dim config2 = LaunchPlanner.For2D(rows, cols, 16, 16)  ' 二维分块运算\r\n206: Dim block = LaunchPlanner.SuggestBlockSize(device, kernel)  ' 驱动 occupancy 推导（失败回退启发式）\r\n207: ```\r\n208: \r\n209: `PinnedHostBuffer(Of T)` 用 `cuMemAllocHost` 申请真正的页锁定内存，是异步拷贝的主机端。\r\n210: \r\n211: ### 7. 结构化诊断（框架不依赖 Console）\r\n212: \r\n213: ```vbnet\r\n214: Dim report = CudaEnvironment.Probe()                   ' EnvironmentReport：驱动版本/设备/NVRTC 候选/内核源码\r\n215: For Each s In CudaEnvironment.Suggest(report)          ' FixSuggestion：可操作的修复建议\r\n216:     Console.WriteLine(s)\r\n217: Next\r\n218: ```\r\n219: \r\n220: 框架只产生纯数据（`DeviceReport` / `EnvironmentReport` / `FixSuggestion`），\r\n221: 排版与输出交给调用方（本仓库里是 `test\\Reporter.vb`）。\r\n222: \r\n223: ## demo 的算法说明\r\n224: \r\n225: 设第 `i` 行 `sum_i = Σx_ik`、`sumSq_i = Σx_ik²`、`dot_ij = Σx_ik·x_jk`，`n` 为列数：\r\n226: \r\n227: ```\r\n228: mean_i = sum_i / n\r\n229: var_i  = sumSq_i - n·mean_i²           (= Σ(x_ik - mean_i)²)\r\n230: \r\n231: 皮尔逊相关: corr_ij = (dot_ij - n·mean_i·mean_j) / sqrt(var_i · var_j)\r\n232: 欧氏距离  : dist_ij = sqrt(sumSq_i + sumSq_j - 2·dot_ij)\r\n233: ```\r\n234: \r\n235: 于是整条流水线只有三个内核（`test\\Kernels\\metrics.cu`）：\r\n236: \r\n237: 1. `rowStatsKernel`：一个 block 负责一行，共享内存树形归约同时得到 `sum` 与 `sumSq`；\r\n238: 2. `gramKernel`：16×16 分块点积，利用对称性只计算上三角块（`if (bx > by) return;`），计算量减半；\r\n239: 3. `finalizeKernel`：用点积与行统计量一次性写出相关矩阵与距离矩阵。\r\n240: \r\n241: 程序内置 CPU 两遍算法参考实现，会输出两类矩阵的最大绝对误差与 GPU/CPU 加速比。\r\n242: \r\n243: > 数值注意点：`dist = sqrt(sumSq_i + sumSq_j - 2·dot_ij)` 在 `i == j` 处是两个相近大数相减，\r\n244: > 单精度舍入误差会被 `sqrt` 放大到 1e-2 量级。因此 `finalizeKernel` 对对角线直接赋值\r\n245: > `corr = 1 / dist = 0`（修复前后实测误差：2.2e-2 → 3.8e-6）。\r\n246: \r\n247: ## 实测数据（RTX A4000 / sm_86 / 驱动支持 CUDA 13.2）\r\n248: \r\n249: | 矩阵规模 | GPU 内核 | GPU 拷贝 | GPU 合计 | CPU 参考 | 加速比(合计) |\r\n250: | --- | --- | --- | --- | --- | --- |\r\n251: | 512 × 256 | 0.18 ms | 0.72 ms | 0.91 ms | 213 ms | ~234 x |\r\n252: | 700 × 300（`--async`） | 0.41 ms | 0.84 ms | 1.26 ms | 466 ms | ~370 x |\r\n253: \r\n254: 单精度下与 CPU 双精度两遍算法的偏差：相关系数 ~2e-7，欧氏距离 ~4e-6。\r\n255: \r\n256: ## IL -> CUDA：由 VB.NET 方法自动生成内核\r\n257: \r\n258: 手写 `.cu` 的问题是\"算法改一处、CUDA 源码跟着改一处\"。`IL2Cuda\\` 提供另一条路：\r\n259: 把**已经编译进 DLL 的普通 VB.NET 方法**在运行时反编译成表达式树，再发射成 CUDA C，\r\n260: 交给 NVRTC 与手写内核一起编译进同一个模块。\r\n261: \r\n262: ### 管道\r\n263: \r\n264: ```\r\n265: MethodInfo\r\n266:   -> MethodBodyReader       读 CIL 字节流 -> ILInstruction[]（含局部变量表 / 异常子句 / 偏移索引）\r\n267:   -> ControlFlowGraph       扫描跳转目标切基本块；迭代支配树 + 支配边界 + 后支配 + 自然循环\r\n268:   -> SsaBuilder             迭代支配边界上插 phi；沿支配树做变量重命名\r\n269:   -> StackSimulator         栈模拟归约：压栈类压节点，运算类弹栈构造二元/一元/调用节点，\r\n270:                             stloc 出声明、ret 出 return、条件分支出 Condition\r\n271:   -> StructureRecovery      菱形 -> If / If-Else，自然循环 -> While，归纳变量 -> For\r\n272:   -> MethodSyntax (AST)     自定义表达式 / 语句节点模型\r\n273:   -> CudaEmitter            AST -> CUDA C（__device__ 标量函数 + __global__ 内核骨架）\r\n274:   -> KernelSources          注入编译单元 -> NVRTC -> CudaEngine\r\n275: ```\r\n276: \r\n277: 反编译器与 CUDA 发射器之间只通过 AST 耦合：反编译器不知道 CUDA，\r\n278: 发射器不知道 IL。AST 同时被 `AstInterpreter`（CPU 解释求值自检）消费，\r\n279: 因此\"反编译对不对\"与\"CUDA 发射对不对\"两个问题可以分开定位。\r\n280: \r\n281: ### 内核映射约定\r\n282: \r\n283: 优先读标注，没有标注时按约定推断：\r\n284: \r\n285: ```vbnet\r\n286: <CudaKernel(\"ilMyKernel\", CudaIndexMode.Grid2D)>\r\n287: Public Shared Function MyCell(x As Single(), rows As Integer,\r\n288:                               <CudaIndex(CudaIndexKind.Row)> i As Integer,\r\n289:                               <CudaIndex(CudaIndexKind.Col)> j As Integer) As Single\r\n290:     ...\r\n291: End Function\r\n292: ```\r\n293: \r\n294: | 约定 | 行为 |\r\n295: | --- | --- |\r\n296: | 存在名为 `i`（或 `row`）的整型参数 | 一维内核：`i = blockIdx.x * blockDim.x + threadIdx.x` |\r\n297: | 同时存在 `i` 与 `j`（或 `row` / `col`） | 二维内核：`i` 取行（`blockIdx.y`）、`j` 取列（`blockIdx.x`） |\r\n298: | 方法体里完全没有数组取元素（纯标量） | 逐元素包裹：每个标量参数都变成\"按线程下标读取的数组\" |\r\n299: | 都不满足 | 只生成 `__device__` 标量函数，不生成内核 |\r\n300: \r\n301: 内核参数 = 方法参数（去掉线程索引参数）+ 输出数组 + 元素个数；\r\n302: 生成的所有符号统一带 `il_` 前缀，避免与 `metrics.cu`、框架自带 `.cu` 撞名。\r\n303: \r\n304: ### 用法\r\n305: \r\n306: ```bat\r\n307: ILCuda.Demo il                 :: 打印 AST 伪代码 + 生成的 .cu + 解释求值自检（不需要 GPU）\r\n308: ILCuda.Demo il --no-source     :: 只看伪代码与自检\r\n309: ILCuda.Demo il --dump-il       :: 额外打印 IL 指令流与基本块结构\r\n310: ILCuda.Demo il-compare         :: GPU 上对比 IL 生成内核与手写 metrics.cu\r\n311: ILCuda.Demo il-compare --rows 128 --cols 64\r\n312: ```\r\n313: \r\n314: `il-compare` 的中间量（`rowSum` / `rowSumSq` / `dot`）直接复用基准内核写回的显存缓冲，\r\n315: 因此相关与距离两项比较的是\"完全相同的输入 + 完全相同的公式\"。\r\n316: \r\n317: ### 实测（RTX A4000 / sm_86，128 x 64）\r\n318: \r\n319: | 对比项 | 最大绝对误差 | 参考量级 |\r\n320: | --- | --- | --- |\r\n321: | `RowSum`（vs CPU 参考） | 4.8e-6 | 2.8e+1 |\r\n322: | `RowSum`（vs `rowStatsKernel`） | 4.8e-6 | 2.8e+1 |\r\n323: | `RowSumSq`（vs `rowStatsKernel`） | 3.1e-5 | 1.0e+2 |\r\n324: | `GramDot`（vs `gramKernel`） | 0.0 | 1.0e+2 |\r\n325: | `CorrelationCell`（vs `finalizeKernel` 的 corr） | 6.0e-8 | 1.0e+0 |\r\n326: | `DistanceCell`（vs `finalizeKernel` 的 dist） | 0.0 | 1.5e+1 |\r\n327: | `PearsonClamp`（逐元素自动包裹） | 0.0 | 1.0e+0 |\r\n328: \r\n329: `RowSum` / `RowSumSq` 的误差来自归约顺序：手写内核用共享内存树形归约，\r\n330: IL 生成的是顺序累加，单精度下自然有 `1e-5` 量级差异；其余各项公式与输入完全一致，误差为 0。\r\n331: \r\n332: ### 当前边界\r\n333: \r\n334: 支持：数值字面量 / 参数 / 局部 / 一元 / 二元 / 转换 / `Math`·`MathF` 调用 / 数组取元素 /\r\n335: 赋值 / `If` / `While` / `For` / `Return`。\r\n336: \r\n337: 不支持（会抛 `DecompileException` 并带上 IL 偏移，绝不生成语义不明的代码）：\r\n338: 实例方法（`this`）、`starg`、`stelem`、`switch`、`newobj`、字段访问、装箱、异常、\r\n339: 不可归约的控制流形状、`goto`。\r\n340: \r\n341: ### 顺带修掉的既有缺陷\r\n342: \r\n343: `vs_solutions\\dev\\VisualStudio\\IL\\MethodBodyReader.vb`：\r\n344: \r\n345: - `Offset` 对 `0xFE` 开头的双字节操作码算错 1 字节（原实现用\"读完后的位置 - 1\"）；\r\n346: - `switch` 指令算出了跳转表却从未写回 `Operand`；\r\n347: - `InlineVar` / `ShortInlineVar` 的操作数类型不统一（`UInt16` / `Byte` 混用）；\r\n348: - `OperandData` 从未填充；\r\n349: - 未暴露局部变量表、最大栈深、异常子句与按偏移的指令索引；\r\n350: - `Dispose` 在没有 IL 体时会对 `Nothing` 调用 Dispose，且会清空已解析好的指令列表。\r\n351: \r\n352: ## 环境要求（重要）\r\n353: \r\n354: CUDA 运行时有一套硬性的版本匹配规则：\r\n355: \r\n356: - **显卡驱动版本**决定能 JIT 的 PTX 版本，以及能加载的 cubin 的编译工具包版本；\r\n357: - **CUDA 工具包版本**（`nvcc` / `nvrtc`）不能高于驱动支持的 CUDA 版本。\r\n358: \r\n359: 程序会自动处理这种情况：\r\n360: \r\n361: 1. 扫描系统中所有 `nvrtc64_*.dll`（CUDA_PATH、`Program Files\\...\\CUDA\\v*\\bin\\x64`、PATH、\r\n362:    程序目录、其它 NVIDIA 应用目录），**优先尝试版本不高于驱动的**；\r\n363: 2. 逐个\"编译 → `cuModuleLoadData` 实测\"，成功即采用，失败换下一个；\r\n364: 3. 每个 NVRTC 版本都按 **`sm_XX` → `compute_XX`** 的顺序尝试（并逐级降级架构）：\r\n365: \r\n366:    - `-arch=sm_86`（**真实架构**）：NVRTC 内部直接调用 ptxas 产出 **cubin（SASS）**，\r\n367:      加载时不需要驱动做 PTX JIT —— 这是兼容性最好的通道，也是默认命中的通道；\r\n368:    - `-arch=compute_86`（虚拟架构）：产出 PTX，由驱动在加载时 JIT 编译，\r\n369:      一旦\"工具包版本 > 驱动支持的 CUDA 版本\"就会得到 `CUDA_ERROR_UNSUPPORTED_PTX_VERSION`。\r\n370: 4. 全部失败则尝试 `kernels\\*.ptx` / `*.cubin` 预编译镜像（会先做版本预检，避免驱动崩溃）；\r\n371: 5. 仍然失败则输出结构化诊断 + 修复建议，并**自动回退 CPU 实现**，保证命令行永远能跑出结果。\r\n372: \r\n373: > NVRTC 还依赖同目录的 `nvrtc-builtins64_*.dll`。程序会在加载前把 NVRTC 所在目录加入\r\n374: > 动态库搜索路径（`SetDllDirectory`），否则会报 `NVRTC_ERROR_BUILTIN_OPERATION_FAILURE`。\r\n375: \r\n376: 若连 cubin 通道也失败（通常意味着**跨 CUDA 大版本**），三选一：\r\n377: \r\n378: 1. 升级 NVIDIA 驱动（CUDA 13.x 需要 r580 及以上，CUDA 12.8 对应 572.x）；\r\n379: 2. 安装与驱动匹配的 CUDA 工具包（驱动 12.8 → CUDA Toolkit 12.8，会提供 `nvrtc64_120_0.dll`）；\r\n380: 3. 离线编译内核为 cubin 后用 `--cubin` 指定（同样要求工具包版本不高于驱动）：\r\n381:    ```bat\r\n382:    ILCuda.Demo emit-kernels .\\kernels\r\n383:    nvcc -arch=sm_86 -cubin -o kernels\\kernels.cubin kernels\\all.cu\r\n384:    ILCuda.Demo demo --cubin kernels\\kernels.cubin\r\n385:    ```\r\n386:    （若 nvcc 报找不到 `cl.exe`，加 `-ccbin \"<MSVC 安装目录>\\VC\\Tools\\MSVC\\<ver>\\bin\\Hostx64\\x64>\"`。）\r\n387: \r\n388: ## 自检\r\n389: \r\n390: 在没有可用 GPU（或版本错配）时，可以用 `selftest` 命令验证 demo 内核逻辑：\r\n391: 它会用 CPU 逐线程模拟三个内核的 blockIdx/threadIdx 与分块共享内存的索引方式，\r\n392: 并与 CPU 两遍算法参考实现对比（单精度下误差应在 1e-6 量级）。\r\n393: \r\n394: ```bat\r\n395: ILCuda.Demo selftest\r\n396: ```\r\n397: \r\n398: ## NuGet 包信息\r\n399: \r\n400: 本项目的 NuGet 元数据（见 `ILCuda.vbproj`）：\r\n401: \r\n402: | 元素 | 取值 |\r\n403: |---|---|\r\n404: | Assembly / RootNamespace | `Microsoft.VisualBasic.Computing.ILCuda` |\r\n405: | Title | ILCuda: Pure-Interop VB.NET CUDA Compute Framework |\r\n406: | TargetFramework | `net10.0`（`Platforms` 含 `AnyCPU;x64`） |\r\n407: | PackageTags | `scibasic;cuda;nvrtc;gpu;interop;cuda-driver-api;kernels;blas;jit-compilation;il-to-cuda` |\r\n408: | 关键技术特征 | 直接 P/Invoke `nvcuda.dll` 与 `nvrtc64_*.dll`，**零第三方 NuGet 依赖** |\r\n409: | README | 即本文档，通过 `<None Include=\"README.md\">` 与 `Pack=True` 打入包内 |\r\n410: | 许可 | GPL-3.0-or-later |\r\n411: \r\n412: **相关包**：`ILCudaTensor`（`Microsoft.VisualBasic.Computing.ILCuda.GPUTensor`）在本包之上提供设备驻留张量与手写 double 精度内核（GEMM / softmax / 归约 / 卷积 / 池化 / 稀疏 × 稠密），二者共同构成 `sciBASIC#` 的 GPU 计算栈。上层使用方包括脉冲神经网络 `SNN`，其在加载 FlyWire 等真实连接组时需要 `spmm` 稀疏内核。\r\n\r\n(End of file - total 412 lines)\r\n</content>",
+  "resultLength": 17825,
+  "resultTruncated": false,
+  "workspace": "G:\\GCModeller\\src\\runtime\\sciBASIC#",
+  "securityPolicy": "Readonly"
+}
+,
+{
+  "seq": 4,
+  "id": "ba277c7373a7",
+  "sessionId": "20261206-165342-52872e",
+  "timestampUtc": "2026-12-06T08:56:20.4422104+00:00",
+  "timestampLocal": "2026-12-06T16:56:20.4422104+08:00",
+  "elapsedSinceStartMs": 157837.875,
+  "tool": "read",
+  "source": "sandbox",
+  "kind": "tool",
+  "originalName": "read",
+  "description": "Read a UTF-8 text file and return line-numbered content.",
+  "threadId": 13,
+  "threadName": ".NET TP Worker",
+  "callIndex": 0,
+  "strict": false,
+  "arguments": {
+    "file_path": "cuda/ILCuda/NamespaceDoc.vb"
+  },
+  "argumentsTruncated": false,
+  "parameters": [
+    {
+      "name": "file_path",
+      "type": "string",
+      "required": true,
+      "default": "",
+      "origin": "model",
+      "value": "cuda/ILCuda/NamespaceDoc.vb",
+      "truncated": false
+    },
+    {
+      "name": "offset",
+      "type": "number",
+      "required": false,
+      "default": "1",
+      "origin": "default",
+      "truncated": false
+    },
+    {
+      "name": "limit",
+      "type": "number",
+      "required": false,
+      "default": "2000",
+      "origin": "default",
+      "truncated": false
+    },
+    {
+      "name": "sandbox_permissions",
+      "type": "string",
+      "required": false,
+      "default": "",
+      "origin": "default",
+      "truncated": false
+    },
+    {
+      "name": "justification",
+      "type": "string",
+      "required": false,
+      "default": "",
+      "origin": "default",
+      "truncated": false
+    }
+  ],
+  "durationMs": 0.259,
+  "status": "ok",
+  "result": "<path>G:\\GCModeller\\src\\runtime\\sciBASIC#\\cuda\\ILCuda\\NamespaceDoc.vb</path>\r\n<type>file</type>\r\n<content>\r\n1: #Region \"Microsoft.VisualBasic::793c7418a3163788c76cdf6a5c54b487, cuda\\ILCuda\\NamespaceDoc.vb\"\r\n2: \r\n3:     ' Author:\r\n4:     ' \r\n5:     '       asuka (amethyst.asuka@gcmodeller.org)\r\n6:     '       xie (genetics@smrucc.org)\r\n7:     '       xieguigang (xie.guigang@live.com)\r\n8:     ' \r\n9:     ' Copyright (c) 2018 GPL3 Licensed\r\n10:     ' \r\n11:     ' \r\n12:     ' GNU GENERAL PUBLIC LICENSE (GPL3)\r\n13:     ' \r\n14:     ' \r\n15:     ' This program is free software: you can redistribute it and/or modify\r\n16:     ' it under the terms of the GNU General Public License as published by\r\n17:     ' the Free Software Foundation, either version 3 of the License, or\r\n18:     ' (at your option) any later version.\r\n19:     ' \r\n20:     ' This program is distributed in the hope that it will be useful,\r\n21:     ' but WITHOUT ANY WARRANTY; without even the implied warranty of\r\n22:     ' MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the\r\n23:     ' GNU General Public License for more details.\r\n24:     ' \r\n25:     ' You should have received a copy of the GNU General Public License\r\n26:     ' along with this program. If not, see <http://www.gnu.org/licenses/>.\r\n27: \r\n28: \r\n29: \r\n30:     ' /********************************************************************************/\r\n31: \r\n32:     ' Summaries:\r\n33: \r\n34: \r\n35:     ' Code Statistics:\r\n36: \r\n37:     '   Total Lines: 6\r\n38:     '    Code Lines: 2 (33.33%)\r\n39:     ' Comment Lines: 4 (66.67%)\r\n40:     '    - Xml Docs: 100.00%\r\n41:     ' \r\n42:     '   Blank Lines: 0 (0.00%)\r\n43:     '     File Size: 263 B\r\n44: \r\n45: \r\n46:     ' Class NamespaceDoc\r\n47:     ' \r\n48:     ' \r\n49:     ' \r\n50:     ' /********************************************************************************/\r\n51: \r\n52: #End Region\r\n53: \r\n54: ''' <summary>\r\n55: ''' Low level CUDA interop layer: P/Invoke bindings to the CUDA Driver API and NVRTC, the native\r\n56: ''' NVRTC library loader, and the CUresult/nvrtcResult status enums plus the CudaException type.\r\n57: ''' </summary>\r\n58: Friend Class NamespaceDoc\r\n59: End Class\r\n\r\n(End of file - total 59 lines)\r\n</content>",
+  "resultLength": 2213,
+  "resultTruncated": false,
+  "workspace": "G:\\GCModeller\\src\\runtime\\sciBASIC#",
+  "securityPolicy": "Readonly"
+}
+,
+{
+  "seq": 5,
+  "id": "851cf7a1d8f6",
+  "sessionId": "20261206-165342-52872e",
+  "timestampUtc": "2026-12-06T08:56:20.4427216+00:00",
+  "timestampLocal": "2026-12-06T16:56:20.4427216+08:00",
+  "elapsedSinceStartMs": 157838.386,
+  "tool": "read",
+  "source": "sandbox",
+  "kind": "tool",
+  "originalName": "read",
+  "description": "Read a UTF-8 text file and return line-numbered content.",
+  "threadId": 13,
+  "threadName": ".NET TP Worker",
+  "callIndex": 0,
+  "strict": false,
+  "arguments": {
+    "file_path": "cuda/ILCuda/ILCuda.vbproj"
+  },
+  "argumentsTruncated": false,
+  "parameters": [
+    {
+      "name": "file_path",
+      "type": "string",
+      "required": true,
+      "default": "",
+      "origin": "model",
+      "value": "cuda/ILCuda/ILCuda.vbproj",
+      "truncated": false
+    },
+    {
+      "name": "offset",
+      "type": "number",
+      "required": false,
+      "default": "1",
+      "origin": "default",
+      "truncated": false
+    },
+    {
+      "name": "limit",
+      "type": "number",
+      "required": false,
+      "default": "2000",
+      "origin": "default",
+      "truncated": false
+    },
+    {
+      "name": "sandbox_permissions",
+      "type": "string",
+      "required": false,
+      "default": "",
+      "origin": "default",
+      "truncated": false
+    },
+    {
+      "name": "justification",
+      "type": "string",
+      "required": false,
+      "default": "",
+      "origin": "default",
+      "truncated": false
+    }
+  ],
+  "durationMs": 0.068,
+  "status": "ok",
+  "result": "<path>G:\\GCModeller\\src\\runtime\\sciBASIC#\\cuda\\ILCuda\\ILCuda.vbproj</path>\r\n<type>file</type>\r\n<content>\r\n1: <Project Sdk=\"Microsoft.NET.Sdk\">\r\n2: \r\n3:   <PropertyGroup>\r\n4:     <OutputType>Library</OutputType>\r\n5:     <RootNamespace>Microsoft.VisualBasic.Computing.ILCuda</RootNamespace>\r\n6:     <TargetFramework>net10.0</TargetFramework>\r\n7:     <PlatformTarget>x64</PlatformTarget>\r\n8:     <LangVersion>latest</LangVersion>\r\n9:     <OptionExplicit>On</OptionExplicit>\r\n10:     <OptionInfer>On</OptionInfer>\r\n11:     <Nullable>disable</Nullable>\r\n12:     <AssemblyName>Microsoft.VisualBasic.Computing.ILCuda</AssemblyName>\r\n13:     <InvariantGlobalization>true</InvariantGlobalization>\r\n14:     <!--\r\n15:       设备端 PCG64 的 128 位 LCG 依赖 64 位无符号整数的模 2^64 回绕，\r\n16:       因此这里关闭整数溢出检查（与 Math.Statistics / HTS_matrix 等\r\n17:       兄弟项目一致；VB 默认开启溢出检查会让 ULong 乘法抛异常）。\r\n18:     -->\r\n19:     <RemoveIntegerChecks>true</RemoveIntegerChecks>\r\n20:     <Platforms>AnyCPU;x64</Platforms>\r\n21:     <GenerateDocumentationFile>false</GenerateDocumentationFile>\r\n22:     <Description>A CUDA compute framework for sciBASIC#: zero-dependency Driver API and NVRTC interop for device, context, stream and memory management, JIT compilation of embedded .cu kernels, plus an IL emitter that translates marked .NET methods into CUDA C source.</Description>\r\n23:     <OutputPath>../../.nuget/</OutputPath>\r\n24:     <Configurations>Debug;Release;nuget_release;Rsharp_app_release</Configurations>\r\n25:     <Title>Pure-Interop CUDA Compute Framework with IL-to-CUDA Kernel Emitter</Title>\r\n26:     <AssemblyTitle>Microsoft.VisualBasic.Computing.ILCuda</AssemblyTitle>\r\n27:     <Authors>xieguigang &lt;I@xieguigang.me&gt;</Authors>\r\n28:     <Company>sciBASIC.NET Foundation</Company>\r\n29:     <Copyright>Copyright (c) sciBASIC.NET Foundation</Copyright>\r\n30:     <PackageProjectUrl>http://scibasic.net/</PackageProjectUrl>\r\n31:     <RepositoryUrl>https://github.com/xieguigang/sciBASIC</RepositoryUrl>\r\n32:     <RepositoryType>git</RepositoryType>\r\n33:     <PackageTags>scibasic;cuda;nvrtc;gpu;cuda-driver-api;jit-compilation;il-to-cuda</PackageTags>\r\n34:     <PackageReleaseNotes>Package maintenance release: build and packaging configuration updates only, no functional changes in this cycle.</PackageReleaseNotes>\r\n35:     <PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>\r\n36:     <PackageIcon>logo-knot.png</PackageIcon>\r\n37:     <PackageReadmeFile>README.md</PackageReadmeFile>\r\n38:     <GeneratePackageOnBuild>True</GeneratePackageOnBuild>\r\n39:     <PackageRequireLicenseAcceptance>True</PackageRequireLicenseAcceptance>\r\n40:     <IncludeSymbols>True</IncludeSymbols>\r\n41:     <SymbolPackageFormat>snupkg</SymbolPackageFormat>\r\n42:     <Version>10.8.9818.14504</Version>\r\n43:     <AssemblyVersion>1.0.9818.14504</AssemblyVersion>\r\n44:   </PropertyGroup>\r\n45: \r\n46:   <PropertyGroup Condition=\"'$(Configuration)|$(Platform)'=='nuget_release|x64'\">\r\n47:     <PlatformTarget>x64</PlatformTarget>\r\n48:     <OutputPath>../../.nuget/</OutputPath>\r\n49:   </PropertyGroup>\r\n50: \r\n51:   <PropertyGroup Condition=\"'$(Configuration)|$(Platform)'=='Rsharp_app_release|x64'\">\r\n52:     <PlatformTarget>x64</PlatformTarget>\r\n53:     <OutputPath>../../.nuget/</OutputPath>\r\n54:     <Optimize>true</Optimize>\r\n55:   </PropertyGroup>\r\n56: \r\n57:   <ItemGroup>\r\n58:     <Compile Remove=\"test\\**\" />\r\n59:     <EmbeddedResource Remove=\"test\\**\" />\r\n60:     <None Remove=\"test\\**\" />\r\n61:     <None Include=\"..\\..\\vs_solutions\\logo-knot.png\">\r\n62:       <Pack>True</Pack>\r\n63:       <PackagePath>\\</PackagePath>\r\n64:     </None>\r\n65:     <None Include=\"README.md\">\r\n66:       <Pack>True</Pack>\r\n67:       <PackagePath>\\</PackagePath>\r\n68:     </None>\r\n69:   </ItemGroup>\r\n70: \r\n71:   <ItemGroup>\r\n72:     <!--\r\n73:       CUDA C 内核源码以内嵌资源的形式随框架分发，运行时由 NVRTC 即时编译。\r\n74:       这里逐个显式列出（而不是用通配符），避免把 emit-kernels 导出的\r\n75:       合并文件 all.cu 一起打包进来造成内核函数重复定义。\r\n76:     -->\r\n77:     <EmbeddedResource Include=\"Kernels\\basic.cu\" />\r\n78:     <EmbeddedResource Include=\"Kernels\\reduce.cu\" />\r\n79:     <EmbeddedResource Include=\"Kernels\\elementwise.cu\" />\r\n80:     <EmbeddedResource Include=\"Kernels\\blas.cu\" />\r\n81:     <!--\r\n82:       排序与查找原语：分段基数排序（浮点位模式变换）、批量二分查找、\r\n83:       单段第 k 名阈值选择与下标收集、并列和 Σ(t³−t)。\r\n84:       面向\"每个基因一段\"的对照细胞排序值（段长可达 18000）。\r\n85:     -->\r\n86:     <EmbeddedResource Include=\"Kernels\\sort.cu\" />\r\n87:     <!--\r\n88:       设备端伪随机数：PCG64 输出函数 + SplitMix64 展开的种子，\r\n89:       计数器式绘制语义（与线程划分无关），含均匀、正态、置换与加权抽样。\r\n90:     -->\r\n91:     <EmbeddedResource Include=\"Kernels\\rng.cu\" />\r\n92:     <!--\r\n93:       双精度线性代数：分块 GEMM（支持 transA/transB 标志）与\r\n94:       高瘦矩阵的 economy QR（Householder）。小规模特征分解留在主机。\r\n95:     -->\r\n96:     <EmbeddedResource Include=\"Kernels\\linalg.cu\" />\r\n97:     <!--\r\n98:       批量小线性求解：小档（n<=32，共享内存）与中档（n<=256，全局暂存）\r\n99:       的 Cholesky 求解，以及带行掩码的 Gram + 岭项融合核。\r\n100:     -->\r\n101:     <EmbeddedResource Include=\"Kernels\\solve.cu\" />\r\n102:   </ItemGroup>\r\n103: \r\n104:   <ItemGroup>\r\n105:     <ProjectReference Include=\"..\\..\\Microsoft.VisualBasic.Core\\src\\Core.vbproj\" />\r\n106:     <ProjectReference Include=\"..\\..\\vs_solutions\\dev\\VisualStudio\\VisualStudio.NET5.vbproj\" />\r\n107:   </ItemGroup>\r\n108: \r\n109: </Project>\r\n\r\n(End of file - total 109 lines)\r\n</content>",
+  "resultLength": 5265,
+  "resultTruncated": false,
+  "workspace": "G:\\GCModeller\\src\\runtime\\sciBASIC#",
+  "securityPolicy": "Readonly"
+}
+,
+{
+  "seq": 6,
+  "id": "5748bc285653",
+  "sessionId": "20261206-165342-52872e",
+  "timestampUtc": "2026-12-06T08:56:22.1820003+00:00",
+  "timestampLocal": "2026-12-06T16:56:22.1820003+08:00",
+  "elapsedSinceStartMs": 159577.658,
+  "tool": "read",
+  "source": "sandbox",
+  "kind": "tool",
+  "originalName": "read",
+  "description": "Read a UTF-8 text file and return line-numbered content.",
+  "threadId": 13,
+  "threadName": ".NET TP Worker",
+  "callIndex": 0,
+  "strict": false,
+  "arguments": {
+    "file_path": "cuda/ILCuda/Runtime/CudaEngine/CudaEngine.vb",
+    "limit": "200"
+  },
+  "argumentsTruncated": false,
+  "parameters": [
+    {
+      "name": "file_path",
+      "type": "string",
+      "required": true,
+      "default": "",
+      "origin": "model",
+      "value": "cuda/ILCuda/Runtime/CudaEngine/CudaEngine.vb",
+      "truncated": false
+    },
+    {
+      "name": "offset",
+      "type": "number",
+      "required": false,
+      "default": "1",
+      "origin": "default",
+      "truncated": false
+    },
+    {
+      "name": "limit",
+      "type": "number",
+      "required": false,
+      "default": "2000",
+      "origin": "model",
+      "value": "200",
+      "truncated": false
+    },
+    {
+      "name": "sandbox_permissions",
+      "type": "string",
+      "required": false,
+      "default": "",
+      "origin": "default",
+      "truncated": false
+    },
+    {
+      "name": "justification",
+      "type": "string",
+      "required": false,
+      "default": "",
+      "origin": "default",
+      "truncated": false
+    }
+  ],
+  "durationMs": 0.146,
+  "status": "ok",
+  "result": "<path>G:\\GCModeller\\src\\runtime\\sciBASIC#\\cuda\\ILCuda\\Runtime\\CudaEngine\\CudaEngine.vb</path>\r\n<type>file</type>\r\n<content>\r\n1: #Region \"Microsoft.VisualBasic::6e4a023ca8c41922cf3ccabd6fbc8004, cuda\\ILCuda\\Runtime\\CudaEngine\\CudaEngine.vb\"\r\n2: \r\n3:     ' Author:\r\n4:     ' \r\n5:     '       asuka (amethyst.asuka@gcmodeller.org)\r\n6:     '       xie (genetics@smrucc.org)\r\n7:     '       xieguigang (xie.guigang@live.com)\r\n8:     ' \r\n9:     ' Copyright (c) 2018 GPL3 Licensed\r\n10:     ' \r\n11:     ' \r\n12:     ' GNU GENERAL PUBLIC LICENSE (GPL3)\r\n13:     ' \r\n14:     ' \r\n15:     ' This program is free software: you can redistribute it and/or modify\r\n16:     ' it under the terms of the GNU General Public License as published by\r\n17:     ' the Free Software Foundation, either version 3 of the License, or\r\n18:     ' (at your option) any later version.\r\n19:     ' \r\n20:     ' This program is distributed in the hope that it will be useful,\r\n21:     ' but WITHOUT ANY WARRANTY; without even the implied warranty of\r\n22:     ' MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the\r\n23:     ' GNU General Public License for more details.\r\n24:     ' \r\n25:     ' You should have received a copy of the GNU General Public License\r\n26:     ' along with this program. If not, see <http://www.gnu.org/licenses/>.\r\n27: \r\n28: \r\n29: \r\n30:     ' /********************************************************************************/\r\n31: \r\n32:     ' Summaries:\r\n33: \r\n34: \r\n35:     ' Code Statistics:\r\n36: \r\n37:     '   Total Lines: 169\r\n38:     '    Code Lines: 112 (66.27%)\r\n39:     ' Comment Lines: 28 (16.57%)\r\n40:     '    - Xml Docs: 78.57%\r\n41:     ' \r\n42:     '   Blank Lines: 29 (17.16%)\r\n43:     '     File Size: 6.67 KB\r\n44: \r\n45: \r\n46:     '     Class CudaEngine\r\n47:     ' \r\n48:     '         Properties: Context, DefaultStream, Device, Image\r\n49:     ' \r\n50:     '         Constructor: (+1 Overloads) Sub New\r\n51:     ' \r\n52:     '         Function: GetKernel, GetMemoryInfo, IsCurrent, TryCreate, TryGetKernel\r\n53:     ' \r\n54:     '         Sub: Dispose, MakeCurrent, Synchronize\r\n55:     ' \r\n56:     ' \r\n57:     ' /********************************************************************************/\r\n58: \r\n59: #End Region\r\n60: \r\n61: ' ------------------------------------------------------------------------\r\n62: ' 引擎：把\"设备 + 上下文 + 内核镜像 + 模块\"组装成一个可用的计算入口\r\n63: ' ------------------------------------------------------------------------\r\n64: \r\n65: Namespace Runtime\r\n66: \r\n67:     Public NotInheritable Class CudaEngine\r\n68:         Implements IDisposable\r\n69: \r\n70:         Private ReadOnly _device As CudaDevice\r\n71:         Private ReadOnly _context As CudaContext\r\n72:         Private ReadOnly _image As KernelImage\r\n73:         Private ReadOnly _module As CudaModule\r\n74:         Private _defaultStream As CudaStream\r\n75:         Private _disposed As Boolean\r\n76: \r\n77:         Private Sub New(device As CudaDevice, context As CudaContext, image As KernelImage, cudaModule As CudaModule)\r\n78:             _device = device\r\n79:             _context = context\r\n80:             _image = image\r\n81:             _module = cudaModule\r\n82:         End Sub\r\n83: \r\n84:         Public ReadOnly Property Device As CudaDevice\r\n85:             Get\r\n86:                 Return _device\r\n87:             End Get\r\n88:         End Property\r\n89: \r\n90:         Public ReadOnly Property Context As CudaContext\r\n91:             Get\r\n92:                 Return _context\r\n93:             End Get\r\n94:         End Property\r\n95: \r\n96:         ''' <summary>最终生效的内核镜像信息（来源、arch、路径）</summary>\r\n97:         Public ReadOnly Property Image As KernelImage\r\n98:             Get\r\n99:                 Return _image\r\n100:             End Get\r\n101:         End Property\r\n102: \r\n103:         ''' <summary>\r\n104:         ''' 尝试创建引擎：枚举设备 -> 建立上下文 -> 获取内核镜像。\r\n105:         ''' 任何一步失败都会返回 Nothing 并把原因写入 <see cref=\"EngineOptions.ErrorMessage\"/>。\r\n106:         ''' </summary>\r\n107:         Public Shared Function TryCreate(options As EngineOptions) As CudaEngine\r\n108:             Dim context As CudaContext = Nothing\r\n109: \r\n110:             Try\r\n111:                 Dim devices = CudaDevice.Enumerate()\r\n112: \r\n113:                 If devices.Count = 0 Then\r\n114:                     options.ErrorMessage = \"系统中没有检测到支持 CUDA 的 NVIDIA 设备\"\r\n115:                     Return Nothing\r\n116:                 End If\r\n117: \r\n118:                 Dim ordinal = options.DeviceOrdinal\r\n119:                 If ordinal < 0 OrElse ordinal >= devices.Count Then ordinal = 0\r\n120: \r\n121:                 Dim device = devices(ordinal)\r\n122:                 options.Diagnostics.Add($\"[设备] 选择 {device}\")\r\n123: \r\n124:                 context = New CudaContext(device)\r\n125: \r\n126:                 ' 登记到进程级登记表：此后任何线程在使用本引擎之前都会先把自己绑到\r\n127:                 ' 这个上下文上（CUDA 的当前上下文是线程局部状态，见 CudaRuntime）\r\n128:                 CudaRuntime.Register(context)\r\n129: \r\n130:                 Dim image As KernelImage = Nothing\r\n131:                 Dim cudaModule As CudaModule = Nothing\r\n132: \r\n133:                 If Not NvrtcCompiler.TryBuild(device, options.Diagnostics,\r\n134:                                               options.NvrtcPath, options.ImagePath, image, cudaModule,\r\n135:                                               options.ForceImage) Then\r\n136:                     options.ErrorMessage = \"没有可用的内核镜像：NVRTC 编译与预编译镜像均失败\"\r\n137:                     context.Dispose()\r\n138:                     Return Nothing\r\n139:                 End If\r\n140: \r\n141:                 Return New CudaEngine(device, context, image, cudaModule)\r\n142:             Catch ex As Exception\r\n143:                 If context IsNot Nothing Then context.Dispose()\r\n144:                 options.ErrorMessage = ex.Message\r\n145:                 Return Nothing\r\n146:             End Try\r\n147:         End Function\r\n148: \r\n149:         ''' <summary>\r\n150:         ''' 引擎自带的一条非阻塞流。需要把拷贝与计算重叠、或让多个内核排队时用它；\r\n151:         ''' 不传流的 <see cref=\"CudaKernel.Launch(CudaStream, Integer, Integer, Integer, Integer, Integer, Object())\"/>\r\n152:         ''' 走的是 NULL 流（与整个上下文隐式同步）。\r\n153:         ''' </summary>\r\n154:         Public ReadOnly Property DefaultStream As CudaStream\r\n155:             Get\r\n156:                 If _defaultStream Is Nothing Then\r\n157:                     _defaultStream = New CudaStream(CudaStreamFlags.NonBlocking)\r\n158:                 End If\r\n159: \r\n160:                 Return _defaultStream\r\n161:             End Get\r\n162:         End Property\r\n163: \r\n164:         ''' <summary>当前上下文的显存使用情况</summary>\r\n165:         Public Function GetMemoryInfo() As MemoryInfo\r\n166:             Return CudaMemory.Query()\r\n167:         End Function\r\n168: \r\n169:         ''' <summary>取得内核；名字写错时会抛出带 CUDA 错误码的异常</summary>\r\n170:         Public Function GetKernel(name As String) As CudaKernel\r\n171:             Return _module.GetKernel(name)\r\n172:         End Function\r\n173: \r\n174:         ''' <summary>尝试取得内核；不存在时返回 False（而不是抛异常）</summary>\r\n175:         Public Function TryGetKernel(name As String, ByRef kernel As CudaKernel) As Boolean\r\n176:             kernel = Nothing\r\n177: \r\n178:             Try\r\n179:                 kernel = _module.GetKernel(name)\r\n180:                 Return True\r\n181:             Catch ex As CudaException\r\n182:                 Return False\r\n183:             End Try\r\n184:         End Function\r\n185: \r\n186:         Public Sub Synchronize()\r\n187:             CudaRuntime.EnsureCurrent()\r\n188:             _context.Synchronize()\r\n189:         End Sub\r\n190: \r\n191:         ''' <summary>\r\n192:         ''' 把本引擎的上下文绑定到<b>当前线程</b>。\r\n193:         ''' </summary>\r\n194:         ''' <remarks>\r\n195:         ''' 底层接口已经会在需要时自动绑定（<see cref=\"CudaRuntime.EnsureCurrent\"/>），\r\n196:         ''' 这个方法供调用方\"显式声明\"：例如在一条新线程上开始 GPU 工作之前先绑定一次，\r\n197:         ''' 或者在多引擎场景下把上下文切换到自己要用的那一个。\r\n198:         ''' </remarks>\r\n199:         Public Sub MakeCurrent()\r\n200:             _context.MakeCurrent()\r\n\r\n(Showing lines 1-200 of 229. Use offset=201 to continue.)\r\n</content>",
+  "resultLength": 7984,
+  "resultTruncated": false,
+  "workspace": "G:\\GCModeller\\src\\runtime\\sciBASIC#",
+  "securityPolicy": "Readonly"
+}
+,
+{
+  "seq": 7,
+  "id": "f8b4e8dd5ac9",
+  "sessionId": "20261206-165342-52872e",
+  "timestampUtc": "2026-12-06T08:56:22.1844052+00:00",
+  "timestampLocal": "2026-12-06T16:56:22.1844052+08:00",
+  "elapsedSinceStartMs": 159580.063,
+  "tool": "read",
+  "source": "sandbox",
+  "kind": "tool",
+  "originalName": "read",
+  "description": "Read a UTF-8 text file and return line-numbered content.",
+  "threadId": 13,
+  "threadName": ".NET TP Worker",
+  "callIndex": 0,
+  "strict": false,
+  "arguments": {
+    "file_path": "cuda/ILCuda/Runtime/NvrtcCompiler.vb",
+    "limit": "160"
+  },
+  "argumentsTruncated": false,
+  "parameters": [
+    {
+      "name": "file_path",
+      "type": "string",
+      "required": true,
+      "default": "",
+      "origin": "model",
+      "value": "cuda/ILCuda/Runtime/NvrtcCompiler.vb",
+      "truncated": false
+    },
+    {
+      "name": "offset",
+      "type": "number",
+      "required": false,
+      "default": "1",
+      "origin": "default",
+      "truncated": false
+    },
+    {
+      "name": "limit",
+      "type": "number",
+      "required": false,
+      "default": "2000",
+      "origin": "model",
+      "value": "160",
+      "truncated": false
+    },
+    {
+      "name": "sandbox_permissions",
+      "type": "string",
+      "required": false,
+      "default": "",
+      "origin": "default",
+      "truncated": false
+    },
+    {
+      "name": "justification",
+      "type": "string",
+      "required": false,
+      "default": "",
+      "origin": "default",
+      "truncated": false
+    }
+  ],
+  "durationMs": 0.124,
+  "status": "ok",
+  "result": "<path>G:\\GCModeller\\src\\runtime\\sciBASIC#\\cuda\\ILCuda\\Runtime\\NvrtcCompiler.vb</path>\r\n<type>file</type>\r\n<content>\r\n1: #Region \"Microsoft.VisualBasic::401235c8feba933d59a4c4182df1c880, cuda\\ILCuda\\Runtime\\NvrtcCompiler.vb\"\r\n2: \r\n3:     ' Author:\r\n4:     ' \r\n5:     '       asuka (amethyst.asuka@gcmodeller.org)\r\n6:     '       xie (genetics@smrucc.org)\r\n7:     '       xieguigang (xie.guigang@live.com)\r\n8:     ' \r\n9:     ' Copyright (c) 2018 GPL3 Licensed\r\n10:     ' \r\n11:     ' \r\n12:     ' GNU GENERAL PUBLIC LICENSE (GPL3)\r\n13:     ' \r\n14:     ' \r\n15:     ' This program is free software: you can redistribute it and/or modify\r\n16:     ' it under the terms of the GNU General Public License as published by\r\n17:     ' the Free Software Foundation, either version 3 of the License, or\r\n18:     ' (at your option) any later version.\r\n19:     ' \r\n20:     ' This program is distributed in the hope that it will be useful,\r\n21:     ' but WITHOUT ANY WARRANTY; without even the implied warranty of\r\n22:     ' MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the\r\n23:     ' GNU General Public License for more details.\r\n24:     ' \r\n25:     ' You should have received a copy of the GNU General Public License\r\n26:     ' along with this program. If not, see <http://www.gnu.org/licenses/>.\r\n27: \r\n28: \r\n29: \r\n30:     ' /********************************************************************************/\r\n31: \r\n32:     ' Summaries:\r\n33: \r\n34: \r\n35:     ' Code Statistics:\r\n36: \r\n37:     '   Total Lines: 354\r\n38:     '    Code Lines: 227 (64.12%)\r\n39:     ' Comment Lines: 59 (16.67%)\r\n40:     '    - Xml Docs: 44.07%\r\n41:     ' \r\n42:     '   Blank Lines: 68 (19.21%)\r\n43:     '     File Size: 17.00 KB\r\n44: \r\n45: \r\n46:     '     Module NvrtcCompiler\r\n47:     ' \r\n48:     '         Function: CandidateArchs, FindCandidates, FindImageFiles, IsCompatibilityError, SortByPreference\r\n49:     '                   TrimLog, TryBuild, TryLoadImages\r\n50:     ' \r\n51:     '         Sub: AddFile, AddFromDirectory, AddToolkitBin\r\n52:     ' \r\n53:     ' \r\n54:     ' /********************************************************************************/\r\n55: \r\n56: #End Region\r\n57: \r\n58: ' ------------------------------------------------------------------------\r\n59: ' 内核镜像（PTX / cubin）的多通道获取\r\n60: '\r\n61: ' 背景：CUDA 工具包版本与显卡驱动版本必须匹配。\r\n62: '   例如本机驱动 572.83 只支持 CUDA 12.8，而安装的是 CUDA 13.3 工具包，\r\n63: '   13.x 的 NVRTC 产出的 PTX（ISA 9.0）无法被该驱动 JIT 编译，\r\n64: '   cuModuleLoadData 会返回 CUDA_ERROR_INVALID_PTX (218)。\r\n65: '\r\n66: ' 因此这里采用\"多通道自动降级\"策略：\r\n67: '   1) 扫描系统中所有 nvrtc64_*.dll，按版本号排序（优先不高于驱动版本的）\r\n68: '   2) 逐个尝试：编译 -> cuModuleLoadData 实测 -> 成功即采用\r\n69: '   3) 全部失败则尝试加载预编译的 .ptx / .cubin 文件\r\n70: '   4) 仍然失败则由调用方回退到 CPU 实现\r\n71: ' ------------------------------------------------------------------------\r\n72: \r\n73: Imports System.IO\r\n74: Imports Microsoft.VisualBasic.Computing.ILCuda.Kernels\r\n75: \r\n76: Namespace Runtime\r\n77: \r\n78:     Public Module NvrtcCompiler\r\n79: \r\n80:         ' 从高到低的架构候选表（major * 10 + minor）\r\n81:         Private ReadOnly ArchLadder As Integer() = {90, 89, 87, 86, 80, 75, 70, 61, 53, 52, 50}\r\n82: \r\n83:         ''' <summary>\r\n84:         ''' 获取一份可以被当前驱动加载的内核镜像。\r\n85:         ''' </summary>\r\n86:         ''' <param name=\"device\">目标设备（用于推导 -arch）</param>\r\n87:         ''' <param name=\"diagnostics\">过程日志，失败时用于向用户解释原因</param>\r\n88:         ''' <param name=\"explicitNvrtc\">--nvrtc 显式指定的动态库路径</param>\r\n89:         ''' <param name=\"explicitImage\">--cubin 显式指定的预编译镜像路径</param>\r\n90:         ''' <param name=\"image\">成功时返回镜像描述</param>\r\n91:         ''' <param name=\"loadedModule\">成功时返回已加载的模块</param>\r\n92:         Public Function TryBuild(device As CudaDevice,\r\n93:                                  diagnostics As List(Of String),\r\n94:                                  explicitNvrtc As String,\r\n95:                                  explicitImage As String,\r\n96:                                  ByRef image As KernelImage,\r\n97:                                  ByRef loadedModule As CudaModule,\r\n98:                                  Optional forceImage As Boolean = False) As Boolean\r\n99:             image = Nothing\r\n100:             loadedModule = Nothing\r\n101: \r\n102:             ' ---------- 通道 0：显式指定镜像时优先使用 ----------\r\n103:             If Not String.IsNullOrWhiteSpace(explicitImage) Then\r\n104:                 If TryLoadImages(explicitImage, diagnostics, image, loadedModule, forceImage) Then Return True\r\n105:             End If\r\n106: \r\n107:             ' ---------- 通道 1/2：NVRTC 运行时编译 ----------\r\n108:             Dim sourceFiles = KernelSources.All()\r\n109:             Dim source = KernelSources.CombinedSource()\r\n110: \r\n111:             If String.IsNullOrWhiteSpace(source) Then\r\n112:                 diagnostics.Add(\"程序资源中没有任何 .cu 内核源码，跳过 NVRTC 编译。\")\r\n113:             Else\r\n114:                 ' 把参与编译的源码列出来：外部注册的 .cu 若与框架内核重名会在此暴露\r\n115:                 diagnostics.Add($\"[源码] 参与编译的内核源码共 {sourceFiles.Count} 个：\" &\r\n116:                                 String.Join(\", \", sourceFiles.Select(Function(f) f.ToString())))\r\n117: \r\n118:                 Dim candidates = FindCandidates(explicitNvrtc)\r\n119: \r\n120:                 If candidates.Count = 0 Then\r\n121:                     diagnostics.Add(\"没有找到任何 NVRTC 动态库（nvrtc64_*.dll）：请安装 CUDA Toolkit，或用 --nvrtc <dll> 显式指定。\")\r\n122:                 End If\r\n123: \r\n124:                 For Each candidate In candidates\r\n125:                     Dim nvrtc As NvrtcLibrary = Nothing\r\n126:                     Dim loadError As String = Nothing\r\n127: \r\n128:                     If Not NvrtcLibrary.TryLoad(candidate, nvrtc, loadError) Then\r\n129:                         diagnostics.Add($\"[NVRTC] {candidate} 无法载入: {loadError}\")\r\n130:                         Continue For\r\n131:                     End If\r\n132: \r\n133:                     diagnostics.Add($\"[NVRTC] 试用 {nvrtc.VersionText} ({candidate})\")\r\n134: \r\n135:                     For Each arch In CandidateArchs(device)\r\n136:                         Dim compiled As Byte() = Nothing\r\n137:                         Dim isCubin As Boolean = False\r\n138:                         Dim log As String = Nothing\r\n139:                         Dim status = nvrtc.Compile(source, \"ilcuda_kernels.cu\",\r\n140:                                                    New String() {\"-arch=\" & arch}, compiled, isCubin, log)\r\n141: \r\n142:                         If status <> nvrtcResult.NVRTC_SUCCESS Then\r\n143:                             diagnostics.Add($\"        arch={arch} 编译失败: {status}{TrimLog(log)}\")\r\n144:                             Continue For\r\n145:                         End If\r\n146: \r\n147:                         Dim cudaModule As CudaModule = Nothing\r\n148:                         Dim moduleError As String = Nothing\r\n149: \r\n150:                         If CudaModule.TryLoad(compiled, cudaModule, moduleError) Then\r\n151:                             image = New KernelImage With {\r\n152:                                 .Image = compiled,\r\n153:                                 .Source = $\"NVRTC {nvrtc.VersionText} ({If(isCubin, \"cubin\", \"PTX\")})\",\r\n154:                                 .Arch = arch,\r\n155:                                 .Detail = candidate\r\n156:                             }\r\n157:                             loadedModule = cudaModule\r\n158:                             diagnostics.Add($\"        arch={arch} 编译并加载成功（{If(isCubin, \"cubin\", \"PTX\")} {compiled.Length} 字节）\")\r\n159:                             Return True\r\n160:                         End If\r\n\r\n(Showing lines 1-160 of 413. Use offset=161 to continue.)\r\n</content>",
+  "resultLength": 7532,
+  "resultTruncated": false,
+  "workspace": "G:\\GCModeller\\src\\runtime\\sciBASIC#",
+  "securityPolicy": "Readonly"
+}
+,
+{
+  "seq": 8,
+  "id": "e266ceb2301a",
+  "sessionId": "20261206-165342-52872e",
+  "timestampUtc": "2026-12-06T08:56:22.1848348+00:00",
+  "timestampLocal": "2026-12-06T16:56:22.1848348+08:00",
+  "elapsedSinceStartMs": 159580.492,
+  "tool": "read",
+  "source": "sandbox",
+  "kind": "tool",
+  "originalName": "read",
+  "description": "Read a UTF-8 text file and return line-numbered content.",
+  "threadId": 13,
+  "threadName": ".NET TP Worker",
+  "callIndex": 0,
+  "strict": false,
+  "arguments": {
+    "file_path": "cuda/ILCuda/IL2Cuda/IlCudaKernel.vb",
+    "limit": "160"
+  },
+  "argumentsTruncated": false,
+  "parameters": [
+    {
+      "name": "file_path",
+      "type": "string",
+      "required": true,
+      "default": "",
+      "origin": "model",
+      "value": "cuda/ILCuda/IL2Cuda/IlCudaKernel.vb",
+      "truncated": false
+    },
+    {
+      "name": "offset",
+      "type": "number",
+      "required": false,
+      "default": "1",
+      "origin": "default",
+      "truncated": false
+    },
+    {
+      "name": "limit",
+      "type": "number",
+      "required": false,
+      "default": "2000",
+      "origin": "model",
+      "value": "160",
+      "truncated": false
+    },
+    {
+      "name": "sandbox_permissions",
+      "type": "string",
+      "required": false,
+      "default": "",
+      "origin": "default",
+      "truncated": false
+    },
+    {
+      "name": "justification",
+      "type": "string",
+      "required": false,
+      "default": "",
+      "origin": "default",
+      "truncated": false
+    }
+  ],
+  "durationMs": 0.099,
+  "status": "ok",
+  "result": "<path>G:\\GCModeller\\src\\runtime\\sciBASIC#\\cuda\\ILCuda\\IL2Cuda\\IlCudaKernel.vb</path>\r\n<type>file</type>\r\n<content>\r\n1: #Region \"Microsoft.VisualBasic::5b0d1a5429c442e1e118e53a1a256396, cuda\\ILCuda\\IL2Cuda\\IlCudaKernel.vb\"\r\n2: \r\n3:     ' Author:\r\n4:     ' \r\n5:     '       asuka (amethyst.asuka@gcmodeller.org)\r\n6:     '       xie (genetics@smrucc.org)\r\n7:     '       xieguigang (xie.guigang@live.com)\r\n8:     ' \r\n9:     ' Copyright (c) 2018 GPL3 Licensed\r\n10:     ' \r\n11:     ' \r\n12:     ' GNU GENERAL PUBLIC LICENSE (GPL3)\r\n13:     ' \r\n14:     ' \r\n15:     ' This program is free software: you can redistribute it and/or modify\r\n16:     ' it under the terms of the GNU General Public License as published by\r\n17:     ' the Free Software Foundation, either version 3 of the License, or\r\n18:     ' (at your option) any later version.\r\n19:     ' \r\n20:     ' This program is distributed in the hope that it will be useful,\r\n21:     ' but WITHOUT ANY WARRANTY; without even the implied warranty of\r\n22:     ' MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the\r\n23:     ' GNU General Public License for more details.\r\n24:     ' \r\n25:     ' You should have received a copy of the GNU General Public License\r\n26:     ' along with this program. If not, see <http://www.gnu.org/licenses/>.\r\n27: \r\n28: \r\n29: \r\n30:     ' /********************************************************************************/\r\n31: \r\n32:     ' Summaries:\r\n33: \r\n34: \r\n35:     ' Code Statistics:\r\n36: \r\n37:     '   Total Lines: 420\r\n38:     '    Code Lines: 279 (66.43%)\r\n39:     ' Comment Lines: 57 (13.57%)\r\n40:     '    - Xml Docs: 40.35%\r\n41:     ' \r\n42:     '   Blank Lines: 84 (20.00%)\r\n43:     '     File Size: 19.42 KB\r\n44: \r\n45: \r\n46:     '     Class IlCudaKernel\r\n47:     ' \r\n48:     '         Properties: CountParameterName, DeviceFunctionName, IndexMode, MethodName, Name\r\n49:     '                     OutputParameterName, Source, Syntax\r\n50:     ' \r\n51:     '         Function: ToString\r\n52:     ' \r\n53:     '         Sub: (+2 Overloads) Launch, Register\r\n54:     ' \r\n55:     '     Module IlCudaTranslator\r\n56:     ' \r\n57:     '         Function: BuildSource, IndexParameterNames, InferIndexMode, IsPureScalar, IsPureScalarExpr\r\n58:     '                   IsPureScalarStatement, IsScalarWrapped, ParameterNameOf, Translate\r\n59:     ' \r\n60:     ' \r\n61:     ' /********************************************************************************/\r\n62: \r\n63: #End Region\r\n64: \r\n65: ' ---------------------------------------------------------------------------\r\n66: ' IL -> AST -> CUDA 的端到端翻译\r\n67: '\r\n68: '   IlCudaTranslator.Translate(MethodInfo) -> IlCudaKernel\r\n69: '\r\n70: ' 产物是一段完整的 .cu 源码，包含：\r\n71: '   1) 一个 __device__ 标量函数：方法体原样翻译（含 if / while / for 结构）；\r\n72: '   2) （可选）一个 extern \"C\" __global__ 内核：负责线程索引、越界保护、\r\n73: '      从数组里取参数、调用上面的标量函数、把结果写回输出数组。\r\n74: '\r\n75: ' 内核参数 = 方法参数中去掉\"线程索引参数\"的部分 + 输出数组 + 元素个数，\r\n76: ' 顺序稳定，调用方按这个顺序传参即可（见 IlCudaKernel.Launch）。\r\n77: '\r\n78: ' 所有生成的符号统一带 il_ / il 前缀，避免与 metrics.cu 及框架自带的四个\r\n79: ' .cu 撞名——它们最终会合并进同一个 NVRTC 编译单元。\r\n80: ' ---------------------------------------------------------------------------\r\n81: \r\n82: Imports System.Reflection\r\n83: Imports System.Text\r\n84: Imports Microsoft.VisualBasic.ApplicationServices.Development.VisualStudio.IL\r\n85: Imports Microsoft.VisualBasic.Computing.ILCuda.Runtime\r\n86: Imports Microsoft.VisualBasic.Computing.ILCuda.Kernels\r\n87: \r\n88: Namespace IL2Cuda\r\n89: \r\n90:     ''' <summary>一个由 IL 反编译生成的 CUDA 内核</summary>\r\n91:     Public Class IlCudaKernel\r\n92: \r\n93:         ''' <summary>内核函数名（与 .cu 中 extern \"C\" 的名字一致）</summary>\r\n94:         Public Property Name As String\r\n95:         ''' <summary>完整 .cu 源码</summary>\r\n96:         Public Property Source As String\r\n97:         ''' <summary>__device__ 标量函数名</summary>\r\n98:         Public Property DeviceFunctionName As String\r\n99:         ''' <summary>线程索引模式</summary>\r\n100:         Public Property IndexMode As CudaIndexMode\r\n101:         ''' <summary>反编译出来的 AST（调试 / 自检用）</summary>\r\n102:         Public Property Syntax As MethodSyntax\r\n103:         ''' <summary>源方法的显示名</summary>\r\n104:         Public Property MethodName As String\r\n105:         ''' <summary>内核的启动规模上限参数名（1D：il_n；2D：il_nRows / il_nCols）</summary>\r\n106:         Public Property CountParameterName As String = \"il_n\"\r\n107:         ''' <summary>输出数组的参数名</summary>\r\n108:         Public Property OutputParameterName As String = \"il_out\"\r\n109: \r\n110:         ''' <summary>把生成的源码注入框架（必须在 CudaEngine.TryCreate 之前调用）</summary>\r\n111:         Public Sub Register()\r\n112:             KernelSources.RegisterSource(Name & \".cu\", Source, \"il\")\r\n113:         End Sub\r\n114: \r\n115:         ''' <summary>按启动配置启动内核；args 的顺序见本类的 XML 说明</summary>\r\n116:         Public Sub Launch(engine As CudaEngine, config As LaunchConfig, ParamArray args As Object())\r\n117:             If engine Is Nothing Then Throw New ArgumentNullException(NameOf(engine))\r\n118: \r\n119:             Dim kernel = engine.GetKernel(Name)\r\n120: \r\n121:             kernel.Launch(config, args)\r\n122:         End Sub\r\n123: \r\n124:         Public Sub Launch(engine As CudaEngine, stream As CudaStream, config As LaunchConfig,\r\n125:                           ParamArray args As Object())\r\n126:             If engine Is Nothing Then Throw New ArgumentNullException(NameOf(engine))\r\n127: \r\n128:             engine.GetKernel(Name).Launch(stream, config, args)\r\n129:         End Sub\r\n130: \r\n131:         Public Overrides Function ToString() As String\r\n132:             Return $\"{Name} [{IndexMode}] <- {MethodName}\"\r\n133:         End Function\r\n134:     End Class\r\n135: \r\n136:     Public Module IlCudaTranslator\r\n137: \r\n138:         ''' <summary>\r\n139:         ''' 把一个已编译的 VB.NET 方法反编译并翻译成 CUDA 内核源码。\r\n140:         ''' </summary>\r\n141:         ''' <param name=\"method\">目标方法（必须 Shared）</param>\r\n142:         ''' <param name=\"kernelName\">可选的内核名；留空时用注解里的名字或 il_&lt;方法名&gt;_kernel</param>\r\n143:         Public Function Translate(method As MethodInfo, Optional kernelName As String = Nothing) As IlCudaKernel\r\n144:             If method Is Nothing Then Throw New ArgumentNullException(NameOf(method))\r\n145: \r\n146:             Dim options As New DecompileOptions()\r\n147:             Dim syntax = MethodDecompiler.Decompile(method, options)\r\n148: \r\n149:             Dim attr = method.GetCustomAttribute(Of CudaKernelAttribute)()\r\n150:             Dim mode As CudaIndexMode\r\n151:             Dim explicitName As String = Nothing\r\n152: \r\n153:             If attr IsNot Nothing Then\r\n154:                 mode = attr.Mode\r\n155:                 explicitName = attr.Name\r\n156:             Else\r\n157:                 mode = InferIndexMode(syntax)\r\n158:             End If\r\n159: \r\n160:             If String.IsNullOrWhiteSpace(kernelName) Then\r\n\r\n(Showing lines 1-160 of 484. Use offset=161 to continue.)\r\n</content>",
+  "resultLength": 6818,
+  "resultTruncated": false,
+  "workspace": "G:\\GCModeller\\src\\runtime\\sciBASIC#",
+  "securityPolicy": "Readonly"
+}
+,
+{
+  "seq": 9,
+  "id": "71154295bc22",
+  "sessionId": "20261206-165342-52872e",
+  "timestampUtc": "2026-12-06T08:56:22.1852717+00:00",
+  "timestampLocal": "2026-12-06T16:56:22.1852717+08:00",
+  "elapsedSinceStartMs": 159580.929,
+  "tool": "read",
+  "source": "sandbox",
+  "kind": "tool",
+  "originalName": "read",
+  "description": "Read a UTF-8 text file and return line-numbered content.",
+  "threadId": 13,
+  "threadName": ".NET TP Worker",
+  "callIndex": 0,
+  "strict": false,
+  "arguments": {
+    "file_path": "cuda/ILCuda/Kernels/KernelSources.vb",
+    "limit": "140"
+  },
+  "argumentsTruncated": false,
+  "parameters": [
+    {
+      "name": "file_path",
+      "type": "string",
+      "required": true,
+      "default": "",
+      "origin": "model",
+      "value": "cuda/ILCuda/Kernels/KernelSources.vb",
+      "truncated": false
+    },
+    {
+      "name": "offset",
+      "type": "number",
+      "required": false,
+      "default": "1",
+      "origin": "default",
+      "truncated": false
+    },
+    {
+      "name": "limit",
+      "type": "number",
+      "required": false,
+      "default": "2000",
+      "origin": "model",
+      "value": "140",
+      "truncated": false
+    },
+    {
+      "name": "sandbox_permissions",
+      "type": "string",
+      "required": false,
+      "default": "",
+      "origin": "default",
+      "truncated": false
+    },
+    {
+      "name": "justification",
+      "type": "string",
+      "required": false,
+      "default": "",
+      "origin": "default",
+      "truncated": false
+    }
+  ],
+  "durationMs": 0.078,
+  "status": "ok",
+  "result": "<path>G:\\GCModeller\\src\\runtime\\sciBASIC#\\cuda\\ILCuda\\Kernels\\KernelSources.vb</path>\r\n<type>file</type>\r\n<content>\r\n1: #Region \"Microsoft.VisualBasic::a8efeff196642464ae260c97f4d23a69, cuda\\ILCuda\\Kernels\\KernelSources.vb\"\r\n2: \r\n3:     ' Author:\r\n4:     ' \r\n5:     '       asuka (amethyst.asuka@gcmodeller.org)\r\n6:     '       xie (genetics@smrucc.org)\r\n7:     '       xieguigang (xie.guigang@live.com)\r\n8:     ' \r\n9:     ' Copyright (c) 2018 GPL3 Licensed\r\n10:     ' \r\n11:     ' \r\n12:     ' GNU GENERAL PUBLIC LICENSE (GPL3)\r\n13:     ' \r\n14:     ' \r\n15:     ' This program is free software: you can redistribute it and/or modify\r\n16:     ' it under the terms of the GNU General Public License as published by\r\n17:     ' the Free Software Foundation, either version 3 of the License, or\r\n18:     ' (at your option) any later version.\r\n19:     ' \r\n20:     ' This program is distributed in the hope that it will be useful,\r\n21:     ' but WITHOUT ANY WARRANTY; without even the implied warranty of\r\n22:     ' MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the\r\n23:     ' GNU General Public License for more details.\r\n24:     ' \r\n25:     ' You should have received a copy of the GNU General Public License\r\n26:     ' along with this program. If not, see <http://www.gnu.org/licenses/>.\r\n27: \r\n28: \r\n29: \r\n30:     ' /********************************************************************************/\r\n31: \r\n32:     ' Summaries:\r\n33: \r\n34: \r\n35:     ' Code Statistics:\r\n36: \r\n37:     '   Total Lines: 187\r\n38:     '    Code Lines: 115 (61.50%)\r\n39:     ' Comment Lines: 35 (18.72%)\r\n40:     '    - Xml Docs: 57.14%\r\n41:     ' \r\n42:     '   Blank Lines: 37 (19.79%)\r\n43:     '     File Size: 7.99 KB\r\n44: \r\n45: \r\n46:     '     Module KernelSources\r\n47:     ' \r\n48:     '         Function: All, Builtin, BuiltinAssembly, CombinedSource, ExportTo\r\n49:     '                   LoadFrom, LoadFromAssembly, ReadResources, Registered\r\n50:     ' \r\n51:     '         Sub: Register, RegisterFile, RegisterSource, Reset\r\n52:     ' \r\n53:     ' \r\n54:     ' /********************************************************************************/\r\n55: \r\n56: #End Region\r\n57: \r\n58: ' ------------------------------------------------------------------------\r\n59: ' 内嵌 CUDA C 内核源码的读取与外部注册\r\n60: '\r\n61: ' 框架自带的内核（basic / reduce / elementwise / blas）以内嵌资源的形式随\r\n62: ' Enigma.ILCuda 程序集分发；使用方（例如 demo 工程）也可以把属于自己的\r\n63: ' .cu 资源注册进来，与框架内核一起并入同一个 NVRTC 编译单元：\r\n64: '\r\n65: '     Enigma.ILCuda.Kernels.KernelSources.Register(Assembly.GetExecutingAssembly())\r\n66: '\r\n67: ' 注册必须在 CudaEngine.TryCreate 之前完成，否则该内核不会参与编译。\r\n68: ' ------------------------------------------------------------------------\r\n69: \r\n70: Imports System.IO\r\n71: Imports System.Reflection\r\n72: Imports System.Text\r\n73: \r\n74: Namespace Kernels\r\n75: \r\n76:     ''' <summary>内核源码仓库：框架自带的内嵌 .cu + 使用方注册的外部 .cu</summary>\r\n77:     Public Module KernelSources\r\n78: \r\n79:         ''' <summary>框架自带内核的来源标识</summary>\r\n80:         Public Const BuiltinOrigin As String = \"ILCuda\"\r\n81:         ''' <summary>手工注册内联源码时使用的默认来源标识</summary>\r\n82:         Public Const ExternalOrigin As String = \"external\"\r\n83: \r\n84:         Private ReadOnly _sync As New Object()\r\n85:         Private ReadOnly _external As New List(Of KernelSourceFile)()\r\n86:         Private ReadOnly _registeredKeys As New HashSet(Of String)(StringComparer.OrdinalIgnoreCase)\r\n87:         Private _builtin As IReadOnlyList(Of KernelSourceFile)\r\n88: \r\n89:         ''' <summary>框架自身的程序集（不随调用方所在的程序集变化）</summary>\r\n90:         Public Function BuiltinAssembly() As Assembly\r\n91:             Return GetType(KernelSources).Assembly\r\n92:         End Function\r\n93: \r\n94:         ''' <summary>读取框架自身内嵌的全部 *.cu 资源</summary>\r\n95:         Public Function LoadFromAssembly() As IReadOnlyList(Of KernelSourceFile)\r\n96:             Return ReadResources(BuiltinAssembly(), BuiltinOrigin)\r\n97:         End Function\r\n98: \r\n99:         ''' <summary>读取指定程序集内嵌的全部 *.cu 资源</summary>\r\n100:         Public Function LoadFrom(asm As Assembly, Optional origin As String = Nothing) As IReadOnlyList(Of KernelSourceFile)\r\n101:             If asm Is Nothing Then Throw New ArgumentNullException(NameOf(asm))\r\n102: \r\n103:             If String.IsNullOrWhiteSpace(origin) Then\r\n104:                 origin = If(asm.GetName().Name, ExternalOrigin)\r\n105:             End If\r\n106: \r\n107:             Return ReadResources(asm, origin)\r\n108:         End Function\r\n109: \r\n110:         Private Function ReadResources(asm As Assembly, origin As String) As IReadOnlyList(Of KernelSourceFile)\r\n111:             Dim result As New List(Of KernelSourceFile)()\r\n112: \r\n113:             For Each name In asm.GetManifestResourceNames() _\r\n114:                 .Where(Function(n) n.EndsWith(\".cu\", StringComparison.OrdinalIgnoreCase)) _\r\n115:                 .OrderBy(Function(n) n, StringComparer.Ordinal)\r\n116: \r\n117:                 Using stream = asm.GetManifestResourceStream(name)\r\n118:                     If stream Is Nothing Then Continue For\r\n119: \r\n120:                     Using reader As New StreamReader(stream, Encoding.UTF8)\r\n121:                         result.Add(New KernelSourceFile With {\r\n122:                             .Name = name,\r\n123:                             .Origin = origin,\r\n124:                             .Text = reader.ReadToEnd()\r\n125:                         })\r\n126:                     End Using\r\n127:                 End Using\r\n128:             Next\r\n129: \r\n130:             Return result\r\n131:         End Function\r\n132: \r\n133:         Private Function Builtin() As IReadOnlyList(Of KernelSourceFile)\r\n134:             If _builtin Is Nothing Then\r\n135:                 SyncLock _sync\r\n136:                     If _builtin Is Nothing Then _builtin = LoadFromAssembly()\r\n137:                 End SyncLock\r\n138:             End If\r\n139: \r\n140:             Return _builtin\r\n\r\n(Showing lines 1-140 of 244. Use offset=141 to continue.)\r\n</content>",
+  "resultLength": 5926,
+  "resultTruncated": false,
+  "workspace": "G:\\GCModeller\\src\\runtime\\sciBASIC#",
+  "securityPolicy": "Readonly"
+}
+,
+{
+  "seq": 10,
+  "id": "97f35d90d399",
+  "sessionId": "20261206-165342-52872e",
+  "timestampUtc": "2026-12-06T08:56:24.3663939+00:00",
+  "timestampLocal": "2026-12-06T16:56:24.3663939+08:00",
+  "elapsedSinceStartMs": 161762.043,
+  "tool": "read",
+  "source": "sandbox",
+  "kind": "tool",
+  "originalName": "read",
+  "description": "Read a UTF-8 text file and return line-numbered content.",
+  "threadId": 13,
+  "threadName": ".NET TP Worker",
+  "callIndex": 0,
+  "strict": false,
+  "arguments": {
+    "file_path": "cuda/ILCuda/Runtime/CudaKernel.vb",
+    "offset": "60",
+    "limit": "130"
+  },
+  "argumentsTruncated": false,
+  "parameters": [
+    {
+      "name": "file_path",
+      "type": "string",
+      "required": true,
+      "default": "",
+      "origin": "model",
+      "value": "cuda/ILCuda/Runtime/CudaKernel.vb",
+      "truncated": false
+    },
+    {
+      "name": "offset",
+      "type": "number",
+      "required": false,
+      "default": "1",
+      "origin": "model",
+      "value": "60",
+      "truncated": false
+    },
+    {
+      "name": "limit",
+      "type": "number",
+      "required": false,
+      "default": "2000",
+      "origin": "model",
+      "value": "130",
+      "truncated": false
+    },
+    {
+      "name": "sandbox_permissions",
+      "type": "string",
+      "required": false,
+      "default": "",
+      "origin": "default",
+      "truncated": false
+    },
+    {
+      "name": "justification",
+      "type": "string",
+      "required": false,
+      "default": "",
+      "origin": "default",
+      "truncated": false
+    }
+  ],
+  "durationMs": 0.138,
+  "status": "ok",
+  "result": "<path>G:\\GCModeller\\src\\runtime\\sciBASIC#\\cuda\\ILCuda\\Runtime\\CudaKernel.vb</path>\r\n<type>file</type>\r\n<content>\r\n60: \r\n61: Imports System.Runtime.InteropServices\r\n62: \r\n63: Namespace Runtime\r\n64: \r\n65:     ''' <summary>\r\n66:     ''' 一个 CUDA 内核函数\r\n67:     ''' </summary>\r\n68:     Public NotInheritable Class CudaKernel\r\n69: \r\n70:         Private ReadOnly _function As IntPtr\r\n71: \r\n72:         Friend Sub New(name As String, handle As IntPtr)\r\n73:             Me.Name = name\r\n74:             _function = handle\r\n75:         End Sub\r\n76: \r\n77:         Public ReadOnly Property Name As String\r\n78: \r\n79:         ''' <summary>内核函数句柄（CUfunction）</summary>\r\n80:         Public ReadOnly Property Handle As IntPtr\r\n81:             Get\r\n82:                 Return _function\r\n83:             End Get\r\n84:         End Property\r\n85: \r\n86:         ''' <summary>在 NULL 流上启动内核（二维 grid / 二维 block）</summary>\r\n87:         Public Sub Launch(gridX As Integer, gridY As Integer,\r\n88:                          blockX As Integer, blockY As Integer,\r\n89:                          sharedMemBytes As Integer,\r\n90:                          ParamArray args As Object())\r\n91:             LaunchCore(IntPtr.Zero, gridX, gridY, blockX, blockY, sharedMemBytes, args)\r\n92:         End Sub\r\n93: \r\n94:         ''' <summary>在指定流上启动内核（二维 grid / 二维 block）</summary>\r\n95:         Public Sub Launch(stream As CudaStream,\r\n96:                          gridX As Integer, gridY As Integer,\r\n97:                          blockX As Integer, blockY As Integer,\r\n98:                          sharedMemBytes As Integer,\r\n99:                          ParamArray args As Object())\r\n100:             LaunchCore(StreamHandle(stream), gridX, gridY, blockX, blockY, sharedMemBytes, args)\r\n101:         End Sub\r\n102: \r\n103:         ''' <summary>在 NULL 流上按启动配置启动内核</summary>\r\n104:         Public Sub Launch(config As LaunchConfig, ParamArray args As Object())\r\n105:             LaunchCore(IntPtr.Zero, config.GridX, config.GridY, config.BlockX, config.BlockY,\r\n106:                        config.SharedMemBytes, args)\r\n107:         End Sub\r\n108: \r\n109:         ''' <summary>在指定流上按启动配置启动内核</summary>\r\n110:         Public Sub Launch(stream As CudaStream, config As LaunchConfig, ParamArray args As Object())\r\n111:             LaunchCore(StreamHandle(stream), config.GridX, config.GridY, config.BlockX, config.BlockY,\r\n112:                        config.SharedMemBytes, args)\r\n113:         End Sub\r\n114: \r\n115:         ''' <summary>一维启动的便捷重载（NULL 流）</summary>\r\n116:         Public Sub Launch1D(totalElements As Integer, blockSize As Integer,\r\n117:                            sharedMemBytes As Integer, ParamArray args As Object())\r\n118:             Dim config = LaunchPlanner.For1D(totalElements, blockSize)\r\n119:             LaunchCore(IntPtr.Zero, config.GridX, config.GridY, config.BlockX, config.BlockY,\r\n120:                        sharedMemBytes, args)\r\n121:         End Sub\r\n122: \r\n123:         ''' <summary>一维启动的便捷重载（指定流）</summary>\r\n124:         Public Sub Launch1D(stream As CudaStream, totalElements As Integer, blockSize As Integer,\r\n125:                            sharedMemBytes As Integer, ParamArray args As Object())\r\n126:             Dim config = LaunchPlanner.For1D(totalElements, blockSize)\r\n127:             LaunchCore(StreamHandle(stream), config.GridX, config.GridY, config.BlockX, config.BlockY,\r\n128:                        sharedMemBytes, args)\r\n129:         End Sub\r\n130: \r\n131:         Private Shared Function StreamHandle(stream As CudaStream) As IntPtr\r\n132:             Return If(stream Is Nothing, IntPtr.Zero, stream.Handle)\r\n133:         End Function\r\n134: \r\n135:         Private Sub LaunchCore(streamHandle As IntPtr,\r\n136:                                gridX As Integer, gridY As Integer,\r\n137:                                blockX As Integer, blockY As Integer,\r\n138:                                sharedMemBytes As Integer,\r\n139:                                args As Object())\r\n140:             If gridX <= 0 OrElse gridY <= 0 Then Throw New ArgumentOutOfRangeException(\"grid\")\r\n141:             If blockX <= 0 OrElse blockY <= 0 Then Throw New ArgumentOutOfRangeException(\"block\")\r\n142: \r\n143:             Dim slot As IntPtr = IntPtr.Zero\r\n144:             Dim params As IntPtr() = Nothing\r\n145: \r\n146:             If args IsNot Nothing AndAlso args.Length > 0 Then\r\n147:                 slot = Marshal.AllocHGlobal(IntPtr.Size * args.Length)\r\n148:                 params = New IntPtr(args.Length - 1) {}\r\n149: \r\n150:                 For i As Integer = 0 To args.Length - 1\r\n151:                     WriteArgument(slot, i, args(i))\r\n152:                     params(i) = IntPtr.Add(slot, i * IntPtr.Size)\r\n153:                 Next\r\n154:             End If\r\n155: \r\n156:             Try\r\n157:                 ' 内核启动要求当前线程绑定了本内核所属的上下文\r\n158:                 CudaRuntime.EnsureCurrent()\r\n159: \r\n160:                 CudaDriverApi.Check(\r\n161:                     CudaDriverApi.cuLaunchKernel(_function,\r\n162:                                                  CUInt(gridX), CUInt(gridY), 1UI,\r\n163:                                                  CUInt(blockX), CUInt(blockY), 1UI,\r\n164:                                                  CUInt(sharedMemBytes),\r\n165:                                                  streamHandle,\r\n166:                                                  params,\r\n167:                                                  Nothing), $\"cuLaunchKernel({Name})\")\r\n168:             Finally\r\n169:                 If slot <> IntPtr.Zero Then Marshal.FreeHGlobal(slot)\r\n170:             End Try\r\n171:         End Sub\r\n172: \r\n173:         ''' <summary>\r\n174:         ''' 把托管参数写入参数槽。\r\n175:         ''' 内核参数本质上是一组 8 字节槽位，指针写 8 字节，\r\n176:         ''' 标量按自身长度写入（小端机器上低 4 字节即 float 的位模式）。\r\n177:         ''' </summary>\r\n178:         Private Shared Sub WriteArgument(slot As IntPtr, index As Integer, value As Object)\r\n179:             Dim offset = index * IntPtr.Size\r\n180: \r\n181:             If value Is Nothing Then\r\n182:                 Marshal.WriteIntPtr(slot, offset, IntPtr.Zero)\r\n183: \r\n184:             ElseIf TypeOf value Is DeviceMemory Then\r\n185:                 Dim devicePtr = DirectCast(value, DeviceMemory).Pointer\r\n186:                 Marshal.WriteIntPtr(slot, offset, New IntPtr(CLng(devicePtr)))\r\n187: \r\n188:             ElseIf TypeOf value Is PinnedHostBuffer(Of Single) Then\r\n189:                 Marshal.WriteIntPtr(slot, offset, DirectCast(value, PinnedHostBuffer(Of Single)).Pointer)\r\n\r\n(Showing lines 60-189 of 216. Use offset=190 to continue.)\r\n</content>",
+  "resultLength": 6571,
+  "resultTruncated": false,
+  "workspace": "G:\\GCModeller\\src\\runtime\\sciBASIC#",
+  "securityPolicy": "Readonly"
+}
+,
+{
+  "seq": 11,
+  "id": "d021488d2038",
+  "sessionId": "20261206-165342-52872e",
+  "timestampUtc": "2026-12-06T08:56:24.3688025+00:00",
+  "timestampLocal": "2026-12-06T16:56:24.3688025+08:00",
+  "elapsedSinceStartMs": 161764.452,
+  "tool": "read",
+  "source": "sandbox",
+  "kind": "tool",
+  "originalName": "read",
+  "description": "Read a UTF-8 text file and return line-numbered content.",
+  "threadId": 13,
+  "threadName": ".NET TP Worker",
+  "callIndex": 0,
+  "strict": false,
+  "arguments": {
+    "file_path": "cuda/ILCuda/Interop/NvrtcLibrary.vb",
+    "offset": "55",
+    "limit": "120"
+  },
+  "argumentsTruncated": false,
+  "parameters": [
+    {
+      "name": "file_path",
+      "type": "string",
+      "required": true,
+      "default": "",
+      "origin": "model",
+      "value": "cuda/ILCuda/Interop/NvrtcLibrary.vb",
+      "truncated": false
+    },
+    {
+      "name": "offset",
+      "type": "number",
+      "required": false,
+      "default": "1",
+      "origin": "model",
+      "value": "55",
+      "truncated": false
+    },
+    {
+      "name": "limit",
+      "type": "number",
+      "required": false,
+      "default": "2000",
+      "origin": "model",
+      "value": "120",
+      "truncated": false
+    },
+    {
+      "name": "sandbox_permissions",
+      "type": "string",
+      "required": false,
+      "default": "",
+      "origin": "default",
+      "truncated": false
+    },
+    {
+      "name": "justification",
+      "type": "string",
+      "required": false,
+      "default": "",
+      "origin": "default",
+      "truncated": false
+    }
+  ],
+  "durationMs": 0.114,
+  "status": "ok",
+  "result": "<path>G:\\GCModeller\\src\\runtime\\sciBASIC#\\cuda\\ILCuda\\Interop\\NvrtcLibrary.vb</path>\r\n<type>file</type>\r\n<content>\r\n55:     ' /********************************************************************************/\r\n56: \r\n57: #End Region\r\n58: \r\n59: Imports System.Runtime.InteropServices\r\n60: Imports System.Text\r\n61: \r\n62: ''' <summary>\r\n63: ''' 已经绑定好函数入口的 NVRTC 动态库实例\r\n64: ''' </summary>\r\n65: Public NotInheritable Class NvrtcLibrary\r\n66: \r\n67:     Private ReadOnly _handle As IntPtr\r\n68:     Private ReadOnly _version As FnNvrtcVersion\r\n69:     Private ReadOnly _create As FnNvrtcCreateProgram\r\n70:     Private ReadOnly _destroy As FnNvrtcDestroyProgram\r\n71:     Private ReadOnly _compile As FnNvrtcCompileProgram\r\n72:     Private ReadOnly _logSize As FnNvrtcGetProgramLogSize\r\n73:     Private ReadOnly _log As FnNvrtcGetProgramLog\r\n74:     Private ReadOnly _ptxSize As FnNvrtcGetPtxSize\r\n75:     Private ReadOnly _ptx As FnNvrtcGetPtx\r\n76:     Private ReadOnly _cubinSize As FnNvrtcGetCubinSize\r\n77:     Private ReadOnly _cubin As FnNvrtcGetCubin\r\n78: \r\n79:     ''' <summary>动态库文件全路径</summary>\r\n80:     Public ReadOnly Property FilePath As String\r\n81:     ''' <summary>NVRTC 主版本号（例如 13）</summary>\r\n82:     Public ReadOnly Property Major As Integer\r\n83:     ''' <summary>NVRTC 次版本号（例如 0）</summary>\r\n84:     Public ReadOnly Property Minor As Integer\r\n85:     ''' <summary>形如 13.0 的版本文本</summary>\r\n86:     Public ReadOnly Property VersionText As String\r\n87: \r\n88:     Private Sub New(handle As IntPtr, filePath As String, major As Integer, minor As Integer)\r\n89:         Me._handle = handle\r\n90:         Me.FilePath = filePath\r\n91:         Me.Major = major\r\n92:         Me.Minor = minor\r\n93:         Me.VersionText = $\"{major}.{minor}\"\r\n94: \r\n95:         _version = Bind(Of FnNvrtcVersion)(handle, \"nvrtcVersion\", required:=False)\r\n96:         _create = Bind(Of FnNvrtcCreateProgram)(handle, \"nvrtcCreateProgram\")\r\n97:         _destroy = Bind(Of FnNvrtcDestroyProgram)(handle, \"nvrtcDestroyProgram\")\r\n98:         _compile = Bind(Of FnNvrtcCompileProgram)(handle, \"nvrtcCompileProgram\")\r\n99:         _logSize = Bind(Of FnNvrtcGetProgramLogSize)(handle, \"nvrtcGetProgramLogSize\")\r\n100:         _log = Bind(Of FnNvrtcGetProgramLog)(handle, \"nvrtcGetProgramLog\")\r\n101:         _ptxSize = Bind(Of FnNvrtcGetPtxSize)(handle, \"nvrtcGetPTXSize\")\r\n102:         _ptx = Bind(Of FnNvrtcGetPtx)(handle, \"nvrtcGetPTX\")\r\n103:         _cubinSize = Bind(Of FnNvrtcGetCubinSize)(handle, \"nvrtcGetCUBINSize\", required:=False)\r\n104:         _cubin = Bind(Of FnNvrtcGetCubin)(handle, \"nvrtcGetCUBIN\", required:=False)\r\n105: \r\n106:         If _version IsNot Nothing Then\r\n107:             Dim ma As Integer = 0, mi As Integer = 0\r\n108:             If _version(ma, mi) = nvrtcResult.NVRTC_SUCCESS AndAlso ma > 0 Then\r\n109:                 Me.Major = ma\r\n110:                 Me.Minor = mi\r\n111:                 Me.VersionText = $\"{ma}.{mi}\"\r\n112:             End If\r\n113:         End If\r\n114:     End Sub\r\n115: \r\n116:     ''' <summary>用于与驱动版本比较的整数键：13.0 -> 130，11.2 -> 112</summary>\r\n117:     Public ReadOnly Property VersionKey As Integer\r\n118:         Get\r\n119:             Return Major * 10 + Minor\r\n120:         End Get\r\n121:     End Property\r\n122: \r\n123:     Private Shared Function Bind(Of TDelegate As Class)(handle As IntPtr, symbol As String, Optional required As Boolean = True) As TDelegate\r\n124:         Dim addr As IntPtr\r\n125:         Try\r\n126:             addr = NativeLibrary.GetExport(handle, symbol)\r\n127:         Catch ex As EntryPointNotFoundException\r\n128:             If required Then Throw\r\n129:             Return Nothing\r\n130:         End Try\r\n131:         Return Marshal.GetDelegateForFunctionPointer(Of TDelegate)(addr)\r\n132:     End Function\r\n133: \r\n134:     ''' <summary>\r\n135:     ''' 动态载入指定路径的 NVRTC 动态库\r\n136:     ''' </summary>\r\n137:     Public Shared Function TryLoad(filePath As String, ByRef library As NvrtcLibrary, ByRef errorMessage As String) As Boolean\r\n138:         library = Nothing\r\n139:         errorMessage = Nothing\r\n140: \r\n141:         If String.IsNullOrWhiteSpace(filePath) OrElse Not IO.File.Exists(filePath) Then\r\n142:             errorMessage = \"文件不存在\"\r\n143:             Return False\r\n144:         End If\r\n145: \r\n146:         Dim handle As IntPtr = IntPtr.Zero\r\n147:         Try\r\n148:             ' 先把 NVRTC 所在目录加入动态库搜索路径，否则它找不到 nvrtc-builtins64_*.dll\r\n149:             NativeSearchPath.AddFolder(IO.Path.GetDirectoryName(filePath))\r\n150: \r\n151:             If Not NativeLibrary.TryLoad(filePath, handle) Then\r\n152:                 errorMessage = \"NativeLibrary.TryLoad 失败（可能缺少依赖库或位数不匹配）\"\r\n153:                 Return False\r\n154:             End If\r\n155:         Catch ex As Exception\r\n156:             errorMessage = ex.Message\r\n157:             Return False\r\n158:         End Try\r\n159: \r\n160:         Try\r\n161:             library = New NvrtcLibrary(handle, filePath, GuessMajor(filePath), GuessMinor(filePath))\r\n162:             Return True\r\n163:         Catch ex As Exception\r\n164:             errorMessage = ex.Message\r\n165:             NativeLibrary.Free(handle)\r\n166:             Return False\r\n167:         End Try\r\n168:     End Function\r\n169: \r\n170:     Private Shared Function GuessMajor(path As String) As Integer\r\n171:         Dim n = VersionNumberFromFileName(path)\r\n172:         If n <= 0 Then Return 0\r\n173:         Return n \\ 10\r\n174:     End Function\r\n\r\n(Showing lines 55-174 of 275. Use offset=175 to continue.)\r\n</content>",
+  "resultLength": 5463,
+  "resultTruncated": false,
+  "workspace": "G:\\GCModeller\\src\\runtime\\sciBASIC#",
+  "securityPolicy": "Readonly"
+}
+,
+{
+  "seq": 12,
+  "id": "1c0d455268a8",
+  "sessionId": "20261206-165342-52872e",
+  "timestampUtc": "2026-12-06T08:56:24.3692008+00:00",
+  "timestampLocal": "2026-12-06T16:56:24.3692008+08:00",
+  "elapsedSinceStartMs": 161764.85,
+  "tool": "read",
+  "source": "sandbox",
+  "kind": "tool",
+  "originalName": "read",
+  "description": "Read a UTF-8 text file and return line-numbered content.",
+  "threadId": 13,
+  "threadName": ".NET TP Worker",
+  "callIndex": 0,
+  "strict": false,
+  "arguments": {
+    "file_path": "cuda/ILCuda/.codebuddy/plans/ILCuda-CUDA框架重构与demo迁移_889c3f78.md",
+    "limit": "120"
+  },
+  "argumentsTruncated": false,
+  "parameters": [
+    {
+      "name": "file_path",
+      "type": "string",
+      "required": true,
+      "default": "",
+      "origin": "model",
+      "value": "cuda/ILCuda/.codebuddy/plans/ILCuda-CUDA框架重构与demo迁移_889c3f78.md",
+      "truncated": false
+    },
+    {
+      "name": "offset",
+      "type": "number",
+      "required": false,
+      "default": "1",
+      "origin": "default",
+      "truncated": false
+    },
+    {
+      "name": "limit",
+      "type": "number",
+      "required": false,
+      "default": "2000",
+      "origin": "model",
+      "value": "120",
+      "truncated": false
+    },
+    {
+      "name": "sandbox_permissions",
+      "type": "string",
+      "required": false,
+      "default": "",
+      "origin": "default",
+      "truncated": false
+    },
+    {
+      "name": "justification",
+      "type": "string",
+      "required": false,
+      "default": "",
+      "origin": "default",
+      "truncated": false
+    }
+  ],
+  "durationMs": 0.132,
+  "status": "ok",
+  "result": "<path>G:\\GCModeller\\src\\runtime\\sciBASIC#\\cuda\\ILCuda\\.codebuddy\\plans\\ILCuda-CUDA框架重构与demo迁移_889c3f78.md</path>\r\n<type>file</type>\r\n<content>\r\n1: ---\r\n2: name: ILCuda-CUDA框架重构与demo迁移\r\n3: overview: 将皮尔逊相关系数/欧氏距离的全部 demo 代码（Math/*.vb、metrics.cu、ConsoleReporter）迁移到 test/test.vbproj，并把 ILCuda.vbproj 重构为通用 CUDA 计算框架：新增内核源码可编程注册与内核注册表、Stream/异步执行、通用数值内核库（归约/elementwise/GEMM）、显存与启动配置增强，以及结构化诊断（框架不再依赖 Console）。\r\n4: todos:\r\n5:   - id: scan-call-sites\r\n6:     content: 用 [subagent:code-explorer] 扫描 demo 代码全部引用点并核实 sciBASIC# 引用是否可用\r\n7:     status: completed\r\n8:   - id: kernel-registration\r\n9:     content: 实现内核源码可编程注册与 KernelCatalog，改造 KernelSources/NvrtcCompiler\r\n10:     status: completed\r\n11:     dependencies:\r\n12:       - scan-call-sites\r\n13:   - id: migrate-demo\r\n14:     content: 将 MatrixData/CpuMetrics/GpuMetrics/KernelEmulator/metrics.cu/ConsoleReporter 迁至 test 并注册内核源\r\n15:     status: completed\r\n16:     dependencies:\r\n17:       - kernel-registration\r\n18:   - id: stream-async\r\n19:     content: 扩展 CudaDriverApi 并新增 CudaStream、CudaEvent 与异步拷贝能力\r\n20:     status: completed\r\n21:     dependencies:\r\n22:       - kernel-registration\r\n23:   - id: general-kernels\r\n24:     content: 新增 reduce/elementwise/blas.cu 内核与 GpuReduce/GpuElementwise/GpuBlas 封装\r\n25:     status: completed\r\n26:     dependencies:\r\n27:       - stream-async\r\n28:   - id: memory-launch\r\n29:     content: 新增 PinnedHostBuffer、显存信息查询与 LaunchPlanner 启动配置推导\r\n30:     status: completed\r\n31:     dependencies:\r\n32:       - kernel-registration\r\n33:   - id: structured-diagnostics\r\n34:     content: 实现 EnvironmentReport/DeviceReport/FixSuggestion 结构化诊断并让 test 的 Reporter 消费\r\n35:     status: completed\r\n36:     dependencies:\r\n37:       - migrate-demo\r\n38:   - id: build-verify\r\n39:     content: 更新 vbproj/slnx/README，编译两工程并跑通 demo 与 selftest\r\n40:     status: completed\r\n41:     dependencies:\r\n42:       - migrate-demo\r\n43:       - stream-async\r\n44:       - general-kernels\r\n45:       - memory-launch\r\n46:       - structured-diagnostics\r\n47: ---\r\n48: \r\n49: ## 产品概述\r\n50: \r\n51: 将 `ILCuda` 解决方案拆分为「通用 CUDA 计算框架（ILCuda.vbproj）」与「演示/验证程序（test\\test.vbproj）」两层：框架只提供设备、上下文、显存、流、内核编译与通用数值算子等能力，不依赖控制台；demo 的皮尔逊相关系数矩阵与欧氏距离矩阵全部代码（数据容器、CPU 参考实现、GPU 流水线、内核源码、结果输出）迁至 test 工程，test 通过项目引用调用框架并运行演示。\r\n52: \r\n53: ## 核心功能\r\n54: \r\n55: ### 一、demo 代码迁移（ILCuda → test）\r\n56: \r\n57: - 迁移 `Math/MatrixData.vb`（MatrixData、MetricResult、MatrixMetricsResult，含随机合成矩阵与 CSV/TSV 载入）、`Math/CpuMetrics.vb`（CPU 两遍算法参考实现 + 最大绝对误差比对）、`Math/GpuMetrics.vb`（rowStats → gram → finalize 的 GPU 流水线）、`Math/KernelEmulator.vb`（内核索引/公式的 CPU 精确模拟自检）。\r\n58: - 迁移 `Kernels/metrics.cu` 到 test 并作为 test 的内嵌资源，运行时由 test 主动注册进框架参与 NVRTC 编译。\r\n59: - 迁移 `Diagnostics.vb` 的 `ConsoleReporter` 到 test（设备信息打印、矩阵预览、耗时对比、修复建议格式化输出）。\r\n60: - test 保留并适配已有 CLI（info / demo / selftest / emit-kernels），支持 `--rows --cols --seed --csv --device --nvrtc --cubin --elements --preview --cpu-only --force-image`。\r\n61: \r\n62: ### 二、ILCuda 框架化重构\r\n63: \r\n64: - **内核源码可编程注册**：外部程序集可把自带的 `.cu` 内嵌资源注入框架，并入 NVRTC 编译单元；提供去重与稳定合并顺序。\r\n65: - **内核注册表 KernelCatalog**：统一管理内核名、来源、默认 block 尺寸与共享内存需求，缺失内核给出明确错误。\r\n66: - **Stream 与异步执行**：新增 `CudaStream`、`CudaEvent`，支持内核在指定流启动、异步 H↔D 拷贝、流同步与事件计时。\r\n67: - **通用数值内核库**：新增归约（sum/max/min）、elementwise 算子族（add/sub/mul/div/scale/relu/exp/log/sqrt/abs）、GEMM 分块矩阵乘的 `.cu` 内核与对应 VB 封装。\r\n68: - **显存与启动配置增强**：固定页内存（pinned host buffer）、显存信息查询（总/可用）、按 SM 数量与 occupancy 自动推导 grid/block 的启动规划器。\r\n69: - **结构化诊断**：框架提供 `EnvironmentReport` / `DeviceReport` / `FixSuggestion` 等纯数据诊断对象（驱动版本、设备列表、NVRTC 候选、修复建议），不含任何 `Console` 调用。\r\n70: \r\n71: ## 边界与非目标\r\n72: \r\n73: - 不引入任何第三方 NuGet 包，继续只用 BCL 的 `System.Runtime.InteropServices` 做 P/Invoke。\r\n74: - 不改变既有算法的数值语义（皮尔逊/欧氏公式、对角线直接赋值 1/0 的舍入修复、上三角对称优化均保持原样）。\r\n75: - 不做大规模无关重构，保留 `Interop`、`CudaDevice`、`CudaModule`、`NvrtcCompiler` 多通道降级、`CubinInspector` 防崩溃预检等已验证逻辑。\r\n76: \r\n77: ## 技术栈\r\n78: \r\n79: - 语言/平台：VB.NET（`LangVersion=latest`）、.NET 10.0（`net10.0`）、`PlatformTarget=x64`、`OptionExplicit=On` / `OptionInfer=On`\r\n80: - P/Invoke：`System.Runtime.InteropServices.DllImport`（nvcuda.dll）+ `NativeLibrary` / `Marshal.GetDelegateForFunctionPointer`（nvrtc64_*.dll 动态绑定），零 NuGet 依赖\r\n81: - 内核编译：NVRTC 运行时编译（`-arch=sm_XX` 优先出 cubin，`compute_XX` 出 PTX），预编译 `.ptx/.cubin` 兜底\r\n82: - 项目关系：`ILCuda.vbproj`（Library，`RootNamespace=Enigma.ILCuda`）；`test\\test.vbproj`（Exe，`RootNamespace=test`）通过 `ProjectReference` 引用 ILCuda\r\n83: \r\n84: ## 实现思路\r\n85: \r\n86: 总体策略是「先建扩展点、再搬迁、最后补齐能力」，以最小回滚成本完成拆分：\r\n87: \r\n88: 1. **先做能力 1（源码注册 + 内核注册表）**，因为它是 metrics.cu 能迁出 ILCuda 的前提——没有它，test 的内嵌 `.cu` 无法被 `NvrtcCompiler` 发现。\r\n89: 2. **再搬迁 demo**：把 `Math/*`、`Kernels/metrics.cu`、`Diagnostics.vb` 整体移到 test，并让 test 在 `Main` 开头做一次 `KernelSources.Register(自身程序集)`。此时功能与搬迁前等价，可编译可跑，风险可控。\r\n90: 3. **最后叠加框架能力**（Stream/异步、通用内核库、显存与启动配置增强、结构化诊断），并把 test 的 demo 切换到新 API（如用 `LaunchPlanner` 算 grid/block），形成「框架完备 + demo 引用」的终态。\r\n91: \r\n92: ### 关键技术决策与权衡\r\n93: \r\n94: - **注册式内核源码而非「扫描所有已加载程序集」**：扫描 `AppDomain` 会引入不确定性（顺序、重复、加载时机），改为显式 `Register(Assembly)` / `RegisterSource(name, text)`。缺点是使用方需多写一行注册代码，换来可预测性与可测试性。用 `程序集名:资源名` 作为唯一键去重，保证 `CombinedSource()` 输出稳定（否则 NVRTC 会因重复定义报错）。\r\n95: - **内置源码读取改用 `GetType(KernelSources).Assembly`**：现有 `Assembly.GetExecutingAssembly()` 在 VB 模块中等价于调用方所在程序集，搬迁后语义不可靠；改为类型所在程序集更稳。\r\n96: - **`CudaKernel.Launch` 保留原重载 + 新增带 `stream` 的重载**：避免破坏 `GpuMetrics` 等既有调用点，把「默认流」语义保留在旧重载里。\r\n97: - **occupancy 优先使用 `cuOccupancyMaxPotentialBlockSize`，失败回退启发式**（`SM 数 × 固定 blocksPerSM`，并夹在 `MaxThreadsPerBlock` 与 warp 对齐范围内）：老驱动/老 CUDA 版本可能没有该入口，回退保证可用性；`Bind(required:=False)` 的模式项目中已有先例（NvrtcLibrary 的 `nvrtcGetCUBIN`）。\r\n98: - **归约采用「两阶段 block 归约 + 单 block 收尾」**：第一阶段每 block 出一个部分和，第二阶段 1 个 block 汇总，避免 host 同步；与已有 `rowStatsKernel` 的共享内存树形归约风格一致。\r\n99: - **框架不依赖 Console**：`ConsoleReporter` 迁走后，框架侧新增纯数据诊断对象；诊断日志仍沿用 `List(Of String)`（`EngineOptions.Diagnostics` 语义不变），避免改动 `NvrtcCompiler.TryBuild` 签名。\r\n100: - **P/Invoke 声明风格保持一致**：`CudaDriverApi` 是无 Namespace 的 `Public Module`，新增成员同样用 `Friend` + `<DllImport(CudaLib, EntryPoint:=\"...\")>`，并统一走 `CudaDriverApi.Check(...)`。\r\n101: \r\n102: ### 性能与可靠性\r\n103: \r\n104: - 热路径是 `cuLaunchKernel` 与 `cuMemcpy`：异步拷贝 + 流可让拷贝与计算重叠；`PinnedHostBuffer` 避免每次拷贝的 `GCHandle.Alloc` 固定开销并提升 DMA 带宽。\r\n105: - `CudaModule.GetKernel` 已有字典缓存；`KernelCatalog` 只做元数据查找，不在启动路径上做字符串拼接或反射。\r\n106: - 归约/elementwise/GEMM 均按「grid-stride 或分块共享内存」实现，避免为超大矩阵启动过多 block。\r\n107: - 失败路径保持现状的「多通道降级 + 自动回退 CPU」，`CubinInspector` 的跨大版本拦截必须保留（否则驱动在 `cuModuleLoadData` 内崩溃 0xC0000005）。\r\n108: \r\n109: ## 实施要点（执行细节）\r\n110: \r\n111: - `KernelSources` 新增：`Register(asm As Assembly)`、`RegisterSource(name$, text$)`、`RegisterFile(file As KernelSourceFile)`、`Reset()`、`All()`（内置 + 已注册，去重后稳定排序）；`CombinedSource()` 改为基于 `All()`；`ExportTo()` 的文件名解析需兼容外部资源名（现逻辑 `LastIndexOf(\"Kernels.\")+8` 对 `test.Kernels.metrics.cu` 同样有效，但要避免同名覆盖）。\r\n112: - `NvrtcCompiler.TryBuild` 中 `KernelSources.CombinedSource()` 调用点不变，自动获得注册源码；诊断日志需标注来源程序集，便于定位重复定义。\r\n113: - `KernelNames.vb` 只保留通用内核常量（`VecAdd`/`Saxpy` + 新增的 reduce/elementwise/gemm）；`RowStats`/`Gram`/`FinalizeMetrics` 三个常量随 metrics 迁到 test。\r\n114: - `CudaEngine` 增加默认流属性与 `Synchronize` 保持不变；`GetKernel(name)` 在内核缺失时抛出带 `KernelCatalog` 提示的异常。\r\n115: - 新增 P/Invoke：`cuStreamCreate`、`cuStreamDestroy_v2`、`cuStreamSynchronize`、`cuStreamQuery`、`cuMemcpyHtoDAsync_v2`、`cuMemcpyDtoHAsync_v2`、`cuMemcpyDtoDAsync_v2`、`cuMemAllocHost_v2`/`cuMemFreeHost`、`cuMemGetInfo_v2`、`cuOccupancyMaxPotentialBlockSize`（按 x64/Windows 声明，`CUdeviceptr` 用 `ULong`）。\r\n116: - `test/Program.vb` 的 `emit-kernels` 命令在导出时也应包含已注册源码（可选），并在 `demo` 前完成注册。\r\n117: - 搬迁后需复核：ILCuda 与 test 对 3 个 sciBASIC# 项目引用是否仍被使用，未使用则从对应 vbproj 移除；`ILCuda.vbproj` 的 `<StartupObject>` 已无意义应删除；`My Project\\launchSettings.json` 的启动参数应迁到 test。\r\n118: - 日志与诊断保持现有风格（中文、逐条追加 `List(Of String)`），不打印大段 PTX/镜像内容。\r\n119: \r\n120: ## 架构设计\r\n\r\n(Showing lines 1-120 of 305. Use offset=121 to continue.)\r\n</content>",
+  "resultLength": 7765,
+  "resultTruncated": false,
+  "workspace": "G:\\GCModeller\\src\\runtime\\sciBASIC#",
+  "securityPolicy": "Readonly"
+}
+,
+{
+  "seq": 13,
+  "id": "e8a46fcf027a",
+  "sessionId": "20261206-165342-52872e",
+  "timestampUtc": "2026-12-06T08:56:24.4284637+00:00",
+  "timestampLocal": "2026-12-06T16:56:24.4284637+08:00",
+  "elapsedSinceStartMs": 161824.113,
+  "tool": "read",
+  "source": "sandbox",
+  "kind": "tool",
+  "originalName": "read",
+  "description": "Read a UTF-8 text file and return line-numbered content.",
+  "threadId": 13,
+  "threadName": ".NET TP Worker",
+  "callIndex": 0,
+  "strict": false,
+  "arguments": {
+    "file_path": "cuda/ILCuda/Runtime/LaunchConfig.vb",
+    "offset": "55",
+    "limit": "120"
+  },
+  "argumentsTruncated": false,
+  "parameters": [
+    {
+      "name": "file_path",
+      "type": "string",
+      "required": true,
+      "default": "",
+      "origin": "model",
+      "value": "cuda/ILCuda/Runtime/LaunchConfig.vb",
+      "truncated": false
+    },
+    {
+      "name": "offset",
+      "type": "number",
+      "required": false,
+      "default": "1",
+      "origin": "model",
+      "value": "55",
+      "truncated": false
+    },
+    {
+      "name": "limit",
+      "type": "number",
+      "required": false,
+      "default": "2000",
+      "origin": "model",
+      "value": "120",
+      "truncated": false
+    },
+    {
+      "name": "sandbox_permissions",
+      "type": "string",
+      "required": false,
+      "default": "",
+      "origin": "default",
+      "truncated": false
+    },
+    {
+      "name": "justification",
+      "type": "string",
+      "required": false,
+      "default": "",
+      "origin": "default",
+      "truncated": false
+    }
+  ],
+  "durationMs": 0.138,
+  "status": "ok",
+  "result": "<path>G:\\GCModeller\\src\\runtime\\sciBASIC#\\cuda\\ILCuda\\Runtime\\LaunchConfig.vb</path>\r\n<type>file</type>\r\n<content>\r\n55:     ' \r\n56:     '         Function: AlignToWarp, Auto1D, CeilDiv, For1D, For2D\r\n57:     '                   SuggestBlockSize\r\n58:     ' \r\n59:     ' \r\n60:     ' /********************************************************************************/\r\n61: \r\n62: #End Region\r\n63: \r\n64: ' ------------------------------------------------------------------------\r\n65: ' 启动配置推导\r\n66: '\r\n67: ' 手写 grid / block 很容易出错（漏掉向上取整、block 不是 warp 的整数倍、\r\n68: ' 分块矩阵漏算边界块等），这里统一收敛成两个入口：\r\n69: '   LaunchPlanner.For1D(totalElements)          -> 一维向量运算\r\n70: '   LaunchPlanner.For2D(rows, cols, tileX, tileY) -> 二维分块运算（矩阵）\r\n71: '\r\n72: ' 需要\"最佳 block 尺寸\"时可以用 SuggestBlockSize：优先问驱动的\r\n73: ' cuOccupancyMaxPotentialBlockSize，老驱动没有该入口时退回启发式。\r\n74: ' ------------------------------------------------------------------------\r\n75: \r\n76: Namespace Runtime\r\n77: \r\n78:     ''' <summary>一次内核启动的形状</summary>\r\n79:     Public Structure LaunchConfig\r\n80:         ''' <summary>grid 的 X / Y 维度</summary>\r\n81:         Public Property GridX As Integer\r\n82:         ''' <summary>grid 的 Y 维度</summary>\r\n83:         Public Property GridY As Integer\r\n84:         ''' <summary>block 的 X 维度（每 block 线程数 = BlockX * BlockY）</summary>\r\n85:         Public Property BlockX As Integer\r\n86:         ''' <summary>block 的 Y 维度</summary>\r\n87:         Public Property BlockY As Integer\r\n88:         ''' <summary>动态共享内存字节数</summary>\r\n89:         Public Property SharedMemBytes As Integer\r\n90: \r\n91:         Public Sub New(gridX As Integer, gridY As Integer, blockX As Integer, blockY As Integer,\r\n92:                        Optional sharedMemBytes As Integer = 0)\r\n93:             Me.GridX = gridX\r\n94:             Me.GridY = gridY\r\n95:             Me.BlockX = blockX\r\n96:             Me.BlockY = blockY\r\n97:             Me.SharedMemBytes = sharedMemBytes\r\n98:         End Sub\r\n99: \r\n100:         ''' <summary>每 block 的线程数</summary>\r\n101:         Public ReadOnly Property ThreadsPerBlock As Integer\r\n102:             Get\r\n103:                 Return BlockX * BlockY\r\n104:             End Get\r\n105:         End Property\r\n106: \r\n107:         ''' <summary>启动的 block 总数</summary>\r\n108:         Public ReadOnly Property TotalBlocks As Long\r\n109:             Get\r\n110:                 Return CLng(GridX) * CLng(GridY)\r\n111:             End Get\r\n112:         End Property\r\n113: \r\n114:         Public Overrides Function ToString() As String\r\n115:             Dim smem = If(SharedMemBytes > 0, $\", smem={SharedMemBytes}B\", \"\")\r\n116:             Return $\"grid({GridX},{GridY}) block({BlockX},{BlockY}){smem}\"\r\n117:         End Function\r\n118:     End Structure\r\n119: \r\n120:     ''' <summary>grid / block 推导助手</summary>\r\n121:     Public Module LaunchPlanner\r\n122: \r\n123:         ''' <summary>默认的一维 block 尺寸</summary>\r\n124:         Public Const DefaultBlockSize As Integer = 256\r\n125:         ''' <summary>假定的 warp 大小（真实值以 CudaDevice.WarpSize 为准）</summary>\r\n126:         Public Const AssumedWarpSize As Integer = 32\r\n127:         ''' <summary>一维启动时 block 数的上限；配合 grid-stride 内核可以处理任意规模</summary>\r\n128:         Public Const MaxBlocks1D As Integer = 4096\r\n129: \r\n130:         ''' <summary>向上取整除法</summary>\r\n131:         Public Function CeilDiv(value As Integer, divisor As Integer) As Integer\r\n132:             If divisor <= 0 Then Throw New ArgumentOutOfRangeException(NameOf(divisor))\r\n133:             If value <= 0 Then Return 0\r\n134:             Return (value + divisor - 1) \\ divisor\r\n135:         End Function\r\n136: \r\n137:         ''' <summary>把 block 尺寸对齐到 warp 的整数倍（上限 1024）</summary>\r\n138:         Public Function AlignToWarp(blockSize As Integer, Optional warpSize As Integer = AssumedWarpSize) As Integer\r\n139:             If blockSize <= 0 Then blockSize = DefaultBlockSize\r\n140:             If blockSize > 1024 Then blockSize = 1024\r\n141:             If warpSize <= 0 Then warpSize = AssumedWarpSize\r\n142: \r\n143:             Dim aligned = CInt(System.Math.Ceiling(blockSize / CDbl(warpSize))) * warpSize\r\n144:             If aligned > 1024 Then aligned = 1024\r\n145: \r\n146:             Return System.Math.Max(aligned, warpSize)\r\n147:         End Function\r\n148: \r\n149:         ''' <summary>\r\n150:         ''' 一维向量运算的启动配置。\r\n151:         ''' 内核内使用 grid-stride 循环时可以放心把 block 数限制在 MaxBlocks1D 以内。\r\n152:         ''' </summary>\r\n153:         Public Function For1D(totalElements As Integer,\r\n154:                               Optional blockSize As Integer = DefaultBlockSize,\r\n155:                               Optional maxBlocks As Integer = MaxBlocks1D) As LaunchConfig\r\n156:             If totalElements <= 0 Then Throw New ArgumentOutOfRangeException(NameOf(totalElements))\r\n157:             If blockSize <= 0 Then blockSize = DefaultBlockSize\r\n158: \r\n159:             Dim blocks = CeilDiv(totalElements, blockSize)\r\n160: \r\n161:             If maxBlocks > 0 AndAlso blocks > maxBlocks Then blocks = maxBlocks\r\n162: \r\n163:             Return New LaunchConfig(System.Math.Max(1, blocks), 1, blockSize, 1, 0)\r\n164:         End Function\r\n165: \r\n166:         ''' <summary>二维分块运算（矩阵）的启动配置，例如 16x16 的分块矩阵乘</summary>\r\n167:         Public Function For2D(rows As Integer, cols As Integer,\r\n168:                               Optional tileX As Integer = 16,\r\n169:                               Optional tileY As Integer = 16,\r\n170:                               Optional sharedMemBytes As Integer = 0) As LaunchConfig\r\n171:             If rows <= 0 OrElse cols <= 0 Then Throw New ArgumentOutOfRangeException(\"rows/cols 必须为正数\")\r\n172:             If tileX <= 0 OrElse tileY <= 0 Then Throw New ArgumentOutOfRangeException(\"tile 必须为正数\")\r\n173: \r\n174:             Return New LaunchConfig(CeilDiv(cols, tileX), CeilDiv(rows, tileY), tileX, tileY, sharedMemBytes)\r\n\r\n(Showing lines 55-174 of 218. Use offset=175 to continue.)\r\n</content>",
+  "resultLength": 5868,
+  "resultTruncated": false,
+  "workspace": "G:\\GCModeller\\src\\runtime\\sciBASIC#",
+  "securityPolicy": "Readonly"
+}
+,
+{
+  "seq": 14,
+  "id": "094b28eab753",
+  "sessionId": "20261206-165342-52872e",
+  "timestampUtc": "2026-12-06T08:56:26.0016440+00:00",
+  "timestampLocal": "2026-12-06T16:56:26.0016440+08:00",
+  "elapsedSinceStartMs": 163397.287,
+  "tool": "read",
+  "source": "sandbox",
+  "kind": "tool",
+  "originalName": "read",
+  "description": "Read a UTF-8 text file and return line-numbered content.",
+  "threadId": 13,
+  "threadName": ".NET TP Worker",
+  "callIndex": 0,
+  "strict": false,
+  "arguments": {
+    "file_path": "cuda/ILCuda/IL2Cuda/CudaEmitter.vb",
+    "limit": "110",
+    "offset": "28"
+  },
+  "argumentsTruncated": false,
+  "parameters": [
+    {
+      "name": "file_path",
+      "type": "string",
+      "required": true,
+      "default": "",
+      "origin": "model",
+      "value": "cuda/ILCuda/IL2Cuda/CudaEmitter.vb",
+      "truncated": false
+    },
+    {
+      "name": "offset",
+      "type": "number",
+      "required": false,
+      "default": "1",
+      "origin": "model",
+      "value": "28",
+      "truncated": false
+    },
+    {
+      "name": "limit",
+      "type": "number",
+      "required": false,
+      "default": "2000",
+      "origin": "model",
+      "value": "110",
+      "truncated": false
+    },
+    {
+      "name": "sandbox_permissions",
+      "type": "string",
+      "required": false,
+      "default": "",
+      "origin": "default",
+      "truncated": false
+    },
+    {
+      "name": "justification",
+      "type": "string",
+      "required": false,
+      "default": "",
+      "origin": "default",
+      "truncated": false
+    }
+  ],
+  "durationMs": 0.145,
+  "status": "ok",
+  "result": "<path>G:\\GCModeller\\src\\runtime\\sciBASIC#\\cuda\\ILCuda\\IL2Cuda\\CudaEmitter.vb</path>\r\n<type>file</type>\r\n<content>\r\n28: \r\n29: \r\n30:     ' /********************************************************************************/\r\n31: \r\n32:     ' Summaries:\r\n33: \r\n34: \r\n35:     ' Code Statistics:\r\n36: \r\n37:     '   Total Lines: 253\r\n38:     '    Code Lines: 173 (68.38%)\r\n39:     ' Comment Lines: 24 (9.49%)\r\n40:     '    - Xml Docs: 37.50%\r\n41:     ' \r\n42:     '   Blank Lines: 56 (22.13%)\r\n43:     '     File Size: 10.33 KB\r\n44: \r\n45: \r\n46:     '     Class CudaEmitter\r\n47:     ' \r\n48:     '         Properties: IndentSize, Text\r\n49:     ' \r\n50:     '         Constructor: (+1 Overloads) Sub New\r\n51:     ' \r\n52:     '         Function: EmitCall, EmitExpression, EmitOperand\r\n53:     ' \r\n54:     '         Sub: AppendLine, DecreaseIndent, EmitBlock, EmitFor, EmitIf\r\n55:     '              EmitStatement, EmitWhile, IncreaseIndent\r\n56:     ' \r\n57:     ' \r\n58:     ' /********************************************************************************/\r\n59: \r\n60: #End Region\r\n61: \r\n62: ' ---------------------------------------------------------------------------\r\n63: ' 表达式 / 语句 -> CUDA C 文本\r\n64: '\r\n65: ' 只做三件事：\r\n66: '   1) 按节点类型翻译成 C 语法；\r\n67: '   2) 嵌套的二元表达式一律加括号（宁可多一层括号，也不赌运算符优先级）；\r\n68: '   3) 遇到困难节点（数组长度、非数学调用）直接抛异常 —— 生成错代码不如明确失败。\r\n69: ' ---------------------------------------------------------------------------\r\n70: \r\n71: Imports Microsoft.VisualBasic.ApplicationServices.Development.VisualStudio.IL\r\n72: Imports System.Text\r\n73: \r\n74: Namespace IL2Cuda\r\n75: \r\n76:     Public Class CudaEmitter\r\n77: \r\n78:         Private ReadOnly _code As New StringBuilder()\r\n79:         Private _indent As Integer = 0\r\n80: \r\n81:         ''' <summary>每级缩进四个空格</summary>\r\n82:         Public Property IndentSize As Integer = 4\r\n83: \r\n84:         Public Sub New(Optional indent As Integer = 0)\r\n85:             _indent = indent\r\n86:         End Sub\r\n87: \r\n88:         ''' <summary>已经生成的代码</summary>\r\n89:         Public ReadOnly Property Text As String\r\n90:             Get\r\n91:                 Return _code.ToString()\r\n92:             End Get\r\n93:         End Property\r\n94: \r\n95:         Public Sub AppendLine(Optional text As String = Nothing)\r\n96:             If String.IsNullOrEmpty(text) Then\r\n97:                 _code.AppendLine()\r\n98:             Else\r\n99:                 _code.AppendLine(New String(\" \"c, _indent * IndentSize) & text)\r\n100:             End If\r\n101:         End Sub\r\n102: \r\n103:         Public Sub IncreaseIndent()\r\n104:             _indent += 1\r\n105:         End Sub\r\n106: \r\n107:         Public Sub DecreaseIndent()\r\n108:             If _indent > 0 Then _indent -= 1\r\n109:         End Sub\r\n110: \r\n111:         ' ==================================================================\r\n112:         ' 语句\r\n113:         ' ==================================================================\r\n114: \r\n115:         Public Sub EmitStatement(stmt As Statement)\r\n116:             If stmt Is Nothing Then Return\r\n117: \r\n118:             Select Case stmt.Kind\r\n119:                 Case SyntaxKind.Block\r\n120:                     EmitBlock(DirectCast(stmt, BlockStatement))\r\n121: \r\n122:                 Case SyntaxKind.VariableDeclaration\r\n123:                     Dim decl = DirectCast(stmt, VariableDeclarationStatement)\r\n124:                     Dim typeName = CudaTypeMap.CudaType(decl.VariableType)\r\n125: \r\n126:                     If typeName Is Nothing Then\r\n127:                         Throw New NotSupportedException(\r\n128:                             $\"局部变量 {decl.Name} 的类型 {If(decl.VariableType Is Nothing, \"?\", decl.VariableType.FullName)} 无法映射为 CUDA 类型\")\r\n129:                     End If\r\n130: \r\n131:                     If decl.Initializer Is Nothing Then\r\n132:                         AppendLine($\"{typeName} {CudaTypeMap.SafeName(decl.Name)};\")\r\n133:                     Else\r\n134:                         AppendLine($\"{typeName} {CudaTypeMap.SafeName(decl.Name)} = {EmitExpression(decl.Initializer)};\")\r\n135:                     End If\r\n136: \r\n137:                 Case SyntaxKind.Assignment\r\n\r\n(Showing lines 28-137 of 314. Use offset=138 to continue.)\r\n</content>",
+  "resultLength": 4174,
+  "resultTruncated": false,
+  "workspace": "G:\\GCModeller\\src\\runtime\\sciBASIC#",
+  "securityPolicy": "Readonly"
+}
+,
+{
+  "seq": 15,
+  "id": "5851b2729699",
+  "sessionId": "20261206-165342-52872e",
+  "timestampUtc": "2026-12-06T08:56:26.0046218+00:00",
+  "timestampLocal": "2026-12-06T16:56:26.0046218+08:00",
+  "elapsedSinceStartMs": 163400.265,
+  "tool": "read",
+  "source": "sandbox",
+  "kind": "tool",
+  "originalName": "read",
+  "description": "Read a UTF-8 text file and return line-numbered content.",
+  "threadId": 13,
+  "threadName": ".NET TP Worker",
+  "callIndex": 0,
+  "strict": false,
+  "arguments": {
+    "file_path": "cuda/ILCuda/Interop/CudaDriverApi.vb",
+    "limit": "100",
+    "offset": "28"
+  },
+  "argumentsTruncated": false,
+  "parameters": [
+    {
+      "name": "file_path",
+      "type": "string",
+      "required": true,
+      "default": "",
+      "origin": "model",
+      "value": "cuda/ILCuda/Interop/CudaDriverApi.vb",
+      "truncated": false
+    },
+    {
+      "name": "offset",
+      "type": "number",
+      "required": false,
+      "default": "1",
+      "origin": "model",
+      "value": "28",
+      "truncated": false
+    },
+    {
+      "name": "limit",
+      "type": "number",
+      "required": false,
+      "default": "2000",
+      "origin": "model",
+      "value": "100",
+      "truncated": false
+    },
+    {
+      "name": "sandbox_permissions",
+      "type": "string",
+      "required": false,
+      "default": "",
+      "origin": "default",
+      "truncated": false
+    },
+    {
+      "name": "justification",
+      "type": "string",
+      "required": false,
+      "default": "",
+      "origin": "default",
+      "truncated": false
+    }
+  ],
+  "durationMs": 0.147,
+  "status": "ok",
+  "result": "<path>G:\\GCModeller\\src\\runtime\\sciBASIC#\\cuda\\ILCuda\\Interop\\CudaDriverApi.vb</path>\r\n<type>file</type>\r\n<content>\r\n28: \r\n29: \r\n30:     ' /********************************************************************************/\r\n31: \r\n32:     ' Summaries:\r\n33: \r\n34: \r\n35:     ' Code Statistics:\r\n36: \r\n37:     '   Total Lines: 298\r\n38:     '    Code Lines: 188 (63.09%)\r\n39:     ' Comment Lines: 57 (19.13%)\r\n40:     '    - Xml Docs: 12.28%\r\n41:     ' \r\n42:     '   Blank Lines: 53 (17.79%)\r\n43:     '     File Size: 13.87 KB\r\n44: \r\n45: \r\n46:     ' Module CudaDriverApi\r\n47:     ' \r\n48:     '     Function: Check, cuCtxGetCurrent, cuCtxSetCurrent, cuCtxSynchronize, cuDeviceGet\r\n49:     '               cuDeviceGetAttribute, cuDeviceGetCount, cuDeviceGetName, cuDevicePrimaryCtxRelease, cuDevicePrimaryCtxRetain\r\n50:     '               cuDeviceTotalMem_v2, cuDriverGetVersion, cuEventCreate, cuEventDestroy_v2, cuEventElapsedTime\r\n51:     '               cuEventQuery, cuEventRecord, cuEventSynchronize, cuGetErrorName, cuGetErrorString\r\n52:     '               cuInit, cuLaunchKernel, cuMemAlloc_v2, cuMemAllocHost_v2, cuMemcpyDtoD_v2\r\n53:     '               cuMemcpyDtoDAsync_v2, cuMemcpyDtoH_v2, cuMemcpyDtoHAsync_v2, cuMemcpyHtoD_v2, cuMemcpyHtoDAsync_v2\r\n54:     '               cuMemFree_v2, cuMemFreeHost, cuMemGetInfo_v2, cuMemHostGetDevicePointer_v2, cuMemsetD8_v2\r\n55:     '               cuMemsetD8Async, cuModuleGetFunction, cuModuleLoadData, cuModuleUnload, cuOccupancyMaxPotentialBlockSize\r\n56:     '               cuStreamCreate, cuStreamDestroy_v2, cuStreamQuery, cuStreamSynchronize, cuStreamWaitEvent\r\n57:     '               ErrorDescription, ErrorName, ErrorText\r\n58:     ' \r\n59:     ' /********************************************************************************/\r\n60: \r\n61: #End Region\r\n62: \r\n63: ' ------------------------------------------------------------------------\r\n64: ' CUDA Driver API 的 P/Invoke 声明（nvcuda.dll / libcuda.so）\r\n65: '\r\n66: ' 说明：\r\n67: '   1. 这里只使用 BCL 的 System.Runtime.InteropServices.DllImport，\r\n68: '      没有任何 NuGet 依赖；\r\n69: '   2. 全部使用 _v2 版本的内存/上下文入口，避免 32/64 位指针歧义；\r\n70: '   3. 进程必须是 x64（CUdeviceptr 为 64 位无符号整数）。\r\n71: ' ------------------------------------------------------------------------\r\n72: \r\n73: Imports System.Runtime.CompilerServices\r\n74: Imports System.Runtime.InteropServices\r\n75: Imports System.Text\r\n76: \r\n77: Public Module CudaDriverApi\r\n78: \r\n79:     ''' <summary>Windows 上为 nvcuda.dll，Linux 上为 libcuda.so</summary>\r\n80:     Friend Const CudaLib As String = \"nvcuda\"\r\n81: \r\n82:     ' ------------------------------------------------------------------\r\n83:     ' 初始化与版本信息\r\n84:     ' ------------------------------------------------------------------\r\n85:     <DllImport(CudaLib, EntryPoint:=\"cuInit\")>\r\n86:     Friend Function cuInit(flags As UInteger) As CUresult\r\n87:     End Function\r\n88: \r\n89:     <DllImport(CudaLib, EntryPoint:=\"cuDriverGetVersion\")>\r\n90:     Friend Function cuDriverGetVersion(ByRef driverVersion As Integer) As CUresult\r\n91:     End Function\r\n92: \r\n93:     <DllImport(CudaLib, EntryPoint:=\"cuGetErrorName\")>\r\n94:     Friend Function cuGetErrorName(status As CUresult, ByRef namePtr As IntPtr) As CUresult\r\n95:     End Function\r\n96: \r\n97:     <DllImport(CudaLib, EntryPoint:=\"cuGetErrorString\")>\r\n98:     Friend Function cuGetErrorString(status As CUresult, ByRef strPtr As IntPtr) As CUresult\r\n99:     End Function\r\n100: \r\n101:     ' ------------------------------------------------------------------\r\n102:     ' 设备枚举与属性\r\n103:     ' ------------------------------------------------------------------\r\n104:     <DllImport(CudaLib, EntryPoint:=\"cuDeviceGetCount\")>\r\n105:     Friend Function cuDeviceGetCount(ByRef count As Integer) As CUresult\r\n106:     End Function\r\n107: \r\n108:     <DllImport(CudaLib, EntryPoint:=\"cuDeviceGet\")>\r\n109:     Friend Function cuDeviceGet(ByRef device As Integer, ordinal As Integer) As CUresult\r\n110:     End Function\r\n111: \r\n112:     <DllImport(CudaLib, EntryPoint:=\"cuDeviceGetName\", CharSet:=CharSet.Ansi)>\r\n113:     Friend Function cuDeviceGetName(name As StringBuilder, length As Integer, device As Integer) As CUresult\r\n114:     End Function\r\n115: \r\n116:     <DllImport(CudaLib, EntryPoint:=\"cuDeviceTotalMem_v2\")>\r\n117:     Friend Function cuDeviceTotalMem_v2(ByRef bytes As ULong, device As Integer) As CUresult\r\n118:     End Function\r\n119: \r\n120:     <DllImport(CudaLib, EntryPoint:=\"cuDeviceGetAttribute\")>\r\n121:     Friend Function cuDeviceGetAttribute(ByRef value As Integer, attrib As CUdevice_attribute, device As Integer) As CUresult\r\n122:     End Function\r\n123: \r\n124:     ' ------------------------------------------------------------------\r\n125:     ' 上下文管理（使用 primary context，替代已废弃的 cuCtxCreate）\r\n126:     ' ------------------------------------------------------------------\r\n127:     <DllImport(CudaLib, EntryPoint:=\"cuDevicePrimaryCtxRetain\")>\r\n\r\n(Showing lines 28-127 of 360. Use offset=128 to continue.)\r\n</content>",
+  "resultLength": 4960,
+  "resultTruncated": false,
+  "workspace": "G:\\GCModeller\\src\\runtime\\sciBASIC#",
+  "securityPolicy": "Readonly"
+}
+]

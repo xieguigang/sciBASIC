@@ -1,0 +1,90 @@
+[{
+  "seq": 1,
+  "turnSeq": 1,
+  "roundSeq": 1,
+  "timestampUtc": "2026-12-06T08:56:18.9593946+00:00",
+  "model": "deepseek-v4-flash",
+  "promptTokens": 6045,
+  "completionTokens": 596,
+  "cacheHitTokens": 0,
+  "cacheMissTokens": 6045,
+  "hitRate": 0,
+  "cumulativePromptTokens": 6045,
+  "cumulativeCompletionTokens": 596
+}
+,
+{
+  "seq": 2,
+  "turnSeq": 1,
+  "roundSeq": 2,
+  "timestampUtc": "2026-12-06T08:56:20.4387666+00:00",
+  "model": "deepseek-v4-flash",
+  "promptTokens": 9818,
+  "completionTokens": 161,
+  "cacheHitTokens": 6528,
+  "cacheMissTokens": 3290,
+  "hitRate": 0.6649012018741087,
+  "cumulativePromptTokens": 15863,
+  "cumulativeCompletionTokens": 757
+}
+,
+{
+  "seq": 3,
+  "turnSeq": 1,
+  "roundSeq": 3,
+  "timestampUtc": "2026-12-06T08:56:22.1793050+00:00",
+  "model": "deepseek-v4-flash",
+  "promptTokens": 21495,
+  "completionTokens": 455,
+  "cacheHitTokens": 9856,
+  "cacheMissTokens": 11639,
+  "hitRate": 0.4585252384275413,
+  "cumulativePromptTokens": 37358,
+  "cumulativeCompletionTokens": 1212
+}
+,
+{
+  "seq": 4,
+  "turnSeq": 1,
+  "roundSeq": 4,
+  "timestampUtc": "2026-12-06T08:56:24.3633982+00:00",
+  "model": "deepseek-v4-flash",
+  "promptTokens": 30923,
+  "completionTokens": 450,
+  "cacheHitTokens": 21504,
+  "cacheMissTokens": 9419,
+  "hitRate": 0.6954047149371019,
+  "cumulativePromptTokens": 68281,
+  "cumulativeCompletionTokens": 1662
+}
+,
+{
+  "seq": 5,
+  "turnSeq": 1,
+  "roundSeq": 5,
+  "timestampUtc": "2026-12-06T08:56:25.9995383+00:00",
+  "model": "deepseek-v4-flash",
+  "promptTokens": 40487,
+  "completionTokens": 320,
+  "cacheHitTokens": 30976,
+  "cacheMissTokens": 9511,
+  "hitRate": 0.7650850890409268,
+  "cumulativePromptTokens": 108768,
+  "cumulativeCompletionTokens": 1982
+}
+,
+{
+  "seq": 6,
+  "turnSeq": 1,
+  "roundSeq": 6,
+  "timestampUtc": "2026-12-06T08:56:48.7687078+00:00",
+  "model": "deepseek-v4-flash",
+  "promptTokens": 43681,
+  "completionTokens": 5741,
+  "cacheHitTokens": 40448,
+  "cacheMissTokens": 3233,
+  "hitRate": 0.9259861266912388,
+  "cumulativePromptTokens": 152449,
+  "cumulativeCompletionTokens": 7723
+}
+]
