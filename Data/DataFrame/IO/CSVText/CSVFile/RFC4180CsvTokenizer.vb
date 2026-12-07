@@ -18,17 +18,17 @@ Namespace IO.CSVFile
         ''' 有 2652 行 × 13 列 ≈ 3.4 万字段，33 个文件约 114 万字段，
         ''' 逐字段分配 StringBuilder 会把常数因子放大一个数量级。
         ''' </summary>
-        Public Sub Tokenize(line As String,
-                            fields As List(Of String),
-                            buffer As StringBuilder)
-
-            fields.Clear()
+        Public Sub Tokenize(line As String, fields As List(Of String), buffer As StringBuilder)
+            Call fields.Clear()
 
             If line Is Nothing Then
-                fields.Add("")
-                Return
+                Call fields.Add("")
+            Else
+                Call ParseInternal(line, fields, buffer)
             End If
+        End Sub
 
+        Private Sub ParseInternal(line As String, fields As List(Of String), buffer As StringBuilder)
             Dim n As Integer = line.Length
             Dim start As Integer = 0
             Dim i As Integer = 0
