@@ -7,6 +7,7 @@ Imports Microsoft.VisualBasic.ApplicationServices.Terminal
 Imports Microsoft.VisualBasic.ApplicationServices.Terminal.TablePrinter
 Imports Microsoft.VisualBasic.Imaging.Math2D
 Imports Microsoft.VisualBasic.Language
+Imports Microsoft.VisualBasic.Serialization.JSON
 Imports Microsoft.VisualBasic.Serialization.JSON.Formatter
 
 Namespace ApplicationServices.Debugging
@@ -260,7 +261,7 @@ Namespace ApplicationServices.Debugging
                 Dim line As String = frame.Line
                 Dim callee As String = frame.Method.ToString
 
-                Call RecordFailure(FailureOf(expr, msg, sourceFile, Line, callee), throwNow:=False)
+                Call RecordFailure(FailureOf(expr, msg, sourceFile, line, callee), throwNow:=False)
             End If
         End Sub
 
@@ -571,12 +572,6 @@ Namespace ApplicationServices.Debugging
             End If
 
             Try
-                Dim folder As String = path.ParentPath
-
-                If Not String.IsNullOrEmpty(folder) AndAlso Not System.IO.Directory.Exists(folder) Then
-                    Call System.IO.Directory.CreateDirectory(folder)
-                End If
-
                 Call ToJson(indent:=True).SaveTo(path, Encoding.UTF8)
             Catch ex As Exception
                 ' 调试报告写盘失败不应该影响到业务代码的执行
@@ -598,7 +593,7 @@ Namespace ApplicationServices.Debugging
             Dim text As String
 
             Try
-                text = value.ToString()
+                text = JsonContract.GetObjectJson(value, indent:=False)
             Catch ex As Exception
                 text = $"<{value.GetType.FullName} -> {ex.Message}>"
             End Try
