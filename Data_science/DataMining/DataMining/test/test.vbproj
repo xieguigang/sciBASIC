@@ -18,6 +18,14 @@
   <ItemGroup>
     <!-- NumericTableTests 是同目录下的独立工程（含另一个 Main），必须排除 -->
     <Compile Remove="NumericTableTests\**" />
+    <!-- AnomalyDetectionSelfTest 是同目录下的独立工程（含另一个 Main），必须排除 -->
+    <Compile Remove="AnomalyDetectionSelfTest\**" />
+    <EmbeddedResource Remove="AnomalyDetectionSelfTest\**" />
+    <None Remove="AnomalyDetectionSelfTest\**" />
+    <!-- ClusteringBenchmark 是独立工程（含另一个 Program），与主测试入口冲突 -->
+    <Compile Remove="ClusteringBenchmark\**" />
+    <EmbeddedResource Remove="ClusteringBenchmark\**" />
+    <None Remove="ClusteringBenchmark\**" />
     <!-- 旧式工程遗留的 My Project 模板文件：AssemblyInfo 与 SDK 自动生成的程序集特性冲突，一并剔除 -->
     <Compile Remove="My Project\**" />
     <EmbeddedResource Remove="My Project\**" />
