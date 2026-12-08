@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-# Visual Studio Version 17
-VisualStudioVersion = 17.6.33815.320
+# Visual Studio Version 18
+VisualStudioVersion = 18.12.12412.261 stable
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "framework", "framework", "{24E08D1B-5A3D-49D1-9DBA-BC6D9CDA0065}"
 EndProject
@@ -10,8 +10,6 @@ EndProject
 Project("{778DAE3C-4631-46EA-AA77-85C1314464D9}") = "graph-netcore5", "..\..\Data_science\Graph\graph-netcore5.vbproj", "{B5EBE3F9-8310-4890-BF13-DA2ECF1CF52E}"
 EndProject
 Project("{778DAE3C-4631-46EA-AA77-85C1314464D9}") = "Math.NET5", "..\..\Data_science\Mathematica\Math\Math\Math.NET5.vbproj", "{64CE43A2-6697-47D6-B6A5-FDF989630646}"
-EndProject
-Project("{778DAE3C-4631-46EA-AA77-85C1314464D9}") = "physics-netcore5", "..\physics\physics-netcore5.vbproj", "{355F542A-9F35-4390-82C4-586B9FF1987F}"
 EndProject
 Project("{778DAE3C-4631-46EA-AA77-85C1314464D9}") = "network_graph-netcore5", "Datavisualization.Network\network_graph-netcore5.vbproj", "{054177E0-1B1E-442C-90C4-5D269FCE6196}"
 EndProject
@@ -208,60 +206,6 @@ Global
 		{64CE43A2-6697-47D6-B6A5-FDF989630646}.Rsharp_app_release|x64.Build.0 = Rsharp_app_release|x64
 		{64CE43A2-6697-47D6-B6A5-FDF989630646}.Rsharp_app_release|x86.ActiveCfg = Rsharp_app_release|Any CPU
 		{64CE43A2-6697-47D6-B6A5-FDF989630646}.Rsharp_app_release|x86.Build.0 = Rsharp_app_release|Any CPU
-		{355F542A-9F35-4390-82C4-586B9FF1987F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{355F542A-9F35-4390-82C4-586B9FF1987F}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{355F542A-9F35-4390-82C4-586B9FF1987F}.Debug|x64.ActiveCfg = Debug|x64
-		{355F542A-9F35-4390-82C4-586B9FF1987F}.Debug|x64.Build.0 = Debug|x64
-		{355F542A-9F35-4390-82C4-586B9FF1987F}.Debug|x86.ActiveCfg = Debug|Any CPU
-		{355F542A-9F35-4390-82C4-586B9FF1987F}.Debug|x86.Build.0 = Debug|Any CPU
-		{355F542A-9F35-4390-82C4-586B9FF1987F}.gcmodeller_desktop|Any CPU.ActiveCfg = gcmodeller_desktop|Any CPU
-		{355F542A-9F35-4390-82C4-586B9FF1987F}.gcmodeller_desktop|Any CPU.Build.0 = gcmodeller_desktop|Any CPU
-		{355F542A-9F35-4390-82C4-586B9FF1987F}.gcmodeller_desktop|x64.ActiveCfg = gcmodeller_desktop|x64
-		{355F542A-9F35-4390-82C4-586B9FF1987F}.gcmodeller_desktop|x64.Build.0 = gcmodeller_desktop|x64
-		{355F542A-9F35-4390-82C4-586B9FF1987F}.gcmodeller_desktop|x86.ActiveCfg = gcmodeller_desktop|Any CPU
-		{355F542A-9F35-4390-82C4-586B9FF1987F}.gcmodeller_desktop|x86.Build.0 = gcmodeller_desktop|Any CPU
-		{355F542A-9F35-4390-82C4-586B9FF1987F}.LipidSearch|Any CPU.ActiveCfg = LipidSearch|Any CPU
-		{355F542A-9F35-4390-82C4-586B9FF1987F}.LipidSearch|Any CPU.Build.0 = LipidSearch|Any CPU
-		{355F542A-9F35-4390-82C4-586B9FF1987F}.LipidSearch|x64.ActiveCfg = LipidSearch|x64
-		{355F542A-9F35-4390-82C4-586B9FF1987F}.LipidSearch|x64.Build.0 = LipidSearch|x64
-		{355F542A-9F35-4390-82C4-586B9FF1987F}.LipidSearch|x86.ActiveCfg = LipidSearch|Any CPU
-		{355F542A-9F35-4390-82C4-586B9FF1987F}.LipidSearch|x86.Build.0 = LipidSearch|Any CPU
-		{355F542A-9F35-4390-82C4-586B9FF1987F}.mzkit_win32|Any CPU.ActiveCfg = mzkit|Any CPU
-		{355F542A-9F35-4390-82C4-586B9FF1987F}.mzkit_win32|Any CPU.Build.0 = mzkit|Any CPU
-		{355F542A-9F35-4390-82C4-586B9FF1987F}.mzkit_win32|x64.ActiveCfg = mzkit|x64
-		{355F542A-9F35-4390-82C4-586B9FF1987F}.mzkit_win32|x64.Build.0 = mzkit|x64
-		{355F542A-9F35-4390-82C4-586B9FF1987F}.mzkit_win32|x86.ActiveCfg = mzkit|Any CPU
-		{355F542A-9F35-4390-82C4-586B9FF1987F}.mzkit_win32|x86.Build.0 = mzkit|Any CPU
-		{355F542A-9F35-4390-82C4-586B9FF1987F}.mzkit|Any CPU.ActiveCfg = mzkit|Any CPU
-		{355F542A-9F35-4390-82C4-586B9FF1987F}.mzkit|Any CPU.Build.0 = mzkit|Any CPU
-		{355F542A-9F35-4390-82C4-586B9FF1987F}.mzkit|x64.ActiveCfg = mzkit|x64
-		{355F542A-9F35-4390-82C4-586B9FF1987F}.mzkit|x64.Build.0 = mzkit|x64
-		{355F542A-9F35-4390-82C4-586B9FF1987F}.mzkit|x86.ActiveCfg = mzkit|Any CPU
-		{355F542A-9F35-4390-82C4-586B9FF1987F}.mzkit|x86.Build.0 = mzkit|Any CPU
-		{355F542A-9F35-4390-82C4-586B9FF1987F}.NPSearch|Any CPU.ActiveCfg = NPSearch|Any CPU
-		{355F542A-9F35-4390-82C4-586B9FF1987F}.NPSearch|Any CPU.Build.0 = NPSearch|Any CPU
-		{355F542A-9F35-4390-82C4-586B9FF1987F}.NPSearch|x64.ActiveCfg = NPSearch|x64
-		{355F542A-9F35-4390-82C4-586B9FF1987F}.NPSearch|x64.Build.0 = NPSearch|x64
-		{355F542A-9F35-4390-82C4-586B9FF1987F}.NPSearch|x86.ActiveCfg = NPSearch|Any CPU
-		{355F542A-9F35-4390-82C4-586B9FF1987F}.NPSearch|x86.Build.0 = NPSearch|Any CPU
-		{355F542A-9F35-4390-82C4-586B9FF1987F}.PlantMAT|Any CPU.ActiveCfg = Debug|Any CPU
-		{355F542A-9F35-4390-82C4-586B9FF1987F}.PlantMAT|Any CPU.Build.0 = Debug|Any CPU
-		{355F542A-9F35-4390-82C4-586B9FF1987F}.PlantMAT|x64.ActiveCfg = Debug|x64
-		{355F542A-9F35-4390-82C4-586B9FF1987F}.PlantMAT|x64.Build.0 = Debug|x64
-		{355F542A-9F35-4390-82C4-586B9FF1987F}.PlantMAT|x86.ActiveCfg = Debug|Any CPU
-		{355F542A-9F35-4390-82C4-586B9FF1987F}.PlantMAT|x86.Build.0 = Debug|Any CPU
-		{355F542A-9F35-4390-82C4-586B9FF1987F}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{355F542A-9F35-4390-82C4-586B9FF1987F}.Release|Any CPU.Build.0 = Release|Any CPU
-		{355F542A-9F35-4390-82C4-586B9FF1987F}.Release|x64.ActiveCfg = Release|x64
-		{355F542A-9F35-4390-82C4-586B9FF1987F}.Release|x64.Build.0 = Release|x64
-		{355F542A-9F35-4390-82C4-586B9FF1987F}.Release|x86.ActiveCfg = Release|Any CPU
-		{355F542A-9F35-4390-82C4-586B9FF1987F}.Release|x86.Build.0 = Release|Any CPU
-		{355F542A-9F35-4390-82C4-586B9FF1987F}.Rsharp_app_release|Any CPU.ActiveCfg = Rsharp_app_release|Any CPU
-		{355F542A-9F35-4390-82C4-586B9FF1987F}.Rsharp_app_release|Any CPU.Build.0 = Rsharp_app_release|Any CPU
-		{355F542A-9F35-4390-82C4-586B9FF1987F}.Rsharp_app_release|x64.ActiveCfg = Rsharp_app_release|x64
-		{355F542A-9F35-4390-82C4-586B9FF1987F}.Rsharp_app_release|x64.Build.0 = Rsharp_app_release|x64
-		{355F542A-9F35-4390-82C4-586B9FF1987F}.Rsharp_app_release|x86.ActiveCfg = Rsharp_app_release|Any CPU
-		{355F542A-9F35-4390-82C4-586B9FF1987F}.Rsharp_app_release|x86.Build.0 = Rsharp_app_release|Any CPU
 		{054177E0-1B1E-442C-90C4-5D269FCE6196}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{054177E0-1B1E-442C-90C4-5D269FCE6196}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{054177E0-1B1E-442C-90C4-5D269FCE6196}.Debug|x64.ActiveCfg = Debug|x64
@@ -323,7 +267,6 @@ Global
 	GlobalSection(NestedProjects) = preSolution
 		{06A1DE9D-6402-4196-BC4D-A5A7AC684F2C} = {24E08D1B-5A3D-49D1-9DBA-BC6D9CDA0065}
 		{64CE43A2-6697-47D6-B6A5-FDF989630646} = {24E08D1B-5A3D-49D1-9DBA-BC6D9CDA0065}
-		{355F542A-9F35-4390-82C4-586B9FF1987F} = {24E08D1B-5A3D-49D1-9DBA-BC6D9CDA0065}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {076D2FC9-E5A3-473A-85C7-41EE4C116702}

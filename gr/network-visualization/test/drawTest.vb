@@ -125,7 +125,7 @@ Module drawTest
             New NamedValue(Of PointF)("1", points2.Random, "#ffff00")
         }
 
-        Call DrawKDTree.Plot(tree2, query, k:=80, size:="3300,2000", padding:="padding: 50px 50px 50px 50px;").Save("./test.png")
+        Call DrawKDTree.Plot(tree2, query, k:=80, size:="3300,2000").Save("./test.png")
 
         ' Pause()
     End Sub
