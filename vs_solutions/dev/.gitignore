@@ -206,6 +206,8 @@ $RECYCLE.BIN/
 *.egg-info
 dist/
 build/
+!VisualStudio/Build/
+!VisualStudio/Build/**
 eggs/
 parts/
 var/

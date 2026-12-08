@@ -14,4 +14,10 @@
     <ProjectReference Include="..\..\..\..\Microsoft.VisualBasic.Core\src\Core.vbproj" />
     <ProjectReference Include="..\VisualStudio.NET5.vbproj" />
   </ItemGroup>
+
+  <ItemGroup>
+    <Compile Remove="fixtures\**" />
+    <None Remove="fixtures\**" />
+    <None Include="fixtures\**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
   </Project>
