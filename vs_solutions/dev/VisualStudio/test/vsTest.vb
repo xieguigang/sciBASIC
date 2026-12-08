@@ -51,6 +51,7 @@
 
 #End Region
 
+Imports System
 Imports Microsoft.VisualBasic.ApplicationServices.Development.VisualStudio
 Imports Microsoft.VisualBasic.ApplicationServices.Development.VisualStudio.sln
 Imports Microsoft.VisualBasic.ApplicationServices.Development.VisualStudio.VBProj.CodeDOM
@@ -58,7 +59,11 @@ Imports Microsoft.VisualBasic.Linq
 
 Module vsTest
 
-    Sub Main()
+    Function Main(args As String()) As Integer
+        If args IsNot Nothing AndAlso Array.IndexOf(args, "--dotnet-build") >= 0 Then
+            Return DotNetBuildSelfTest.Run()
+        End If
+
         Dim sln As sln.Solution = Solution.Load("G:\GCModeller\src\runtime\sciBASIC#\vs_solutions\dev\VisualStudio.sln")
         Dim ws As SolutionWorkspace = sln.LoadWorkspace
         Dim symbol As LanguageSymbolType = ws("test.vsTest.Main")
@@ -67,6 +72,7 @@ Module vsTest
             Call Console.WriteLine([partial].CodeBlock)
         Next
 
-        Pause()
-    End Sub
+        Call Pause()
+        Return 0
+    End Function
 End Module

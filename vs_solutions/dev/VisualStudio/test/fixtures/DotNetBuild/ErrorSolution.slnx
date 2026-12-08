@@ -1,0 +1,6 @@
+<Solution>
+  <Configurations>
+    <Platform Name="Any CPU" />
+  </Configurations>
+  <Project Path="SyntaxError/SyntaxError.vbproj" />
+</Solution>
