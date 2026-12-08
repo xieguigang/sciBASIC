@@ -126,6 +126,10 @@ Namespace Math
         ''' 如果参数小于范围，该函数将返回最小数值。
         ''' </remarks>
         Public Function Clamp(x As Single, min As Single, max As Single) As Single
+            If Single.IsNaN(x) Then
+                Return 0
+            End If
+
             If x < min Then
                 Return min
             ElseIf x > max Then

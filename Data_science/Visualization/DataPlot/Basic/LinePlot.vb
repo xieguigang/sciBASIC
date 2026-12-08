@@ -1,54 +1,54 @@
 #Region "Microsoft.VisualBasic::464345792bb8dcf1e50d0311eb5d6267, Data_science\Visualization\DataPlot\Basic\LinePlot.vb"
 
-    ' Author:
-    ' 
-    '       asuka (amethyst.asuka@gcmodeller.org)
-    '       xie (genetics@smrucc.org)
-    '       xieguigang (xie.guigang@live.com)
-    ' 
-    ' Copyright (c) 2018 GPL3 Licensed
-    ' 
-    ' 
-    ' GNU GENERAL PUBLIC LICENSE (GPL3)
-    ' 
-    ' 
-    ' This program is free software: you can redistribute it and/or modify
-    ' it under the terms of the GNU General Public License as published by
-    ' the Free Software Foundation, either version 3 of the License, or
-    ' (at your option) any later version.
-    ' 
-    ' This program is distributed in the hope that it will be useful,
-    ' but WITHOUT ANY WARRANTY; without even the implied warranty of
-    ' MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    ' GNU General Public License for more details.
-    ' 
-    ' You should have received a copy of the GNU General Public License
-    ' along with this program. If not, see <http://www.gnu.org/licenses/>.
+' Author:
+' 
+'       asuka (amethyst.asuka@gcmodeller.org)
+'       xie (genetics@smrucc.org)
+'       xieguigang (xie.guigang@live.com)
+' 
+' Copyright (c) 2018 GPL3 Licensed
+' 
+' 
+' GNU GENERAL PUBLIC LICENSE (GPL3)
+' 
+' 
+' This program is free software: you can redistribute it and/or modify
+' it under the terms of the GNU General Public License as published by
+' the Free Software Foundation, either version 3 of the License, or
+' (at your option) any later version.
+' 
+' This program is distributed in the hope that it will be useful,
+' but WITHOUT ANY WARRANTY; without even the implied warranty of
+' MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+' GNU General Public License for more details.
+' 
+' You should have received a copy of the GNU General Public License
+' along with this program. If not, see <http://www.gnu.org/licenses/>.
 
 
 
-    ' /********************************************************************************/
+' /********************************************************************************/
 
-    ' Summaries:
-
-
-    ' Code Statistics:
-
-    '   Total Lines: 137
-    '    Code Lines: 94 (68.61%)
-    ' Comment Lines: 24 (17.52%)
-    '    - Xml Docs: 91.67%
-    ' 
-    '   Blank Lines: 19 (13.87%)
-    '     File Size: 5.94 KB
+' Summaries:
 
 
-    ' Class LinePlot
-    ' 
-    '     Constructor: (+2 Overloads) Sub New
-    '     Sub: DrawErrorBand, Plot
-    ' 
-    ' /********************************************************************************/
+' Code Statistics:
+
+'   Total Lines: 137
+'    Code Lines: 94 (68.61%)
+' Comment Lines: 24 (17.52%)
+'    - Xml Docs: 91.67%
+' 
+'   Blank Lines: 19 (13.87%)
+'     File Size: 5.94 KB
+
+
+' Class LinePlot
+' 
+'     Constructor: (+2 Overloads) Sub New
+'     Sub: DrawErrorBand, Plot
+' 
+' /********************************************************************************/
 
 #End Region
 
@@ -56,26 +56,26 @@ Imports System.Drawing
 
 Imports Microsoft.VisualBasic.Imaging
 Imports Microsoft.VisualBasic.Imaging.Drawing2D
+Imports Microsoft.VisualBasic.Imaging.Driver
 
 ''' <summary>折线图（默认无标记，可单独配置）</summary>
-Public Class LinePlot
-Inherits SeriesPlotEngine
+Public Class LinePlot : Inherits SeriesPlotEngine
 
-''' <summary>是否用 Catmull-Rom 样条把折线平滑成曲线</summary>
-Public Property Smooth As Boolean = False
-''' <summary>样条每段的插值点数</summary>
-Public Property SmoothSamplesPerSegment As Integer = 12
-''' <summary>Series 提供 ErrorMinus / ErrorPlus 时，是否绘制半透明的误差带</summary>
-Public Property ShowErrorBand As Boolean = True
-''' <summary>误差带透明度（0~255）</summary>
-Public Property BandAlpha As Integer = 70
+    ''' <summary>是否用 Catmull-Rom 样条把折线平滑成曲线</summary>
+    Public Property Smooth As Boolean = False
+    ''' <summary>样条每段的插值点数</summary>
+    Public Property SmoothSamplesPerSegment As Integer = 12
+    ''' <summary>Series 提供 ErrorMinus / ErrorPlus 时，是否绘制半透明的误差带</summary>
+    Public Property ShowErrorBand As Boolean = True
+    ''' <summary>误差带透明度（0~255）</summary>
+    Public Property BandAlpha As Integer = 70
 
-Public Sub New(width As Integer, height As Integer, Optional theme As PlotTheme = Nothing, Optional driver As Microsoft.VisualBasic.Imaging.Driver.Drivers = Microsoft.VisualBasic.Imaging.Driver.Drivers.Default)
-    MyBase.New(width, height, theme, driver)
-End Sub
+    Public Sub New(width As Integer, height As Integer, Optional theme As PlotTheme = Nothing, Optional driver As Drivers = Drivers.Default)
+        MyBase.New(width, height, theme, driver)
+    End Sub
 
     ''' <summary>直接在已有的位图上绘制（用于宿主程序 PictureBox 等）。</summary>
-    Public Sub New(bmp As Microsoft.VisualBasic.Imaging.Bitmap)
+    Public Sub New(bmp As Bitmap)
         MyBase.New(bmp)
     End Sub
 
@@ -95,8 +95,7 @@ End Sub
     ''' 
     ''' 注意画布尺寸取自 <c>g.Size</c>：控件尺寸变化后要重新构造本对象，否则排版仍按旧尺寸。
     ''' </remarks>
-    Public Sub New(g As Microsoft.VisualBasic.Imaging.IGraphics,
-                   Optional theme As PlotTheme = Nothing)
+    Public Sub New(g As IGraphics, Optional theme As PlotTheme = Nothing)
         MyBase.New(g, theme)
     End Sub
 

@@ -1,0 +1,11 @@
+[{
+  "seq": 1,
+  "sessionId": "20261206-165342-52872e",
+  "timestampUtc": "2026-12-06T08:56:19.3707162+00:00",
+  "operation": "Write",
+  "target": "G:\\GCModeller\\src\\runtime\\sciBASIC#\\.harness\\glob\\glob-20261206-165619.txt",
+  "insideWorkspace": true,
+  "granted": false,
+  "reason": "the 'Readonly' policy only permits reading"
+}
+]

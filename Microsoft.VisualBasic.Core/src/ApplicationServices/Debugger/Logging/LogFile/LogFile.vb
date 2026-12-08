@@ -260,9 +260,13 @@ Namespace ApplicationServices.Debugging.Logging
                 .level = type
             }
 
-            buffer.WriteLine(log.ToString)
-            counts += 1
-            saved = False
+            ' 敏感性扫描等并行阶段会共享同一个 LogFile；StreamWriter 不是线程安全的，
+            ' 这里用对象锁保证并发写入不会交错或损坏文件。
+            SyncLock Me
+                buffer.WriteLine(log.ToString)
+                counts += 1
+                saved = False
+            End SyncLock
         End Sub
 
         Public Overrides Function ToString() As String

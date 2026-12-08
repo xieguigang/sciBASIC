@@ -1,0 +1,60 @@
+[{
+  "seq": 1,
+  "turnSeq": 1,
+  "roundSeq": 1,
+  "timestampUtc": "2026-12-06T08:14:57.7854131+00:00",
+  "model": "deepseek-v4-flash",
+  "promptTokens": 2362,
+  "completionTokens": 100,
+  "cacheHitTokens": 128,
+  "cacheMissTokens": 2234,
+  "hitRate": 0.05419136325148179,
+  "cumulativePromptTokens": 2362,
+  "cumulativeCompletionTokens": 100
+}
+,
+{
+  "seq": 2,
+  "turnSeq": 1,
+  "roundSeq": 2,
+  "timestampUtc": "2026-12-06T08:14:59.8466853+00:00",
+  "model": "deepseek-v4-flash",
+  "promptTokens": 2669,
+  "completionTokens": 425,
+  "cacheHitTokens": 2432,
+  "cacheMissTokens": 237,
+  "hitRate": 0.9112026976395654,
+  "cumulativePromptTokens": 5031,
+  "cumulativeCompletionTokens": 525
+}
+,
+{
+  "seq": 3,
+  "turnSeq": 1,
+  "roundSeq": 3,
+  "timestampUtc": "2026-12-06T08:15:01.0627668+00:00",
+  "model": "deepseek-v4-flash",
+  "promptTokens": 3828,
+  "completionTokens": 233,
+  "cacheHitTokens": 3072,
+  "cacheMissTokens": 756,
+  "hitRate": 0.8025078369905956,
+  "cumulativePromptTokens": 8859,
+  "cumulativeCompletionTokens": 758
+}
+,
+{
+  "seq": 4,
+  "turnSeq": 1,
+  "roundSeq": 4,
+  "timestampUtc": "2026-12-06T08:15:08.0899248+00:00",
+  "model": "deepseek-v4-flash",
+  "promptTokens": 4141,
+  "completionTokens": 1323,
+  "cacheHitTokens": 3968,
+  "cacheMissTokens": 173,
+  "hitRate": 0.958222651533446,
+  "cumulativePromptTokens": 13000,
+  "cumulativeCompletionTokens": 2081
+}
+]

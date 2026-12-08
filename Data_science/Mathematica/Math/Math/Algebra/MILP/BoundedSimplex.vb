@@ -539,6 +539,19 @@ Namespace LinearAlgebra.LinearProgramming.MILP
 
             ' 基矩阵必须非奇异。这里的分解结果不再丢弃，而是直接播种 LU 更新器：
             ' 原实现为探测奇异性白做一次 O(m³) 后立刻在 Refresh 里再做一次。
+            '
+            ' 若热启动基与当前 LU 对应的基逐列相同，且 η 序列没有漂移，
+            ' 则基分解完全可复用：基矩阵只依赖 basis 与 A，与 l/u 无关。
+            ' 子节点通常携带父节点的当前基，这一步可省掉每节点一次 O(m³) 重构。
+            Dim reusable As Boolean =
+                _factorBasis IsNot Nothing AndAlso
+                _factorBasis.Length = m AndAlso
+                SameBasis(basis, _factorBasis) AndAlso
+                _basisEdits = _lu.PendingUpdates AndAlso
+                Not _lu.NeedsRefactor
+
+            If reusable Then Return True
+
             Dim fresh As LuFactorization = MilpKernels.LuFactorRows(BasisRows())
 
             If fresh Is Nothing Then Return False
@@ -547,6 +560,18 @@ Namespace LinearAlgebra.LinearProgramming.MILP
 
             _factorBasis = CType(basis.Clone(), Integer())
             _basisEdits = 0
+
+            Return True
+        End Function
+
+        ''' <summary>逐列比较两个基向量（顺序也必须一致）。</summary>
+        Private Shared Function SameBasis(a As Integer(), b As Integer()) As Boolean
+            If a Is Nothing OrElse b Is Nothing Then Return False
+            If a.Length <> b.Length Then Return False
+
+            For k As Integer = 0 To a.Length - 1
+                If a(k) <> b(k) Then Return False
+            Next
 
             Return True
         End Function

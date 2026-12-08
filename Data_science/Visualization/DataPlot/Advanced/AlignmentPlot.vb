@@ -1,63 +1,64 @@
 #Region "Microsoft.VisualBasic::d3fc19b08476a0eaf4204218044a28b7, Data_science\Visualization\DataPlot\Advanced\AlignmentPlot.vb"
 
-    ' Author:
-    ' 
-    '       asuka (amethyst.asuka@gcmodeller.org)
-    '       xie (genetics@smrucc.org)
-    '       xieguigang (xie.guigang@live.com)
-    ' 
-    ' Copyright (c) 2018 GPL3 Licensed
-    ' 
-    ' 
-    ' GNU GENERAL PUBLIC LICENSE (GPL3)
-    ' 
-    ' 
-    ' This program is free software: you can redistribute it and/or modify
-    ' it under the terms of the GNU General Public License as published by
-    ' the Free Software Foundation, either version 3 of the License, or
-    ' (at your option) any later version.
-    ' 
-    ' This program is distributed in the hope that it will be useful,
-    ' but WITHOUT ANY WARRANTY; without even the implied warranty of
-    ' MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    ' GNU General Public License for more details.
-    ' 
-    ' You should have received a copy of the GNU General Public License
-    ' along with this program. If not, see <http://www.gnu.org/licenses/>.
+' Author:
+' 
+'       asuka (amethyst.asuka@gcmodeller.org)
+'       xie (genetics@smrucc.org)
+'       xieguigang (xie.guigang@live.com)
+' 
+' Copyright (c) 2018 GPL3 Licensed
+' 
+' 
+' GNU GENERAL PUBLIC LICENSE (GPL3)
+' 
+' 
+' This program is free software: you can redistribute it and/or modify
+' it under the terms of the GNU General Public License as published by
+' the Free Software Foundation, either version 3 of the License, or
+' (at your option) any later version.
+' 
+' This program is distributed in the hope that it will be useful,
+' but WITHOUT ANY WARRANTY; without even the implied warranty of
+' MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+' GNU General Public License for more details.
+' 
+' You should have received a copy of the GNU General Public License
+' along with this program. If not, see <http://www.gnu.org/licenses/>.
 
 
 
-    ' /********************************************************************************/
+' /********************************************************************************/
 
-    ' Summaries:
-
-
-    ' Code Statistics:
-
-    '   Total Lines: 146
-    '    Code Lines: 104 (71.23%)
-    ' Comment Lines: 17 (11.64%)
-    '    - Xml Docs: 47.06%
-    ' 
-    '   Blank Lines: 25 (17.12%)
-    '     File Size: 6.38 KB
+' Summaries:
 
 
-    ' Class AlignmentPlot
-    ' 
-    '     Properties: Fill, HighlightColor, Highlights, ShowTrackNames, TrackHeight
-    '                 Tracks
-    ' 
-    '     Constructor: (+2 Overloads) Sub New
-    '     Sub: DrawHighlights, DrawTrackFrame, Plot
-    ' 
-    ' /********************************************************************************/
+' Code Statistics:
+
+'   Total Lines: 146
+'    Code Lines: 104 (71.23%)
+' Comment Lines: 17 (11.64%)
+'    - Xml Docs: 47.06%
+' 
+'   Blank Lines: 25 (17.12%)
+'     File Size: 6.38 KB
+
+
+' Class AlignmentPlot
+' 
+'     Properties: Fill, HighlightColor, Highlights, ShowTrackNames, TrackHeight
+'                 Tracks
+' 
+'     Constructor: (+2 Overloads) Sub New
+'     Sub: DrawHighlights, DrawTrackFrame, Plot
+' 
+' /********************************************************************************/
 
 #End Region
 
 Imports System.Drawing
 Imports Microsoft.VisualBasic.Imaging
 Imports Microsoft.VisualBasic.Imaging.Drawing2D
+Imports Microsoft.VisualBasic.Imaging.Driver
 Imports std = System.Math
 
 ' ============================================================================
@@ -86,13 +87,16 @@ Public Class AlignmentPlot
     ''' <summary>高亮区间的填充色</summary>
     Public Property HighlightColor As Color = Color.FromArgb(40, 100, 180)
 
-    Public Sub New(width As Integer, height As Integer, Optional theme As PlotTheme = Nothing, Optional driver As Microsoft.VisualBasic.Imaging.Driver.Drivers = Microsoft.VisualBasic.Imaging.Driver.Drivers.Default)
+    Public Sub New(width As Integer, height As Integer, Optional theme As PlotTheme = Nothing, Optional driver As Drivers = Drivers.Default)
         MyBase.New(width, height, theme, driver)
     End Sub
 
     ''' <summary>直接在外部提供的绘图设备上绘制（图层叠加模式 / 宿主画布）。</summary>
     Public Sub New(g As IGraphics, Optional theme As PlotTheme = Nothing)
         MyBase.New(g, theme)
+    End Sub
+
+    Sub New()
     End Sub
 
     Protected Overrides Sub PlotInternal(ByRef g As IGraphics, canvas As GraphicsRegion)
