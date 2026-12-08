@@ -286,36 +286,8 @@ Namespace Transformer
         Public Function LogSoftmaxLastDim(logits As Tensor) As Tensor
             If logits Is Nothing Then Throw New ArgumentNullException(NameOf(logits))
 
-            Dim n As Integer = logits.Shape(logits.Rank - 1)
-            Dim blocks As Integer = logits.Length \ n
-            Dim result As New Tensor(logits.Shape)
-            Dim src = logits.Data
-            Dim dst = result.Data
-
-            For blk As Integer = 0 To blocks - 1
-                Dim offset As Integer = blk * n
-                Dim maxVal As Double = src(offset)
-
-                For i As Integer = 1 To n - 1
-                    If src(offset + i) > maxVal Then maxVal = src(offset + i)
-                Next
-
-                Dim sumExp As Double = 0.0
-
-                For i As Integer = 0 To n - 1
-                    sumExp += std.Exp(src(offset + i) - maxVal)
-                Next
-
-                Dim logSumExp As Double = maxVal + std.Log(sumExp)
-
-                For i As Integer = 0 To n - 1
-                    dst(offset + i) = src(offset + i) - logSumExp
-                Next
-            Next
-
-            Call result.MarkHostModified()
-
-            Return result
+            ' 交给当前计算后端；CUDA 后端会在显存里执行末轴 log-softmax。
+            Return Tensor.computeKernel.LogSoftmax(logits, logits.Rank - 1)
         End Function
 
         ''' <summary>
