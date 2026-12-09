@@ -182,8 +182,18 @@ Namespace Components
     ''' 0 for scalar, 1 for vector, 2 for matrix
     ''' </summary>
     Public Enum dimensionality
+
+        ''' <summary>
+        ''' Scalar variable: the rank is0, the variable has no dimensions.
+        ''' </summary>
         scalar = 0
+        ''' <summary>
+        ''' Vector variable: the rank is1, the variable has one dimension.
+        ''' </summary>
         vector = 1
+        ''' <summary>
+        ''' Matrix variable: the rank is2, the variable has two or more dimensions.
+        ''' </summary>
         matrix = 2
     End Enum
 End Namespace
