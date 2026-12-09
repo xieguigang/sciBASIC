@@ -9,6 +9,7 @@ Data_science/MachineVision/WorldMaker/output
 Data_science/MachineLearning/GLMNet/test/data
 
 .nuget/
+.harness/
 
 *.pydevproject
 .project
@@ -732,3 +733,7 @@ Data_science/MachineVision/GaussianSplatting3D/output/renders/render_08.png
 Data_science/MachineVision/GaussianSplatting3D/output/renders/render_09.png
 Data_science/MachineVision/GaussianSplatting3D/output/renders/render_10.png
 Data_science/MachineVision/GaussianSplatting3D/output/renders/render_11.png
+Data/BinaryData/netCDF/_spec1.json
+Data/BinaryData/netCDF/_spec1.txt
+Data/BinaryData/netCDF/_spec1b.txt
+Data/BinaryData/netCDF/_docpatch.js

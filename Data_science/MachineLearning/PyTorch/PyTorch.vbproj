@@ -4,7 +4,14 @@
     <RootNamespace>Microsoft.VisualBasic.MachineLearning.PyTorch</RootNamespace>
     <TargetFramework>net10.0</TargetFramework>
     <AssemblyName>Microsoft.VisualBasic.MachineLearning.PyTorch</AssemblyName>
+    <OptionInfer>On</OptionInfer>
   </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="test\**" />
+    <EmbeddedResource Remove="test\**" />
+    <None Remove="test\**" />
+  </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\Data\BinaryData\BinaryData\binarydata-netcore5.vbproj" />

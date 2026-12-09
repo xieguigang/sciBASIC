@@ -60,41 +60,85 @@ Imports Microsoft.VisualBasic.DataStorage.netCDF.Data
 
 Namespace DataVector
 
-    Public Class doubles : Inherits CDFData(Of Double)
+    ''' <summary>
+	''' Value vector for the CDF type <see cref="CDFDataTypes.NC_DOUBLE"/>: an array
+	''' of IEEE double precision numbers.
+	''' </summary>
+	Public Class doubles : Inherits CDFData(Of Double)
 
-        Public Overrides ReadOnly Property cdfDataType As CDFDataTypes
+        ''' <summary>
+		''' The CDF type code of this vector, always <see cref="CDFDataTypes.NC_DOUBLE"/>.
+		''' </summary>
+		''' <returns>The NC_DOUBLE type tag.</returns>
+		Public Overrides ReadOnly Property cdfDataType As CDFDataTypes
             Get
                 Return CDFDataTypes.NC_DOUBLE
             End Get
         End Property
 
-        Sub New()
+        ''' <summary>
+		''' Creates an empty double precision vector.
+		''' </summary>
+		Sub New()
         End Sub
 
-        Sub New(f64 As IEnumerable(Of Double))
+        ''' <summary>
+		''' Creates a double precision vector which copies all values of the given
+		''' sequence.
+		''' </summary>
+		''' <param name="f64">The values which become the vector buffer.</param>
+		Sub New(f64 As IEnumerable(Of Double))
             buffer = f64.ToArray
         End Sub
 
-        Public Overrides Function ToNumeric() As Double()
+        ''' <summary>
+		''' Returns the elements of this vector as a double array.
+		''' </summary>
+		''' <returns>The vector as a double array.</returns>
+		Public Overrides Function ToNumeric() As Double()
             Return (From i In buffer Select CDbl(i)).ToArray
         End Function
 
-        Public Overrides Function ToFloat() As Single()
+        ''' <summary>
+		''' Narrows every element of this vector into a <see cref="Single"/> value.
+		''' </summary>
+		''' <returns>The vector as a single precision array.</returns>
+		Public Overrides Function ToFloat() As Single()
             Return (From i In buffer Select CSng(i)).ToArray
         End Function
 
-        Public Overrides Function ToFactors() As String()
+        ''' <summary>
+		''' Converts every element of this vector into its text representation.
+		''' </summary>
+		''' <returns>The vector as a string array.</returns>
+		Public Overrides Function ToFactors() As String()
             Return (From i In buffer Select CStr(i)).ToArray
         End Function
 
-        Public Overrides Function ToInteger() As Integer()
+        ''' <summary>
+		''' Converts every element of this vector into an <see cref="Integer"/> value;
+		''' the fractional part is rounded by the VB conversion rules.
+		''' </summary>
+		''' <returns>The vector as an integer array.</returns>
+		Public Overrides Function ToInteger() As Integer()
             Return (From i In buffer Select CInt(i)).ToArray
         End Function
 
-        Public Overrides Function ToLong() As Long()
+        ''' <summary>
+		''' Converts every element of this vector into a <see cref="Long"/> value;
+		''' the fractional part is rounded by the VB conversion rules.
+		''' </summary>
+		''' <returns>The vector as a long integer array.</returns>
+		Public Overrides Function ToLong() As Long()
             Return (From i In buffer Select CLng(i)).ToArray
         End Function
 
+        ''' <summary>
+        ''' Wraps the given double precision array into a doubles vector without
+        ''' copying it.
+        ''' </summary>
+        ''' <param name="data">The source array.</param>
+        ''' <returns>A vector which shares the given array.</returns>
         <MethodImpl(MethodImplOptions.AggressiveInlining)>
         Public Overloads Shared Widening Operator CType(data As Double()) As doubles
             Return New doubles With {.buffer = data}

@@ -1,65 +1,64 @@
 ﻿#Region "Microsoft.VisualBasic::89f75319df2e2a541a591a78a56437b0, Data\BinaryData\netCDF\CDFWriter.vb"
 
-    ' Author:
-    ' 
-    '       asuka (amethyst.asuka@gcmodeller.org)
-    '       xie (genetics@smrucc.org)
-    '       xieguigang (xie.guigang@live.com)
-    ' 
-    ' Copyright (c) 2018 GPL3 Licensed
-    ' 
-    ' 
-    ' GNU GENERAL PUBLIC LICENSE (GPL3)
-    ' 
-    ' 
-    ' This program is free software: you can redistribute it and/or modify
-    ' it under the terms of the GNU General Public License as published by
-    ' the Free Software Foundation, either version 3 of the License, or
-    ' (at your option) any later version.
-    ' 
-    ' This program is distributed in the hope that it will be useful,
-    ' but WITHOUT ANY WARRANTY; without even the implied warranty of
-    ' MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    ' GNU General Public License for more details.
-    ' 
-    ' You should have received a copy of the GNU General Public License
-    ' along with this program. If not, see <http://www.gnu.org/licenses/>.
+' Author:
+' 
+'       asuka (amethyst.asuka@gcmodeller.org)
+'       xie (genetics@smrucc.org)
+'       xieguigang (xie.guigang@live.com)
+' 
+' Copyright (c) 2018 GPL3 Licensed
+' 
+' 
+' GNU GENERAL PUBLIC LICENSE (GPL3)
+' 
+' 
+' This program is free software: you can redistribute it and/or modify
+' it under the terms of the GNU General Public License as published by
+' the Free Software Foundation, either version 3 of the License, or
+' (at your option) any later version.
+' 
+' This program is distributed in the hope that it will be useful,
+' but WITHOUT ANY WARRANTY; without even the implied warranty of
+' MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+' GNU General Public License for more details.
+' 
+' You should have received a copy of the GNU General Public License
+' along with this program. If not, see <http://www.gnu.org/licenses/>.
 
 
 
-    ' /********************************************************************************/
+' /********************************************************************************/
 
-    ' Summaries:
-
-
-    ' Code Statistics:
-
-    '   Total Lines: 779
-    '    Code Lines: 390 (50.06%)
-    ' Comment Lines: 284 (36.46%)
-    '    - Xml Docs: 34.51%
-    ' 
-    '   Blank Lines: 105 (13.48%)
-    '     File Size: 32.33 KB
+' Summaries:
 
 
-    ' Class CDFWriter
-    ' 
-    '     Constructor: (+2 Overloads) Sub New
-    ' 
-    '     Function: Dimensions, getDimension, getDimensionList, getVariableHeaderBuffer, (+4 Overloads) GlobalAttributes
-    '               pickVersion, variableBytes
-    ' 
-    '     Sub: (+3 Overloads) AddVariable, (+5 Overloads) AddVector, (+2 Overloads) Dispose, Flush, Save
-    '          writeAttributes, WriteData, writeRecordSlab, writeVariableData
-    ' 
-    ' /********************************************************************************/
+' Code Statistics:
+
+'   Total Lines: 779
+'    Code Lines: 390 (50.06%)
+' Comment Lines: 284 (36.46%)
+'    - Xml Docs: 34.51%
+' 
+'   Blank Lines: 105 (13.48%)
+'     File Size: 32.33 KB
+
+
+' Class CDFWriter
+' 
+'     Constructor: (+2 Overloads) Sub New
+' 
+'     Function: Dimensions, getDimension, getDimensionList, getVariableHeaderBuffer, (+4 Overloads) GlobalAttributes
+'               pickVersion, variableBytes
+' 
+'     Sub: (+3 Overloads) AddVariable, (+5 Overloads) AddVector, (+2 Overloads) Dispose, Flush, Save
+'          writeAttributes, WriteData, writeRecordSlab, writeVariableData
+' 
+' /********************************************************************************/
 
 #End Region
 
 Imports System.IO
 Imports System.Runtime.CompilerServices
-Imports Microsoft.VisualBasic.ApplicationServices
 Imports Microsoft.VisualBasic.Data.IO
 Imports Microsoft.VisualBasic.DataStorage.netCDF.Components
 Imports Microsoft.VisualBasic.DataStorage.netCDF.Data
@@ -213,21 +212,54 @@ Public Class CDFWriter : Implements IDisposable
 
 #End Region
 
-    ReadOnly output As BinaryDataWriter
-    ReadOnly globalAttrs As New List(Of attribute)
+    ''' <summary>
+	''' The binary writer of the target CDF file, all header and data sections are
+	''' written through this writer.
+	''' </summary>
+	ReadOnly output As BinaryDataWriter
+    ''' <summary>
+	''' The global attributes which have been queued by <see cref="GlobalAttributes(attribute())"/>.
+	''' </summary>
+	ReadOnly globalAttrs As New List(Of attribute)
 
-    Dim variables As New List(Of variable)
-    Dim dimensionList As New Dictionary(Of String, SeqValue(Of Dimension))
-    Dim recordDimensionLength As Long
-    Dim cdfVersion As Byte = 1
-    Dim init0 As Long
+    ''' <summary>
+	''' The variables which have been queued by the <see cref="AddVariable(String, ICDFDataVector, Dimension(), attribute())"/>
+	''' function family.
+	''' </summary>
+	Dim variables As New List(Of variable)
+    ''' <summary>
+	''' The dimension table of the file; every dimension keeps the id which is
+	''' used by the variable definitions.
+	''' </summary>
+	Dim dimensionList As New Dictionary(Of String, SeqValue(Of Dimension))
+    ''' <summary>
+	''' Length of the record dimension, which is the number of records which have
+	''' been written.
+	''' </summary>
+	Dim recordDimensionLength As Long
+    ''' <summary>
+	''' The CDF file format version which is chosen by <see cref="pickVersion"/>:
+	'''1 for classic,2 for64-bit offset and5 for64-bit data.
+	''' </summary>
+	Dim cdfVersion As Byte = 1
+    ''' <summary>
+	''' File offset of the first header field after the magic number, which is
+	''' used to rewrite the version byte once the format is decided.
+	''' </summary>
+	Dim init0 As Long
 
     <MethodImpl(MethodImplOptions.AggressiveInlining)>
     Sub New(path As String, Optional encoding As Encodings = Encodings.UTF8)
         Call Me.New(path.Open(FileMode.OpenOrCreate, doClear:=True, [readOnly]:=False), encoding)
     End Sub
 
-    Sub New(file As Stream, Optional encoding As Encodings = Encodings.UTF8)
+    ''' <summary>
+	''' Creates a CDF writer on the given stream and writes the magic number and a
+	''' preliminary version byte; the version is corrected by <see cref="Save"/>.
+	''' </summary>
+	''' <param name="file">The target stream of the CDF file.</param>
+	''' <param name="encoding">Text encoding used for the stored names.</param>
+	Sub New(file As Stream, Optional encoding As Encodings = Encodings.UTF8)
         output = New BinaryDataWriter(file, encoding) With {
             .ByteOrder = ByteOrder.BigEndian,
             .RerouteInt32ToUnsigned = True
@@ -253,15 +285,34 @@ Public Class CDFWriter : Implements IDisposable
         Return Me
     End Function
 
-    Public Function GlobalAttributes(name As String, value As String) As CDFWriter
+    ''' <summary>
+	''' Adds one text global attribute of type <see cref="CDFDataTypes.NC_CHAR"/>.
+	''' </summary>
+	''' <param name="name">Name of the attribute.</param>
+	''' <param name="value">Text value of the attribute.</param>
+	''' <returns>This writer, for fluent calls.</returns>
+	Public Function GlobalAttributes(name As String, value As String) As CDFWriter
         Return GlobalAttributes(New attribute(name, value))
     End Function
 
-    Public Function GlobalAttributes(name As String, value As Boolean) As CDFWriter
+    ''' <summary>
+	''' Adds one boolean global attribute, which is stored as an
+	''' <see cref="CDFDataTypes.NC_INT"/> value of1 or0.
+	''' </summary>
+	''' <param name="name">Name of the attribute.</param>
+	''' <param name="value">Flag value of the attribute.</param>
+	''' <returns>This writer, for fluent calls.</returns>
+	Public Function GlobalAttributes(name As String, value As Boolean) As CDFWriter
         Return GlobalAttributes(New attribute(name, If(value, 1, 0), CDFDataTypes.NC_INT))
     End Function
 
-    Public Function GlobalAttributes(name As String, value As Integer) As CDFWriter
+    ''' <summary>
+	''' Adds one integer global attribute of type <see cref="CDFDataTypes.NC_INT"/>.
+	''' </summary>
+	''' <param name="name">Name of the attribute.</param>
+	''' <param name="value">Integer value of the attribute.</param>
+	''' <returns>This writer, for fluent calls.</returns>
+	Public Function GlobalAttributes(name As String, value As Integer) As CDFWriter
         Return GlobalAttributes(New attribute(name, value, CDFDataTypes.NC_INT))
     End Function
 
@@ -326,7 +377,7 @@ Public Class CDFWriter : Implements IDisposable
                 If numRecords = 0 Then
                     numRecords = n
                 ElseIf n <> numRecords Then
-                    Call $"Record variable '{v.name}' has an inconsistent record count!".Warning
+                    Call $"Record variable '{v.name}' has an inconsistent record count!".warning
                 End If
             Else
                 v.record = False
@@ -551,12 +602,23 @@ Public Class CDFWriter : Implements IDisposable
         End If
     End Sub
 
-    Private Sub writeVariableData(v As variable)
+    ''' <summary>
+	''' Writes the whole value array of a non-record variable.
+	''' </summary>
+	''' <param name="v">The variable to write.</param>
+	Private Sub writeVariableData(v As variable)
         Call output.Write(variableBytes(v, 0, CLng(v.value.length)))
         Call output.writePadding
     End Sub
 
-    Private Sub writeRecordSlab(v As variable, perRecord As Long, r As Long)
+    ''' <summary>
+	''' Writes one record slab of a record variable; the slabs of all record
+	''' variables are interleaved record by record.
+	''' </summary>
+	''' <param name="v">The record variable to write.</param>
+	''' <param name="perRecord">Number of elements per record.</param>
+	''' <param name="r">Zero based index of the record to write.</param>
+	Private Sub writeRecordSlab(v As variable, perRecord As Long, r As Long)
         Call output.Write(variableBytes(v, r * perRecord, perRecord))
         Call output.writePadding
     End Sub
@@ -584,7 +646,13 @@ Public Class CDFWriter : Implements IDisposable
         Return Utils.ToBigEndianBytes(raw, dataType, output.Encoding)
     End Function
 
-    Private Shared Sub writeAttributes(output As BinaryDataWriter, attrs As attribute())
+    ''' <summary>
+	''' Writes one attribute list section of the header. Except for the text
+	''' types every attribute holds exactly one value.
+	''' </summary>
+	''' <param name="output">The writer of the CDF file.</param>
+	''' <param name="attrs">The attributes to write, an empty list is written when Nothing.</param>
+	Private Shared Sub writeAttributes(output As BinaryDataWriter, attrs As attribute())
         If attrs Is Nothing Then
             attrs = {}
         End If
@@ -680,7 +748,13 @@ Public Class CDFWriter : Implements IDisposable
         Return dimensionList.TryGetValue(name).value
     End Function
 
-    Private Function getDimensionList(dims As [Variant](Of String(), String)) As Integer()
+    ''' <summary>
+	''' Resolves the dimension names of a variable into the dimension ids of the
+	''' header.
+	''' </summary>
+	''' <param name="dims">One dimension name or a list of dimension names.</param>
+	''' <returns>The id list of the dimensions, in the given order.</returns>
+	Private Function getDimensionList(dims As [Variant](Of String(), String)) As Integer()
         If dims Like GetType(String) Then
             dims = {dims.TryCast(Of String)}
         End If
@@ -796,11 +870,21 @@ Public Class CDFWriter : Implements IDisposable
     End Sub
 
 #Region "IDisposable Support"
-    Private disposedValue As Boolean ' To detect redundant calls
-    Private saved As Boolean = False   ' To prevent Save() from being invoked twice
+    ''' <summary>
+	''' Flag which prevents <see cref="Dispose(disposing As Boolean)"/> from running twice.
+	''' </summary>
+	Private disposedValue As Boolean ' To detect redundant calls
+    ''' <summary>
+	''' Flag which prevents <see cref="Save"/> from writing the file twice.
+	''' </summary>
+	Private saved As Boolean = False   ' To prevent Save() from being invoked twice
 
     ' IDisposable
-    Protected Sub Dispose(disposing As Boolean)
+    ''' <summary>
+	''' Writes the pending data and releases the underlying binary writer.
+	''' </summary>
+	''' <param name="disposing">True when called from <see cref="Dispose()"/>.</param>
+	Protected Sub Dispose(disposing As Boolean)
         If Not disposedValue Then
             If disposing Then
                 ' TODO: dispose managed state (managed objects).

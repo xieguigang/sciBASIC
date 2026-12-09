@@ -1,57 +1,57 @@
 ﻿#Region "Microsoft.VisualBasic::c9d69d36e91723f072c050db4e115ce2, Data\BinaryData\netCDF\Utils.vb"
 
-    ' Author:
-    ' 
-    '       asuka (amethyst.asuka@gcmodeller.org)
-    '       xie (genetics@smrucc.org)
-    '       xieguigang (xie.guigang@live.com)
-    ' 
-    ' Copyright (c) 2018 GPL3 Licensed
-    ' 
-    ' 
-    ' GNU GENERAL PUBLIC LICENSE (GPL3)
-    ' 
-    ' 
-    ' This program is free software: you can redistribute it and/or modify
-    ' it under the terms of the GNU General Public License as published by
-    ' the Free Software Foundation, either version 3 of the License, or
-    ' (at your option) any later version.
-    ' 
-    ' This program is distributed in the hope that it will be useful,
-    ' but WITHOUT ANY WARRANTY; without even the implied warranty of
-    ' MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    ' GNU General Public License for more details.
-    ' 
-    ' You should have received a copy of the GNU General Public License
-    ' along with this program. If not, see <http://www.gnu.org/licenses/>.
+' Author:
+' 
+'       asuka (amethyst.asuka@gcmodeller.org)
+'       xie (genetics@smrucc.org)
+'       xieguigang (xie.guigang@live.com)
+' 
+' Copyright (c) 2018 GPL3 Licensed
+' 
+' 
+' GNU GENERAL PUBLIC LICENSE (GPL3)
+' 
+' 
+' This program is free software: you can redistribute it and/or modify
+' it under the terms of the GNU General Public License as published by
+' the Free Software Foundation, either version 3 of the License, or
+' (at your option) any later version.
+' 
+' This program is distributed in the hope that it will be useful,
+' but WITHOUT ANY WARRANTY; without even the implied warranty of
+' MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+' GNU General Public License for more details.
+' 
+' You should have received a copy of the GNU General Public License
+' along with this program. If not, see <http://www.gnu.org/licenses/>.
 
 
 
-    ' /********************************************************************************/
+' /********************************************************************************/
 
-    ' Summaries:
-
-
-    ' Code Statistics:
-
-    '   Total Lines: 322
-    '    Code Lines: 210 (65.22%)
-    ' Comment Lines: 74 (22.98%)
-    '    - Xml Docs: 82.43%
-    ' 
-    '   Blank Lines: 38 (11.80%)
-    '     File Size: 14.94 KB
+' Summaries:
 
 
-    ' Module Utils
-    ' 
-    '     Function: CastNumber, GetRecordReader, notNetcdf, pad4, ReadBE
-    '               readName, readNumber, readType, readVector, (+2 Overloads) sliceVector
-    '               toBE, ToBigEndianBytes
-    ' 
-    '     Sub: padding, writeName, writePadding
-    ' 
-    ' /********************************************************************************/
+' Code Statistics:
+
+'   Total Lines: 322
+'    Code Lines: 210 (65.22%)
+' Comment Lines: 74 (22.98%)
+'    - Xml Docs: 82.43%
+' 
+'   Blank Lines: 38 (11.80%)
+'     File Size: 14.94 KB
+
+
+' Module Utils
+' 
+'     Function: CastNumber, GetRecordReader, notNetcdf, pad4, ReadBE
+'               readName, readNumber, readType, readVector, (+2 Overloads) sliceVector
+'               toBE, ToBigEndianBytes
+' 
+'     Sub: padding, writeName, writePadding
+' 
+' /********************************************************************************/
 
 #End Region
 
@@ -182,40 +182,40 @@ Module Utils
     <Extension>
     Public Function readVector(buffer As BinaryDataReader, size As Integer, type As CDFDataTypes) As Array
         If buffer.EndOfStream Then
-            Call $"Binary reader ""{buffer.ToString}"" offset out of boundary!".Warning
+            Call $"Binary reader ""{buffer.ToString}"" offset out of boundary!".warning
             ' 已经出现越界了
             Return Nothing
         End If
 
-            Select Case type
-                Case CDFDataTypes.NC_BYTE, CDFDataTypes.NC_UBYTE : Return buffer.ReadBytes(size)
-                Case CDFDataTypes.NC_CHAR, CDFDataTypes.NC_STRING : Return buffer.ReadChars(size)
-                Case CDFDataTypes.BOOLEAN
-                    ' 20210212 bytes flags for maps boolean
-                    Return buffer.ReadBytes(size) _
-                        .Select(Function(b) b <> 0) _
-                        .ToArray
-                Case CDFDataTypes.NC_DOUBLE : Return buffer.ReadDoubles(size)
-                Case CDFDataTypes.NC_FLOAT : Return buffer.ReadSingles(size)
-                Case CDFDataTypes.NC_INT : Return buffer.ReadInt32s(size)
-                Case CDFDataTypes.NC_INT64 : Return buffer.ReadInt64s(size)
-                Case CDFDataTypes.NC_SHORT : Return buffer.ReadInt16s(size)
-                Case CDFDataTypes.NC_USHORT
-                    Return ReadBE(Of UShort)(buffer, size, 2, AddressOf BitConverter.ToUInt16) _
-                        .Select(Function(u) CInt(u)) _
-                        .ToArray
-                Case CDFDataTypes.NC_UINT
-                    Return ReadBE(Of UInteger)(buffer, size, 4, AddressOf BitConverter.ToUInt32) _
-                        .Select(Function(u) CLng(u)) _
-                        .ToArray
-                Case CDFDataTypes.NC_UINT64
-                    Return ReadBE(Of ULong)(buffer, size, 8, AddressOf BitConverter.ToUInt64) _
-                        .Select(Function(u) CLng(u)) _
-                        .ToArray
-                Case Else
-                    ' istanbul ignore next
-                    Return Utils.notNetcdf(True, $"non valid type {type}")
-            End Select
+        Select Case type
+            Case CDFDataTypes.NC_BYTE, CDFDataTypes.NC_UBYTE : Return buffer.ReadBytes(size)
+            Case CDFDataTypes.NC_CHAR, CDFDataTypes.NC_STRING : Return buffer.ReadChars(size)
+            Case CDFDataTypes.BOOLEAN
+                ' 20210212 bytes flags for maps boolean
+                Return buffer.ReadBytes(size) _
+                    .Select(Function(b) b <> 0) _
+                    .ToArray
+            Case CDFDataTypes.NC_DOUBLE : Return buffer.ReadDoubles(size)
+            Case CDFDataTypes.NC_FLOAT : Return buffer.ReadSingles(size)
+            Case CDFDataTypes.NC_INT : Return buffer.ReadInt32s(size)
+            Case CDFDataTypes.NC_INT64 : Return buffer.ReadInt64s(size)
+            Case CDFDataTypes.NC_SHORT : Return buffer.ReadInt16s(size)
+            Case CDFDataTypes.NC_USHORT
+                Return ReadBE(Of UShort)(buffer, size, 2, AddressOf BitConverter.ToUInt16) _
+                    .Select(Function(u) CInt(u)) _
+                    .ToArray
+            Case CDFDataTypes.NC_UINT
+                Return ReadBE(Of UInteger)(buffer, size, 4, AddressOf BitConverter.ToUInt32) _
+                    .Select(Function(u) CLng(u)) _
+                    .ToArray
+            Case CDFDataTypes.NC_UINT64
+                Return ReadBE(Of ULong)(buffer, size, 8, AddressOf BitConverter.ToUInt64) _
+                    .Select(Function(u) CLng(u)) _
+                    .ToArray
+            Case Else
+                ' istanbul ignore next
+                Return Utils.notNetcdf(True, $"non valid type {type}")
+        End Select
     End Function
 
     ''' <summary>
@@ -276,7 +276,7 @@ Module Utils
     ''' <returns>``{string|Array&lt;number>|number}``</returns>
     Public Function readType(buffer As BinaryDataReader, type As CDFDataTypes, size As Integer) As Object
         If buffer.EndOfStream Then
-            Call $"Binary reader ""{buffer.ToString}"" offset out of boundary!".Warning
+            Call $"Binary reader ""{buffer.ToString}"" offset out of boundary!".warning
             ' 已经出现越界了
             Return Nothing
         End If

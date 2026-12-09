@@ -158,7 +158,7 @@ Namespace Imaging.BitmapImage.Jpeg
                         Call ParseDHT()
                     Case JpegCodec.C_DRI
                         Dim dri As Byte() = ReadSegmentPayload()
-                        restartInterval = (dri(0) << 8) Or dri(1)
+                        restartInterval = (CInt(dri(0)) << 8) Or dri(1)
                     Case JpegCodec.C_SOS
                         Call ParseSOS()
                     Case Else
@@ -192,7 +192,7 @@ Namespace Imaging.BitmapImage.Jpeg
                     Next
                 Else
                     For k As Integer = 0 To 63
-                        table(JpegCodec.ZigZag(k)) = (payload(i) << 8) Or payload(i + 1)
+                        table(JpegCodec.ZigZag(k)) = (CInt(payload(i)) << 8) Or payload(i + 1)
                         i += 2
                     Next
                 End If
@@ -205,8 +205,8 @@ Namespace Imaging.BitmapImage.Jpeg
             Dim payload As Byte() = ReadSegmentPayload()
 
             precision = payload(0)
-            height = (payload(1) << 8) Or payload(2)
-            width = (payload(3) << 8) Or payload(4)
+            height = (CInt(payload(1)) << 8) Or payload(2)
+            width = (CInt(payload(3)) << 8) Or payload(4)
 
             Dim ncomp As Integer = payload(5)
             Dim p As Integer = 6
@@ -468,14 +468,23 @@ Namespace Imaging.BitmapImage.Jpeg
             Dim cbComp As JpegComponent = If(color, components(1), Nothing)
             Dim crComp As JpegComponent = If(color, components(2), Nothing)
 
+            ' the chroma components of a subsampled image are stored at a lower
+            ' resolution: they are expanded back to the full image size with the
+            ' triangle (bilinear) interpolation that the reference decoders use
+            ' instead of a nearest neighbour lookup. (a nearest neighbour lookup
+            ' leaves visible colour blockiness on the high contrast edges)
+            Dim ySamples As New JpegUpsampler(yComp, width, height, maxH, maxV)
+            Dim cbSamples As JpegUpsampler = If(color, New JpegUpsampler(cbComp, width, height, maxH, maxV), Nothing)
+            Dim crSamples As JpegUpsampler = If(color, New JpegUpsampler(crComp, width, height, maxH, maxV), Nothing)
+
             For y As Integer = 0 To height - 1
                 For x As Integer = 0 To width - 1
                     Dim yy As Integer, cb As Integer, cr As Integer
 
-                    yy = SampleAt(yComp, x, y)
+                    yy = CInt(System.Math.Round(ySamples.Sample(x, y)))
                     If color Then
-                        cb = SampleAt(cbComp, x, y)
-                        cr = SampleAt(crComp, x, y)
+                        cb = CInt(System.Math.Round(cbSamples.Sample(x, y)))
+                        cr = CInt(System.Math.Round(crSamples.Sample(x, y)))
                     Else
                         cb = 128
                         cr = 128
@@ -493,17 +502,10 @@ Namespace Imaging.BitmapImage.Jpeg
 
             Dim bmp As New BitmapBuffer(buffer, New Size(width, height), channels)
 
-            Return New JpegImage(bmp, progressive)
-        End Function
-
-        Private Function SampleAt(comp As JpegComponent, x As Integer, y As Integer) As Integer
-            Dim sx As Integer = (x * comp.h) \ maxH
-            Dim sy As Integer = (y * comp.v) \ maxV
-
-            If sx >= comp.compW Then sx = comp.compW - 1
-            If sy >= comp.compH Then sy = comp.compH - 1
-
-            Return comp.samples(sy * comp.compW + sx)
+            ' do not pass the progressive flag into the quality parameter of the
+            ' JpegImage constructor: a decoded image keeps the default re-encode
+            ' quality (75) instead of a meaningless 0 / -1 value.
+            Return New JpegImage(bmp)
         End Function
 
         Private Sub ConvertToSamples(comp As JpegComponent)
@@ -541,6 +543,105 @@ Namespace Imaging.BitmapImage.Jpeg
         Public compH As Integer
         Public coefs As Double()
         Public samples As Byte()
+    End Class
+
+    ''' <summary>
+    ''' re-samples one component plane from its (possibly subsampled) resolution
+    ''' up to the full image resolution. the sample positions follow the co-sited
+    ''' convention: a chroma sample of a 2:1 subsampled image covers a 2x2 luma
+    ''' block, so the weights are the triangle filter weights used by the
+    ''' reference decoders (libjpeg `fancy upsampling`). the per column / per row
+    ''' weights are pre-computed so that the pixel loop only performs 4 lookups.
+    ''' </summary>
+    Friend Class JpegUpsampler
+
+        Private ReadOnly comp As JpegComponent
+        Private ReadOnly direct As Boolean
+
+        Private ReadOnly x0 As Integer()
+        Private ReadOnly x1 As Integer()
+        Private ReadOnly fx As Double()
+        Private ReadOnly y0 As Integer()
+        Private ReadOnly y1 As Integer()
+        Private ReadOnly fy As Double()
+
+        Sub New(comp As JpegComponent, width As Integer, height As Integer, maxH As Integer, maxV As Integer)
+            Me.comp = comp
+            Me.direct = (comp.h = maxH AndAlso comp.v = maxV)
+
+            If direct Then
+                Return
+            End If
+
+            x0 = New Integer(width - 1) {}
+            x1 = New Integer(width - 1) {}
+            fx = New Double(width - 1) {}
+            y0 = New Integer(height - 1) {}
+            y1 = New Integer(height - 1) {}
+            fy = New Double(height - 1) {}
+
+            For i As Integer = 0 To width - 1
+                Call ComputeAxis(i, comp.h, maxH, comp.compW, x0, x1, fx)
+            Next
+            For i As Integer = 0 To height - 1
+                Call ComputeAxis(i, comp.v, maxV, comp.compH, y0, y1, fy)
+            Next
+        End Sub
+
+        Private Shared Sub ComputeAxis(i As Integer, sampling As Integer, maxSampling As Integer, samples As Integer,
+                                        i0 As Integer(), i1 As Integer(), fraction As Double())
+            Dim u As Double = (i + 0.5) * sampling / maxSampling - 0.5
+
+            If u < 0 Then
+                u = 0
+            End If
+
+            Dim k As Integer = CInt(System.Math.Floor(u))
+
+            If k >= samples Then
+                k = samples - 1
+            End If
+            If k < 0 Then
+                k = 0
+            End If
+
+            Dim f As Double = u - k
+
+            If f < 0 Then
+                f = 0
+            End If
+
+            i0(i) = k
+            i1(i) = System.Math.Min(k + 1, samples - 1)
+            fraction(i) = f
+        End Sub
+
+        ''' <summary>
+        ''' the interpolated sample value at the full image coordinate (x, y).
+        ''' </summary>
+        Public Function Sample(x As Integer, y As Integer) As Double
+            If direct Then
+                Return comp.samples(y * comp.compW + x)
+            End If
+
+            Dim row0 As Integer = y0(y) * comp.compW
+            Dim row1 As Integer = y1(y) * comp.compW
+            Dim col0 As Integer = x0(x)
+            Dim col1 As Integer = x1(x)
+            Dim tx As Double = fx(x)
+            Dim ty As Double = fy(y)
+
+            Dim a As Double = comp.samples(row0 + col0)
+            Dim b As Double = comp.samples(row0 + col1)
+            Dim c As Double = comp.samples(row1 + col0)
+            Dim d As Double = comp.samples(row1 + col1)
+
+            Dim top As Double = a + (b - a) * tx
+            Dim bottom As Double = c + (d - c) * tx
+
+            Return top + (bottom - top) * ty
+        End Function
+
     End Class
 
 End Namespace

@@ -56,8 +56,6 @@ Imports System.IO
 Imports System.Runtime.CompilerServices
 Imports Microsoft.VisualBasic.Data.IO
 Imports Microsoft.VisualBasic.DataStorage.netCDF.Components
-Imports Microsoft.VisualBasic.Language
-Imports Microsoft.VisualBasic.Linq
 
 Namespace Data
 
@@ -67,6 +65,16 @@ Namespace Data
     ''' </summary>
     Module DataReader
 
+        ''' <summary>
+        ''' Allocates the untyped output array for a variable, using the CLR element
+        ''' type which matches <see cref="variable.type"/>.
+        ''' </summary>
+        ''' <param name="x">The variable metadata which supplies the CDF data type.</param>
+        ''' <param name="size">Number of elements to allocate.</param>
+        ''' <returns>An empty array of the matching CLR element type.</returns>
+        ''' <exception cref="InvalidDataException">
+        ''' Thrown when the variable has a data type which cannot be stored in an array.
+        ''' </exception>
         <Extension>
         Private Function CreateArray(x As variable, size As Integer) As Array
             Select Case x.type

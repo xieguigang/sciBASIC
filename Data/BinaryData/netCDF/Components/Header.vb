@@ -1,57 +1,57 @@
 ﻿#Region "Microsoft.VisualBasic::8fcbd8f5746dbd48cf8927b3a8e9b652, Data\BinaryData\netCDF\Components\Header.vb"
 
-    ' Author:
-    ' 
-    '       asuka (amethyst.asuka@gcmodeller.org)
-    '       xie (genetics@smrucc.org)
-    '       xieguigang (xie.guigang@live.com)
-    ' 
-    ' Copyright (c) 2018 GPL3 Licensed
-    ' 
-    ' 
-    ' GNU GENERAL PUBLIC LICENSE (GPL3)
-    ' 
-    ' 
-    ' This program is free software: you can redistribute it and/or modify
-    ' it under the terms of the GNU General Public License as published by
-    ' the Free Software Foundation, either version 3 of the License, or
-    ' (at your option) any later version.
-    ' 
-    ' This program is distributed in the hope that it will be useful,
-    ' but WITHOUT ANY WARRANTY; without even the implied warranty of
-    ' MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    ' GNU General Public License for more details.
-    ' 
-    ' You should have received a copy of the GNU General Public License
-    ' along with this program. If not, see <http://www.gnu.org/licenses/>.
+' Author:
+' 
+'       asuka (amethyst.asuka@gcmodeller.org)
+'       xie (genetics@smrucc.org)
+'       xieguigang (xie.guigang@live.com)
+' 
+' Copyright (c) 2018 GPL3 Licensed
+' 
+' 
+' GNU GENERAL PUBLIC LICENSE (GPL3)
+' 
+' 
+' This program is free software: you can redistribute it and/or modify
+' it under the terms of the GNU General Public License as published by
+' the Free Software Foundation, either version 3 of the License, or
+' (at your option) any later version.
+' 
+' This program is distributed in the hope that it will be useful,
+' but WITHOUT ANY WARRANTY; without even the implied warranty of
+' MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+' GNU General Public License for more details.
+' 
+' You should have received a copy of the GNU General Public License
+' along with this program. If not, see <http://www.gnu.org/licenses/>.
 
 
 
-    ' /********************************************************************************/
+' /********************************************************************************/
 
-    ' Summaries:
-
-
-    ' Code Statistics:
-
-    '   Total Lines: 110
-    '    Code Lines: 43 (39.09%)
-    ' Comment Lines: 53 (48.18%)
-    '    - Xml Docs: 84.91%
-    ' 
-    '   Blank Lines: 14 (12.73%)
-    '     File Size: 3.78 KB
+' Summaries:
 
 
-    '     Class Header
-    ' 
-    '         Properties: dimensions, globalAttributes, recordDimension, variables, version
-    ' 
-    '         Constructor: (+2 Overloads) Sub New
-    '         Function: checkVariableIdConflicts
-    ' 
-    ' 
-    ' /********************************************************************************/
+' Code Statistics:
+
+'   Total Lines: 110
+'    Code Lines: 43 (39.09%)
+' Comment Lines: 53 (48.18%)
+'    - Xml Docs: 84.91%
+' 
+'   Blank Lines: 14 (12.73%)
+'     File Size: 3.78 KB
+
+
+'     Class Header
+' 
+'         Properties: dimensions, globalAttributes, recordDimension, variables, version
+' 
+'         Constructor: (+2 Overloads) Sub New
+'         Function: checkVariableIdConflicts
+' 
+' 
+' /********************************************************************************/
 
 #End Region
 
@@ -119,6 +119,11 @@ Namespace Components
         ''' <returns></returns>
         Public Property version As Byte
 
+        ''' <summary>
+        ''' Creates an empty header; this parameterless constructor is required by
+        ''' the XML serializer and by the writer, which composes a header in
+        ''' memory before it is flushed into the file.
+        ''' </summary>
         Sub New()
         End Sub
 
@@ -152,6 +157,12 @@ Namespace Components
             Me.recordDimension.recordStep = variables.recordStep
         End Sub
 
+        ''' <summary>
+        ''' Enumerates the names of the variables which occur more than once inside
+        ''' <see cref="variables"/>. netCDF requires the variable names of one file
+        ''' to be unique.
+        ''' </summary>
+        ''' <returns>The duplicated variable names, empty when the header is valid.</returns>
         Public Iterator Function checkVariableIdConflicts() As IEnumerable(Of String)
             Dim uniqueId As New Index(Of String)
 

@@ -109,9 +109,21 @@ Namespace Data
         ''' </summary>
         <Description("double")> NC_DOUBLE = 6
 
-        NC_UBYTE = 7
-        NC_USHORT = 8
-        NC_UINT = 9
+        ''' <summary>
+		''' unsigned8-bit integer, an extended type which requires the CDF-5
+		''' file format
+		''' </summary>
+		NC_UBYTE = 7
+        ''' <summary>
+		''' unsigned16-bit integer, an extended type which requires the CDF-5
+		''' file format
+		''' </summary>
+		NC_USHORT = 8
+        ''' <summary>
+		''' unsigned32-bit integer, an extended type which requires the CDF-5
+		''' file format
+		''' </summary>
+		NC_UINT = 9
 
         ' 下面是拓展类型
 

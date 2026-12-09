@@ -64,8 +64,15 @@ Namespace Data
     ''' </summary>
     Module StructureParser
 
-        Const NC_UNLIMITED = 0
-        Const ZERO = 0
+        ''' <summary>
+		''' The dimension length which marks the unlimited (record) dimension of a
+		''' CDF file; at most one dimension may have this length.
+		''' </summary>
+		Const NC_UNLIMITED = 0
+        ''' <summary>
+		''' The tag value which marks that a list section of the header is absent.
+		''' </summary>
+		Const ZERO = 0
 
         ''' <summary>
         ''' List of dimensions

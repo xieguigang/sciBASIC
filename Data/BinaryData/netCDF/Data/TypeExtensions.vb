@@ -58,17 +58,39 @@ Imports Microsoft.VisualBasic.ComponentModel.Collection
 
 Namespace Data
 
-    <HideModuleName>
-    Public Module TypeExtensions
+    
+    ''' <summary>
+	''' Helpers of the <see cref="CDFDataTypes"/> enumeration: it maps a CLR type
+	''' to its CDF type code, a CDF type code to its size in bytes and its
+	''' description, and a description back to the type code.
+	''' </summary>
+	<HideModuleName>
+	Public Module TypeExtensions
 
-        ReadOnly description As Dictionary(Of CDFDataTypes, String)
-        ReadOnly enumParser As Dictionary(Of String, CDFDataTypes)
+        ''' <summary>
+		''' Lookup table from the CDF type code to its description text.
+		''' </summary>
+		ReadOnly description As Dictionary(Of CDFDataTypes, String)
+        ''' <summary>
+		''' Reverse lookup table of <see cref="description"/>, which maps the
+		''' description text back to the CDF type code.
+		''' </summary>
+		ReadOnly enumParser As Dictionary(Of String, CDFDataTypes)
 
-        Sub New()
+        ''' <summary>
+		''' Builds the two lookup tables of this module.
+		''' </summary>
+		Sub New()
             description = Enums(Of CDFDataTypes).ToDictionary(Function(type) type, Function(type) type.Description)
             enumParser = description.ReverseMaps
         End Sub
 
+        ''' <summary>
+        ''' Gets the CDF type code which matches the given CLR type. Types without
+        ''' a native CDF representation result in <see cref="CDFDataTypes.undefined"/>.
+        ''' </summary>
+        ''' <param name="type">The CLR type of the data.</param>
+        ''' <returns>The matching CDF type code.</returns>
         <Extension>
         Public Function GetCDFTypeCode(type As Type) As CDFDataTypes
             Select Case type
@@ -135,6 +157,16 @@ Namespace Data
             Return enumParser.TryGetValue(LCase(type), [default]:=CDFDataTypes.undefined)
         End Function
 
+        ''' <summary>
+        ''' Gets the CLR element type which is used to hold the values of the given
+        ''' CDF type in memory. Note that the extended unsigned types are widened
+        ''' into <see cref="Integer"/> or <see cref="Long"/>.
+        ''' </summary>
+        ''' <param name="type">The CDF type code.</param>
+        ''' <returns>The CLR element type of the values.</returns>
+        ''' <exception cref="System.FormatException">
+        ''' Thrown by <see cref="Utils.notNetcdf"/> for an invalid type code.
+        ''' </exception>
         <Extension>
         Public Function ToType(type As CDFDataTypes) As Type
             Select Case type
