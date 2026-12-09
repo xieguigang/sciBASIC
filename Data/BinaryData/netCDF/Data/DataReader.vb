@@ -66,7 +66,17 @@ Namespace Data
     Module DataReader
 
         <Extension>
-        Private Function CreateArray(x As variable, size As Integer) As Array
+        ''' <summary>
+		''' Allocates the untyped output array for a variable, using the CLR element
+		''' type which matches <see cref="variable.type"/>.
+		''' </summary>
+		''' <param name="x">The variable metadata which supplies the CDF data type.</param>
+		''' <param name="size">Number of elements to allocate.</param>
+		''' <returns>An empty array of the matching CLR element type.</returns>
+		''' <exception cref="InvalidDataException">
+		''' Thrown when the variable has a data type which cannot be stored in an array.
+		''' </exception>
+		Private Function CreateArray(x As variable, size As Integer) As Array
             Select Case x.type
                 Case CDFDataTypes.BOOLEAN : Return New Boolean(size - 1) {}
                 Case CDFDataTypes.NC_BYTE, CDFDataTypes.NC_UBYTE : Return New Byte(size - 1) {}

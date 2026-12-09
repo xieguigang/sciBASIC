@@ -60,37 +60,73 @@ Imports Microsoft.VisualBasic.Scripting.Runtime
 
 Namespace DataVector
 
-    Public Class floats : Inherits CDFData(Of Single)
+    ''' <summary>
+	''' Value vector for the CDF type <see cref="CDFDataTypes.NC_FLOAT"/>: an array
+	''' of IEEE single precision numbers.
+	''' </summary>
+	Public Class floats : Inherits CDFData(Of Single)
         Implements ICTypeVector
 
-        Public Overrides ReadOnly Property cdfDataType As CDFDataTypes
+        ''' <summary>
+		''' The CDF type code of this vector, always <see cref="CDFDataTypes.NC_FLOAT"/>.
+		''' </summary>
+		''' <returns>The NC_FLOAT type tag.</returns>
+		Public Overrides ReadOnly Property cdfDataType As CDFDataTypes
             Get
                 Return CDFDataTypes.NC_FLOAT
             End Get
         End Property
 
-        Public Overrides Function ToNumeric() As Double()
+        ''' <summary>
+		''' Widens every element of this vector into a <see cref="Double"/> value.
+		''' </summary>
+		''' <returns>The vector as a double array.</returns>
+		Public Overrides Function ToNumeric() As Double()
             Return (From i In buffer Select CDbl(i)).ToArray
         End Function
 
-        Public Overrides Function ToFloat() As Single()
+        ''' <summary>
+		''' Returns the elements of this vector as a single precision array.
+		''' </summary>
+		''' <returns>The vector as a single precision array.</returns>
+		Public Overrides Function ToFloat() As Single()
             Return (From i In buffer Select CSng(i)).ToArray
         End Function
 
-        Public Overrides Function ToFactors() As String()
+        ''' <summary>
+		''' Converts every element of this vector into its text representation.
+		''' </summary>
+		''' <returns>The vector as a string array.</returns>
+		Public Overrides Function ToFactors() As String()
             Return (From i In buffer Select CStr(i)).ToArray
         End Function
 
-        Public Overrides Function ToInteger() As Integer()
+        ''' <summary>
+		''' Converts every element of this vector into an <see cref="Integer"/> value;
+		''' the fractional part is rounded by the VB conversion rules.
+		''' </summary>
+		''' <returns>The vector as an integer array.</returns>
+		Public Overrides Function ToInteger() As Integer()
             Return (From i In buffer Select CInt(i)).ToArray
         End Function
 
-        Public Overrides Function ToLong() As Long()
+        ''' <summary>
+		''' Converts every element of this vector into a <see cref="Long"/> value;
+		''' the fractional part is rounded by the VB conversion rules.
+		''' </summary>
+		''' <returns>The vector as a long integer array.</returns>
+		Public Overrides Function ToLong() As Long()
             Return (From i In buffer Select CLng(i)).ToArray
         End Function
 
         <MethodImpl(MethodImplOptions.AggressiveInlining)>
-        Public Overloads Shared Widening Operator CType(data As Single()) As floats
+        ''' <summary>
+		''' Wraps the given single precision array into a floats vector without
+		''' copying it.
+		''' </summary>
+		''' <param name="data">The source array.</param>
+		''' <returns>A vector which shares the given array.</returns>
+		Public Overloads Shared Widening Operator CType(data As Single()) As floats
             Return New floats With {.buffer = data}
         End Operator
     End Class

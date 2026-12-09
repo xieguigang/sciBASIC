@@ -73,21 +73,41 @@ Namespace DataVector
         Implements ICDFDataVector
         Implements ICTypeVector
 
-        Public MustOverride ReadOnly Property cdfDataType As CDFDataTypes Implements ICDFDataVector.cdfDataType
+        ''' <summary>
+		''' CDF data type of this vector, which is supplied by every concrete
+		''' implementation and decides how the values are stored in the file.
+		''' </summary>
+		''' <returns>The CDF type tag of the vector elements.</returns>
+		Public MustOverride ReadOnly Property cdfDataType As CDFDataTypes Implements ICDFDataVector.cdfDataType
 
-        Public ReadOnly Property genericValue As Array Implements ICDFDataVector.genericValue
+        ''' <summary>
+		''' The strongly typed CLR array which backs this vector; the concrete
+		''' implementation exposes its internal buffer through this property.
+		''' </summary>
+		''' <returns>The raw data array of the vector.</returns>
+		Public ReadOnly Property genericValue As Array Implements ICDFDataVector.genericValue
             Get
                 Return buffer
             End Get
         End Property
 
-        Private ReadOnly Property ICDFDataVector_length As Integer Implements ICDFDataVector.length
+        ''' <summary>
+		''' Explicit implementation of the interface member, which returns the
+		''' number of elements inside the backing buffer.
+		''' </summary>
+		''' <returns>The element count of the vector.</returns>
+		Private ReadOnly Property ICDFDataVector_length As Integer Implements ICDFDataVector.length
             Get
                 Return buffer.Length
             End Get
         End Property
 
-        Default Public Overloads Property Item(i As Integer) As T
+        ''' <summary>
+		''' Gets or sets one element of this vector by its position.
+		''' </summary>
+		''' <param name="i">Zero based index of the element.</param>
+		''' <returns>The element at the given index.</returns>
+		Default Public Overloads Property Item(i As Integer) As T
             Get
                 Return buffer(i)
             End Get
@@ -96,7 +116,13 @@ Namespace DataVector
             End Set
         End Property
 
-        Default Public Overloads Property Item(i As i32) As T
+        ''' <summary>
+		''' Gets or sets one element of this vector by its position, using the
+		''' <see cref="i32"/> index wrapper of the language runtime.
+		''' </summary>
+		''' <param name="i">Zero based index of the element.</param>
+		''' <returns>The element at the given index.</returns>
+		Default Public Overloads Property Item(i As i32) As T
             Get
                 Return buffer(i)
             End Get
@@ -122,7 +148,12 @@ Namespace DataVector
             End Get
         End Property
 
-        Public Overrides Function ToString() As String
+        ''' <summary>
+		''' Builds a short display summary of the vector: the CDF type code, the
+		''' value range for numeric data, the truncated value list and the length.
+		''' </summary>
+		''' <returns>A one line description of the vector content.</returns>
+		Public Overrides Function ToString() As String
             Dim stringify$
             Dim range As DoubleRange = Nothing
             Dim rangeStr$
@@ -166,17 +197,44 @@ Namespace DataVector
             Return $"[{cdfDataType}{range}] {stringify}"
         End Function
 
-        Public Function GetBuffer(encoding As Encoding) As Byte() Implements ICDFDataVector.GetBuffer
-            ' Delegate to the shared big-endian conversion so every CDF type
+        
+            ''' <summary>
+		''' Converts the whole vector into the big-endian byte block which is
+		''' written into the data section of a CDF file.
+		''' </summary>
+		''' <param name="encoding">Text encoding used for char and string data.</param>
+		''' <returns>The binary block of this vector.</returns>
+		Public Function GetBuffer(encoding As Encoding) As Byte() Implements ICDFDataVector.GetBuffer
+		' Delegate to the shared big-endian conversion so every CDF type
             ' (including the extended unsigned / 64-bit types) is supported.
             Return Utils.ToBigEndianBytes(Me.genericValue, Me.cdfDataType, encoding)
         End Function
 
-        Public MustOverride Function ToNumeric() As Double() Implements ICTypeVector.ToNumeric
-        Public MustOverride Function ToFloat() As Single() Implements ICTypeVector.ToFloat
-        Public MustOverride Function ToFactors() As String() Implements ICTypeVector.ToFactors
-        Public MustOverride Function ToInteger() As Integer() Implements ICTypeVector.ToInteger
-        Public MustOverride Function ToLong() As Long() Implements ICTypeVector.ToLong
+        ''' <summary>
+		''' Converts the elements of this vector into double precision values.
+		''' </summary>
+		''' <returns>The vector as a double array.</returns>
+		Public MustOverride Function ToNumeric() As Double() Implements ICTypeVector.ToNumeric
+        ''' <summary>
+		''' Converts the elements of this vector into single precision values.
+		''' </summary>
+		''' <returns>The vector as a single precision array.</returns>
+		Public MustOverride Function ToFloat() As Single() Implements ICTypeVector.ToFloat
+        ''' <summary>
+		''' Converts the elements of this vector into their text representation.
+		''' </summary>
+		''' <returns>The vector as a string array.</returns>
+		Public MustOverride Function ToFactors() As String() Implements ICTypeVector.ToFactors
+        ''' <summary>
+		''' Converts the elements of this vector into32-bit integer values.
+		''' </summary>
+		''' <returns>The vector as an integer array.</returns>
+		Public MustOverride Function ToInteger() As Integer() Implements ICTypeVector.ToInteger
+        ''' <summary>
+		''' Converts the elements of this vector into64-bit integer values.
+		''' </summary>
+		''' <returns>The vector as a long integer array.</returns>
+		Public MustOverride Function ToLong() As Long() Implements ICTypeVector.ToLong
 
     End Class
 End Namespace

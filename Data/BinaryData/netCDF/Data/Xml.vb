@@ -67,10 +67,19 @@ Namespace Data
     ''' </summary>
     <XmlType("netCDF", [Namespace]:=Xml.netCDF)> Public Class Xml : Inherits XmlDataModel
 
-        Public Const netCDF$ = "https://www.unidata.ucar.edu/software/netcdf/docs/file_format_specifications.html"
+        ''' <summary>
+		''' The xml namespace which is used by the serialized form of a CDF file, it
+		''' points to the official netCDF file format specification.
+		''' </summary>
+		Public Const netCDF$ = "https://www.unidata.ucar.edu/software/netcdf/docs/file_format_specifications.html"
 
-        <XmlAttribute>
-        Public Property version As String
+        
+        ''' <summary>
+		''' Version description of the source CDF file, such as classic format or
+		'''64-bit offset format.
+		''' </summary>
+		<XmlAttribute>
+		Public Property version As String
 
         ''' <summary>
         ''' Number with the length of record dimension
@@ -120,7 +129,14 @@ Namespace Data
         End Function
 
         <MethodImpl(MethodImplOptions.AggressiveInlining)>
-        Public Shared Function SaveAsXml(cdf As netCDFReader, path$) As Boolean
+        ''' <summary>
+		''' Dumps a CDF file into an xml document and writes it to the given file
+		''' path.
+		''' </summary>
+		''' <param name="cdf">The CDF file reader to dump.</param>
+		''' <param name="path$">The target xml file path.</param>
+		''' <returns>True when the document has been written.</returns>
+		Public Shared Function SaveAsXml(cdf As netCDFReader, path$) As Boolean
             Return SaveAsXml(cdf, path.Open)
         End Function
     End Class

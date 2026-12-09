@@ -60,51 +60,102 @@ Imports Microsoft.VisualBasic.DataStorage.netCDF.Data
 
 Namespace DataVector
 
-    Public Class longs : Inherits CDFData(Of Long)
+    ''' <summary>
+	''' Value vector for the CDF type <see cref="CDFDataTypes.NC_INT64"/>: an array
+	''' of64-bit signed integers. It is also the storage vector of the extended
+	''' unsigned types, whose values are widened into a <see cref="Long"/>.
+	''' </summary>
+	Public Class longs : Inherits CDFData(Of Long)
 
-        Public Overrides ReadOnly Property cdfDataType As CDFDataTypes
+        ''' <summary>
+		''' The CDF type code of this vector, always <see cref="CDFDataTypes.NC_INT64"/>.
+		''' </summary>
+		''' <returns>The NC_INT64 type tag.</returns>
+		Public Overrides ReadOnly Property cdfDataType As CDFDataTypes
             Get
                 Return CDFDataTypes.NC_INT64
             End Get
         End Property
 
-        Sub New()
+        ''' <summary>
+		''' Creates an empty long integer vector.
+		''' </summary>
+		Sub New()
         End Sub
 
-        Sub New(i64 As IEnumerable(Of Long))
+        ''' <summary>
+		''' Creates a long integer vector which copies all values of the given sequence.
+		''' </summary>
+		''' <param name="i64">The64-bit values which become the vector buffer.</param>
+		Sub New(i64 As IEnumerable(Of Long))
             buffer = i64.ToArray
         End Sub
 
-        Sub New(iu32 As IEnumerable(Of UInteger))
+        ''' <summary>
+		''' Creates a long integer vector from unsigned32-bit values, which are
+		''' widened into <see cref="Long"/>.
+		''' </summary>
+		''' <param name="iu32">The unsigned values to convert.</param>
+		Sub New(iu32 As IEnumerable(Of UInteger))
             Call Me.New(From i As UInteger In iu32 Select CLng(i))
         End Sub
 
-        Sub New(i32 As IEnumerable(Of Integer))
+        ''' <summary>
+		''' Creates a long integer vector from32-bit values, which are widened into
+		''' <see cref="Long"/>.
+		''' </summary>
+		''' <param name="i32">The32-bit values to convert.</param>
+		Sub New(i32 As IEnumerable(Of Integer))
             Call Me.New(From i As Integer In i32 Select CLng(i))
         End Sub
 
-        Public Overrides Function ToNumeric() As Double()
+        ''' <summary>
+		''' Converts every element of this vector into a <see cref="Double"/> value.
+		''' </summary>
+		''' <returns>The vector as a double array.</returns>
+		Public Overrides Function ToNumeric() As Double()
             Return (From i In buffer Select CDbl(i)).ToArray
         End Function
 
-        Public Overrides Function ToFloat() As Single()
+        ''' <summary>
+		''' Converts every element of this vector into a <see cref="Single"/> value.
+		''' </summary>
+		''' <returns>The vector as a single precision array.</returns>
+		Public Overrides Function ToFloat() As Single()
             Return (From i In buffer Select CSng(i)).ToArray
         End Function
 
-        Public Overrides Function ToFactors() As String()
+        ''' <summary>
+		''' Converts every element of this vector into its text representation.
+		''' </summary>
+		''' <returns>The vector as a string array.</returns>
+		Public Overrides Function ToFactors() As String()
             Return (From i In buffer Select CStr(i)).ToArray
         End Function
 
-        Public Overrides Function ToInteger() As Integer()
+        ''' <summary>
+		''' Narrows every element of this vector into an <see cref="Integer"/> value.
+		''' </summary>
+		''' <returns>The vector as an integer array.</returns>
+		Public Overrides Function ToInteger() As Integer()
             Return (From i In buffer Select CInt(i)).ToArray
         End Function
 
-        Public Overrides Function ToLong() As Long()
+        ''' <summary>
+		''' Returns the elements of this vector as a long integer array.
+		''' </summary>
+		''' <returns>The vector as a long integer array.</returns>
+		Public Overrides Function ToLong() As Long()
             Return (From i In buffer Select CLng(i)).ToArray
         End Function
 
         <MethodImpl(MethodImplOptions.AggressiveInlining)>
-        Public Overloads Shared Widening Operator CType(data As Long()) As longs
+        ''' <summary>
+		''' Wraps the given long integer array into a longs vector without copying it.
+		''' </summary>
+		''' <param name="data">The source array.</param>
+		''' <returns>A vector which shares the given array.</returns>
+		Public Overloads Shared Widening Operator CType(data As Long()) As longs
             Return New longs With {.buffer = data}
         End Operator
     End Class

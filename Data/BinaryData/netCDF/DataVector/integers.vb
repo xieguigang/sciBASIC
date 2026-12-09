@@ -60,43 +60,83 @@ Imports Microsoft.VisualBasic.DataStorage.netCDF.Data
 
 Namespace DataVector
 
-    Public Class integers : Inherits CDFData(Of Integer)
+    ''' <summary>
+	''' Value vector for the CDF type <see cref="CDFDataTypes.NC_INT"/>: an array
+	''' of32-bit signed integers.
+	''' </summary>
+	Public Class integers : Inherits CDFData(Of Integer)
 
-        Public Overrides ReadOnly Property cdfDataType As CDFDataTypes
+        ''' <summary>
+		''' The CDF type code of this vector, always <see cref="CDFDataTypes.NC_INT"/>.
+		''' </summary>
+		''' <returns>The NC_INT type tag.</returns>
+		Public Overrides ReadOnly Property cdfDataType As CDFDataTypes
             Get
                 Return CDFDataTypes.NC_INT
             End Get
         End Property
 
-        Sub New()
+        ''' <summary>
+		''' Creates an empty integer vector.
+		''' </summary>
+		Sub New()
         End Sub
 
-        Sub New(data As IEnumerable(Of Integer))
+        ''' <summary>
+		''' Creates an integer vector which copies all values of the given sequence.
+		''' </summary>
+		''' <param name="data">The values which become the vector buffer.</param>
+		Sub New(data As IEnumerable(Of Integer))
             buffer = data.ToArray
         End Sub
 
-        Public Overrides Function ToNumeric() As Double()
+        ''' <summary>
+		''' Converts every element of this vector into a <see cref="Double"/> value.
+		''' </summary>
+		''' <returns>The vector as a double array.</returns>
+		Public Overrides Function ToNumeric() As Double()
             Return (From i In buffer Select CDbl(i)).ToArray
         End Function
 
-        Public Overrides Function ToFloat() As Single()
+        ''' <summary>
+		''' Converts every element of this vector into a <see cref="Single"/> value.
+		''' </summary>
+		''' <returns>The vector as a single precision array.</returns>
+		Public Overrides Function ToFloat() As Single()
             Return (From i In buffer Select CSng(i)).ToArray
         End Function
 
-        Public Overrides Function ToFactors() As String()
+        ''' <summary>
+		''' Converts every element of this vector into its text representation.
+		''' </summary>
+		''' <returns>The vector as a string array.</returns>
+		Public Overrides Function ToFactors() As String()
             Return (From i In buffer Select CStr(i)).ToArray
         End Function
 
-        Public Overrides Function ToInteger() As Integer()
+        ''' <summary>
+		''' Returns the elements of this vector as an integer array.
+		''' </summary>
+		''' <returns>The vector as an integer array.</returns>
+		Public Overrides Function ToInteger() As Integer()
             Return (From i In buffer Select CInt(i)).ToArray
         End Function
 
-        Public Overrides Function ToLong() As Long()
+        ''' <summary>
+		''' Converts every element of this vector into a <see cref="Long"/> value.
+		''' </summary>
+		''' <returns>The vector as a long integer array.</returns>
+		Public Overrides Function ToLong() As Long()
             Return (From i In buffer Select CLng(i)).ToArray
         End Function
 
         <MethodImpl(MethodImplOptions.AggressiveInlining)>
-        Public Overloads Shared Widening Operator CType(data As Integer()) As integers
+        ''' <summary>
+		''' Wraps the given integer array into an integers vector without copying it.
+		''' </summary>
+		''' <param name="data">The source array.</param>
+		''' <returns>A vector which shares the given array.</returns>
+		Public Overloads Shared Widening Operator CType(data As Integer()) As integers
             Return New integers With {.buffer = data}
         End Operator
     End Class
