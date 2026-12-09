@@ -9,6 +9,7 @@ Data_science/MachineVision/WorldMaker/output
 Data_science/MachineLearning/GLMNet/test/data
 
 .nuget/
+.harness/
 
 *.pydevproject
 .project
