@@ -9,6 +9,7 @@ Imports Microsoft.VisualBasic.MachineLearning.DataStorage.HuggingFace.Metadata
 Imports Microsoft.VisualBasic.MachineLearning.DataStorage.HuggingFace.SafeTensors
 Imports Microsoft.VisualBasic.MachineLearning.DataStorage.HuggingFace.Weights
 Imports Microsoft.VisualBasic.MachineLearning.PyTorch.PT
+Imports Microsoft.VisualBasic.Net.Http
 
 Module Program
 
@@ -179,13 +180,93 @@ Module Program
             Return
         End If
 
-        Call DebugAudit.Mark("huggingface hub")
-        Dim hub As New HuggingFaceHub(cacheRoot:=Path.Combine(root, "hub-cache"))
-        Dim files As HubFileInfo() = hub.ListFiles("prajjwal1/bert-tiny").ToArray()
-        Call DebugAudit.Test(files.Length > 0, "Hub tree API 列举文件")
-        Dim config As String = hub.DownloadFile("prajjwal1/bert-tiny", "config.json",
-                                                targetDir:=Path.Combine(root, "hub-snapshot"))
-        Call DebugAudit.Test(File.Exists(config), "Hub 文件下载")
+        Dim repo As String = Environment.GetEnvironmentVariable("HF_TEST_REPO")
+
+        If String.IsNullOrEmpty(repo) Then
+            repo = "prajjwal1/bert-tiny"
+        End If
+
+        Dim downloadWeights As Boolean = Environment.GetEnvironmentVariable("HF_TEST_DOWNLOAD_WEIGHTS") = "1"
+        Dim loadAllWeights As Boolean = Environment.GetEnvironmentVariable("HF_TEST_LOAD_ALL") = "1"
+        Dim downloadAllFiles As Boolean = Environment.GetEnvironmentVariable("HF_TEST_ALL_FILES") = "1"
+        Dim target As String = Environment.GetEnvironmentVariable("HF_TEST_TARGET_DIR")
+
+        If String.IsNullOrEmpty(target) Then
+            target = Path.Combine(root, "hub-snapshot")
+        End If
+
+        Call DebugAudit.Mark("huggingface hub", repo)
+
+        Try
+            Dim proxy As String = Environment.GetEnvironmentVariable("HF_PROXY")
+
+            If Not String.IsNullOrEmpty(proxy) Then
+                Call HttpClientFactory.SetProxy(proxy)
+                Call DebugAudit.Mark("http proxy", proxy)
+            End If
+
+            Dim hub As New HuggingFaceHub(cacheRoot:=Path.Combine(root, "hub-cache"))
+            Dim files As HubFileInfo() = hub.ListFiles(repo).ToArray()
+            Call DebugAudit.Test(files.Length > 0, $"Hub tree API 列举 {repo} 的文件")
+
+            Dim wanted As New List(Of String) From {"config.json", "special_tokens_map.json", "tokenizer_config.json"}
+
+            For Each info As HubFileInfo In files
+                If Not info.IsFile Then
+                    Continue For
+                End If
+
+                If downloadAllFiles OrElse
+                   (downloadWeights AndAlso (info.path.EndsWith(".bin", StringComparison.OrdinalIgnoreCase) OrElse
+                                             info.path.EndsWith(".safetensors", StringComparison.OrdinalIgnoreCase))) Then
+                    If Not wanted.Contains(info.path) Then
+                        Call wanted.Add(info.path)
+                    End If
+                End If
+            Next
+
+            For Each name As String In wanted
+                If files.Any(Function(f) f.IsFile AndAlso String.Equals(f.path, name, StringComparison.OrdinalIgnoreCase)) Then
+                    Dim local As String = hub.DownloadFile(repo, name, targetDir:=target)
+                    Call DebugAudit.Test(File.Exists(local), $"下载 {name}")
+                End If
+            Next
+
+            Dim metadata As ModelMetadata = ModelMetadata.Load(target)
+            Call DebugAudit.Test(metadata.Config IsNot Nothing, "Hub 模型 config.json 加载")
+
+            If downloadWeights AndAlso Directory.GetFiles(target, "*.bin").Length + Directory.GetFiles(target, "*.safetensors").Length > 0 Then
+                Dim store As ModelWeightStore = ModelWeightStore.Open(target)
+                Dim names As String() = store.WeightNames()
+                Call DebugAudit.Test(names.Length > 0, "Hub 模型权重名称列表")
+                Dim sample As String() = If(loadAllWeights, names, names.Take(Math.Min(3, names.Length)).ToArray())
+                Dim weights As HuggingFaceWeightSet = store.LoadWeights(sample)
+                Call DebugAudit.AreEqual(sample.Length, weights.Count, "Hub 模型权重加载")
+
+                Dim decoded As Long = 0
+                Dim elements As Long = 0
+                Dim badTensor As String = Nothing
+
+                For Each name As String In sample
+                    Dim tensor As Microsoft.VisualBasic.MachineLearning.TensorFlow.Tensor = weights.GetTensor(name)
+
+                    If tensor.Data.Length <= 0 Then
+                        badTensor = name
+                        Exit For
+                    End If
+
+                    decoded += 1
+                    elements += tensor.Data.Length
+                Next
+
+                Call DebugAudit.Test(badTensor Is Nothing, $"全部 {sample.Length} 个权重张量可解码，异常项：{badTensor}")
+                Call DebugAudit.Mark("decoded tensors", $"{decoded}/{sample.Length}, {elements} doubles")
+
+            End If
+        Catch ex As Exception
+            Call DebugAudit.Test(False, $"Hub 下载/加载 {repo} 失败：{ex.Message}")
+            Call DebugAudit.Mark("hub.error", ex.ToString())
+        End Try
     End Sub
 
     Private Function BytesEqual(a As Byte(), b As Byte()) As Boolean

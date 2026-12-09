@@ -3,9 +3,12 @@
 '  Data_science\MachineLearning\HuggingFace\Hub\HuggingFaceHub.vb
 ' /********************************************************************************/
 
+Imports System.Globalization
 Imports System.IO
 Imports System.Net.Http
 Imports System.Net.Http.Headers
+Imports System.Security.Cryptography
+Imports System.Text
 Imports System.Text.RegularExpressions
 Imports Microsoft.VisualBasic.Data.Repository
 Imports Microsoft.VisualBasic.MachineLearning.DataStorage.HuggingFace.SafeTensors
@@ -166,10 +169,9 @@ Namespace Hub
             Dim localPath As String = ResolveLocalPath(root, info.path)
             Dim useLfs As Boolean = info.lfs IsNot Nothing AndAlso Not String.IsNullOrEmpty(info.lfs.oid)
             Dim expectedHash As String = If(useLfs, info.lfs.oid, info.oid)
-            Dim algo As FileHashCheckSum.HashType = If(useLfs, FileHashCheckSum.HashType.SHA256, FileHashCheckSum.HashType.SHA1)
 
             If File.Exists(localPath) AndAlso New FileInfo(localPath).Length = info.size Then
-                If String.IsNullOrEmpty(expectedHash) OrElse VerifyHash(localPath, expectedHash, algo) Then
+                If String.IsNullOrEmpty(expectedHash) OrElse VerifyDownload(localPath, expectedHash, useLfs) Then
                     Return localPath
                 End If
             End If
@@ -204,7 +206,7 @@ Namespace Hub
                     Throw New IOException($"下载 '{info.path}' 的大小不符：期望 {info.size}，实际 {written}")
                 End If
 
-                If Not String.IsNullOrEmpty(expectedHash) AndAlso Not VerifyHash(part, expectedHash, algo) Then
+                If Not String.IsNullOrEmpty(expectedHash) AndAlso Not VerifyDownload(part, expectedHash, useLfs) Then
                     Throw New IOException($"下载 '{info.path}' 的哈希校验失败：期望 {expectedHash}")
                 End If
 
@@ -320,8 +322,45 @@ Namespace Hub
             Return Regex.IsMatch(path, expression, RegexOptions.IgnoreCase)
         End Function
 
-        Private Shared Function VerifyHash(path As String, expected As String, algo As FileHashCheckSum.HashType) As Boolean
-            Return String.Equals(FileHashCheckSum.ComputeHash(path, algo), expected, StringComparison.OrdinalIgnoreCase)
+        Private Shared Function VerifyDownload(path As String, expected As String, useLfs As Boolean) As Boolean
+            If useLfs Then
+                Return String.Equals(FileHashCheckSum.ComputeHash(path, FileHashCheckSum.HashType.SHA256),
+                                     expected, StringComparison.OrdinalIgnoreCase)
+            End If
+
+            Return VerifyGitBlobHash(path, expected)
+        End Function
+
+        ''' <summary>
+        ''' Hub 对普通文件给出的 oid 是 git blob SHA1，即 SHA1("blob " + 字节数 + NUL + 文件内容)，
+        ''' 而不是裸文件的 SHA1，这里按 git 规范计算。
+        ''' </summary>
+        Private Shared Function VerifyGitBlobHash(path As String, expected As String) As Boolean
+            Dim length As Long = New FileInfo(path).Length
+            Dim header As Byte() = Encoding.ASCII.GetBytes(
+                "blob " & length.ToString(CultureInfo.InvariantCulture) & ChrW(0))
+
+            Using hash As IncrementalHash = IncrementalHash.CreateHash(HashAlgorithmName.SHA1)
+                Call hash.AppendData(header)
+
+                Using stream As New FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, 81920)
+                    Dim buffer As Byte() = New Byte(81919) {}
+
+                    While True
+                        Dim read As Integer = stream.Read(buffer, 0, buffer.Length)
+
+                        If read <= 0 Then
+                            Exit While
+                        End If
+
+                        Call hash.AppendData(buffer, 0, read)
+                    End While
+                End Using
+
+                Dim actual As String = BitConverter.ToString(hash.GetHashAndReset()).Replace("-", "")
+
+                Return String.Equals(actual, expected, StringComparison.OrdinalIgnoreCase)
+            End Using
         End Function
 
         Private Shared Sub TryDelete(path As String)

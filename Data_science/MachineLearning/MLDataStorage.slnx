@@ -112,7 +112,6 @@
     <BuildType Solution="mzkit|*" Project="Debug" />
     <BuildType Solution="nuget_release|*" Project="Release" />
     <BuildType Solution="Rsharp_app_release|*" Project="Release" />
-    <Platform Solution="Debug|x64" Project="x64" />
   </Project>
   <Project Path="TensorFlow/TensorFlow.vbproj">
     <Platform Solution="*|x64" Project="x64" />
