@@ -65,11 +65,11 @@ Namespace Transformer.T5
         End Property
 
         Public Function Forward(x As Tensor) As Tensor
-            Dim pre = T5Gemm.Project(x, Wi0)
+            Dim pre = T5Gemm.ProjectForward(x, Wi0)
 
             If Kind = T5FeedForwardKind.Relu Then
                 Dim activated = TensorOps.ElementwiseMultiply(pre, TensorOps.Heaviside(pre))
-                Dim y = T5Gemm.Project(activated, Wo)
+                Dim y = T5Gemm.ProjectForward(activated, Wo)
 
                 _lastCache = New Cache With {
                     .Input = x,
@@ -81,7 +81,7 @@ Namespace Transformer.T5
                 Return y
             End If
 
-            Dim up = T5Gemm.Project(x, Wi1)
+            Dim up = T5Gemm.ProjectForward(x, Wi1)
             Dim gelu = TensorOpsEx.Gelu(pre)
             Dim a = gelu.Data
             Dim u = up.Data
@@ -94,7 +94,7 @@ Namespace Transformer.T5
 
             Call resultActivation.MarkHostModified()
 
-            Dim gated = T5Gemm.Project(resultActivation, Wo)
+            Dim gated = T5Gemm.ProjectForward(resultActivation, Wo)
 
             _lastCache = New Cache With {
                 .Input = x,

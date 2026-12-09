@@ -3,6 +3,7 @@
 '  Data_science\MachineLearning\TensorFlow\Compute\FlatGemm.vb
 ' /********************************************************************************/
 
+Imports System.Numerics
 Imports System.Threading.Tasks
 Imports Microsoft.VisualBasic.Math.SIMD
 
@@ -94,29 +95,117 @@ Namespace Compute
 
             If m <= 0 OrElse n <= 0 OrElse k <= 0 Then Return
 
-            Dim body As Action(Of Integer) =
-                Sub(i)
-                    Dim xo As Integer = i * ldx
-                    Dim yo As Integer = i * ldy
+            Dim width As Integer = Vector(Of Double).Count
 
-                    Call Array.Clear(y, yo, n)
+            ' 宽输出（FFN）按列分块并行：每个块内权重行只读一次，输出块常驻 L2。
+            If n >= 4096 Then
+                Const blockSize As Integer = 2048
+                Dim blocks As Integer = (n + blockSize - 1) \ blockSize
 
-                    For p As Integer = 0 To k - 1
-                        Dim a As Double = x(xo + p)
+                Call System.Threading.Tasks.Parallel.For(0, blocks,
+                    Sub(bi)
+                        Dim j0 As Integer = bi * blockSize
+                        Dim j1 As Integer = System.Math.Min(n, j0 + blockSize)
+                        Dim w As Integer = j1 - j0
 
-                        If a <> 0.0 Then
-                            Call SIMDIntrinsics.AxpyInPlace(a, b, p * ldb, y, yo, n)
-                        End If
-                    Next
-                End Sub
+                        For i As Integer = 0 To m - 1
+                            Call Array.Clear(y, i * ldy + j0, w)
+                        Next
 
-            If m >= 2 AndAlso CLng(m) * n >= ParallelThreshold Then
-                Call System.Threading.Tasks.Parallel.For(0, m, body)
-            Else
-                For i As Integer = 0 To m - 1
-                    Call body(i)
-                Next
+                        For p As Integer = 0 To k - 1
+                            Dim bo As Integer = p * ldb + j0
+
+                            For i As Integer = 0 To m - 1
+                                Dim a As Double = x(i * ldx + p)
+
+                                If a = 0.0 Then Continue For
+
+                                Dim yo As Integer = i * ldy + j0
+                                Dim j As Integer = 0
+
+                                While j <= w - width
+                                    Dim acc = New Vector(Of Double)(b, bo + j)
+                                    Dim dst = New Vector(Of Double)(y, yo + j)
+
+                                    Call (acc * a + dst).CopyTo(y, yo + j)
+                                    j += width
+                                End While
+
+                                While j < w
+                                    y(yo + j) += a * b(bo + j)
+                                    j += 1
+                                End While
+                            Next
+                        Next
+                    End Sub)
+
+                Return
             End If
+
+            ' 窄输出（Q/K/V、P·V）按行并行：每行独立累加，向量化列方向。
+            If m >= 8 Then
+                Call System.Threading.Tasks.Parallel.For(0, m,
+                    Sub(i)
+                        Dim xo As Integer = i * ldx
+                        Dim yo As Integer = i * ldy
+
+                        Call Array.Clear(y, yo, n)
+
+                        For p As Integer = 0 To k - 1
+                            Dim a As Double = x(xo + p)
+
+                            If a = 0.0 Then Continue For
+
+                            Dim bo As Integer = p * ldb
+                            Dim j As Integer = 0
+
+                            While j <= n - width
+                                Dim acc = New Vector(Of Double)(b, bo + j)
+                                Dim dst = New Vector(Of Double)(y, yo + j)
+
+                                Call (acc * a + dst).CopyTo(y, yo + j)
+                                j += width
+                            End While
+
+                            While j < n
+                                y(yo + j) += a * b(bo + j)
+                                j += 1
+                            End While
+                        Next
+                    End Sub)
+
+                Return
+            End If
+
+            For i As Integer = 0 To m - 1
+                Call Array.Clear(y, i * ldy, n)
+            Next
+
+            For p As Integer = 0 To k - 1
+                Dim bo As Integer = p * ldb
+
+                For i As Integer = 0 To m - 1
+                    Dim a As Double = x(i * ldx + p)
+
+                    If a = 0.0 Then Continue For
+
+                    Dim yo As Integer = i * ldy
+                    Dim j As Integer = 0
+
+                    While j <= n - width
+                        Dim acc = New Vector(Of Double)(b, bo + j)
+                        Dim dst = New Vector(Of Double)(y, yo + j)
+
+                        Call (acc * a + dst).CopyTo(y, yo + j)
+                        j += width
+                    End While
+
+                    While j < n
+                        y(yo + j) += a * b(bo + j)
+                        j += 1
+                    End While
+                Next
+            Next
         End Sub
 
         ''' <summary>

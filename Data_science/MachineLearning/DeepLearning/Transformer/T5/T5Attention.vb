@@ -143,9 +143,9 @@ Namespace Transformer.T5
             Dim heads(_nHeads - 1) As Tensor
 
             For h As Integer = 0 To _nHeads - 1
-                Qf(h) = T5Gemm.Project(queries, QueryWeights(h))
-                Kf(h) = T5Gemm.Project(kInput, KeyWeights(h))
-                Vf(h) = T5Gemm.Project(vInput, ValueWeights(h))
+                Qf(h) = T5Gemm.ProjectForward(queries, QueryWeights(h))
+                Kf(h) = T5Gemm.ProjectForward(kInput, KeyWeights(h))
+                Vf(h) = T5Gemm.ProjectForward(vInput, ValueWeights(h))
 
                 Dim scores = T5Gemm.Scores(Qf(h), Kf(h))
 
@@ -162,7 +162,7 @@ Namespace Transformer.T5
             Next
 
             Dim concat = TensorOps.ConcatLastDim(heads)
-            Dim result = T5Gemm.Project(concat, OutputWeights)
+            Dim result = T5Gemm.ProjectForward(concat, OutputWeights)
 
             _lastCache = New Cache With {
                 .Input = queries,
