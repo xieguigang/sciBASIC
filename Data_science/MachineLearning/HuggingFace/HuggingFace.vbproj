@@ -1,0 +1,9 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>Microsoft.VisualBasic.MachineLearning.DataStorage.HuggingFace</RootNamespace>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>Microsoft.VisualBasic.MachineLearning.DataStorage.HuggingFace</AssemblyName>
+  </PropertyGroup>
+
+</Project>
