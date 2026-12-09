@@ -10,4 +10,13 @@
     <EmbeddedResource Include="readme.md" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Microsoft.VisualBasic.Core\src\Core.vbproj" />
+    <ProjectReference Include="..\..\..\Data\BinaryData\BinaryData\binarydata-netcore5.vbproj" />
+    <ProjectReference Include="..\TensorFlow\TensorFlow.vbproj" />
+    <ProjectReference Include="..\PyTorch\PyTorch.vbproj" />
+    <ProjectReference Include="..\ONNX\ONNX.vbproj" />
+    <ProjectReference Include="..\..\..\nlp\NLP\NLP.NET.vbproj" />
+  </ItemGroup>
+
 </Project>
