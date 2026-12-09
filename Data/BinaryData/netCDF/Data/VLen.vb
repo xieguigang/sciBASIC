@@ -56,13 +56,13 @@ Imports System.Runtime.InteropServices
 
 Namespace Data
 
-    <StructLayout(LayoutKind.Sequential)>
     ''' <summary>
-	''' The native layout of a variable length value, as it is exchanged with the
-	''' netCDF C library: a length field followed by a pointer to the data. The
-	''' sequential layout is required for marshalling this structure.
-	''' </summary>
-	Public Structure vlen_t
+    ''' The native layout of a variable length value, as it is exchanged with the
+    ''' netCDF C library: a length field followed by a pointer to the data. The
+    ''' sequential layout is required for marshalling this structure.
+    ''' </summary>
+    <StructLayout(LayoutKind.Sequential)>
+    Public Structure vlen_t
 
         ''' <summary>
         ''' size_t

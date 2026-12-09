@@ -149,13 +149,13 @@ Namespace DataVector
             Return (From i In buffer Select CLng(i)).ToArray
         End Function
 
-        <MethodImpl(MethodImplOptions.AggressiveInlining)>
         ''' <summary>
-		''' Wraps the given long integer array into a longs vector without copying it.
-		''' </summary>
-		''' <param name="data">The source array.</param>
-		''' <returns>A vector which shares the given array.</returns>
-		Public Overloads Shared Widening Operator CType(data As Long()) As longs
+        ''' Wraps the given long integer array into a longs vector without copying it.
+        ''' </summary>
+        ''' <param name="data">The source array.</param>
+        ''' <returns>A vector which shares the given array.</returns>
+        <MethodImpl(MethodImplOptions.AggressiveInlining)>
+        Public Overloads Shared Widening Operator CType(data As Long()) As longs
             Return New longs With {.buffer = data}
         End Operator
     End Class

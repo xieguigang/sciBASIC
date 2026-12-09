@@ -128,15 +128,15 @@ Namespace Data
             Return True
         End Function
 
-        <MethodImpl(MethodImplOptions.AggressiveInlining)>
         ''' <summary>
-		''' Dumps a CDF file into an xml document and writes it to the given file
-		''' path.
-		''' </summary>
-		''' <param name="cdf">The CDF file reader to dump.</param>
-		''' <param name="path$">The target xml file path.</param>
-		''' <returns>True when the document has been written.</returns>
-		Public Shared Function SaveAsXml(cdf As netCDFReader, path$) As Boolean
+        ''' Dumps a CDF file into an xml document and writes it to the given file
+        ''' path.
+        ''' </summary>
+        ''' <param name="cdf">The CDF file reader to dump.</param>
+        ''' <param name="path$">The target xml file path.</param>
+        ''' <returns>True when the document has been written.</returns>
+        <MethodImpl(MethodImplOptions.AggressiveInlining)>
+        Public Shared Function SaveAsXml(cdf As netCDFReader, path$) As Boolean
             Return SaveAsXml(cdf, path.Open)
         End Function
     End Class

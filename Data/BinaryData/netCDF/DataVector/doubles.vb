@@ -133,14 +133,14 @@ Namespace DataVector
             Return (From i In buffer Select CLng(i)).ToArray
         End Function
 
-        <MethodImpl(MethodImplOptions.AggressiveInlining)>
         ''' <summary>
-		''' Wraps the given double precision array into a doubles vector without
-		''' copying it.
-		''' </summary>
-		''' <param name="data">The source array.</param>
-		''' <returns>A vector which shares the given array.</returns>
-		Public Overloads Shared Widening Operator CType(data As Double()) As doubles
+        ''' Wraps the given double precision array into a doubles vector without
+        ''' copying it.
+        ''' </summary>
+        ''' <param name="data">The source array.</param>
+        ''' <returns>A vector which shares the given array.</returns>
+        <MethodImpl(MethodImplOptions.AggressiveInlining)>
+        Public Overloads Shared Widening Operator CType(data As Double()) As doubles
             Return New doubles With {.buffer = data}
         End Operator
     End Class

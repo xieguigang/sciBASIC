@@ -151,28 +151,28 @@ Imports Microsoft.VisualBasic.Text
 Public Class netCDFReader : Implements IDisposable
 
     ''' <summary>
-	''' Binary reader of the underlying CDF file, the header is read while the
-	''' data sections are located later on demand.
-	''' </summary>
-	Dim buffer As BinaryDataReader
+    ''' Binary reader of the underlying CDF file, the header is read while the
+    ''' data sections are located later on demand.
+    ''' </summary>
+    Dim buffer As BinaryDataReader
     ''' <summary>
-	''' The parsed header of the CDF file: record dimension, dimensions, global
-	''' attributes and variables.
-	''' </summary>
-	Dim header As Header
+    ''' The parsed header of the CDF file: record dimension, dimensions, global
+    ''' attributes and variables.
+    ''' </summary>
+    Dim header As Header
     ''' <summary>
-	''' The global attributes of the file, indexed by the attribute name.
-	''' </summary>
-	Dim globalAttributeTable As Dictionary(Of String, attribute)
+    ''' The global attributes of the file, indexed by the attribute name.
+    ''' </summary>
+    Dim globalAttributeTable As Dictionary(Of String, attribute)
     ''' <summary>
-	''' The variables of the file, indexed by the variable name.
-	''' </summary>
-	Dim variableTable As Dictionary(Of String, variable)
+    ''' The variables of the file, indexed by the variable name.
+    ''' </summary>
+    Dim variableTable As Dictionary(Of String, variable)
 
     ''' <summary>
-	''' The magic number which every CDF file starts with.
-	''' </summary>
-	Public Const Magic$ = "CDF"
+    ''' The magic number which every CDF file starts with.
+    ''' </summary>
+    Public Const Magic$ = "CDF"
 
     ''' <summary>
     ''' Version for the NetCDF format
@@ -275,16 +275,16 @@ Public Class netCDFReader : Implements IDisposable
     End Property
 
     ''' <summary>
-	''' Opens a CDF file from an existing binary reader: the magic number and the
-	''' version byte are verified, then the file header is parsed.
-	''' </summary>
-	''' <param name="buffer">The reader which points to the beginning of the file.</param>
-	''' <param name="ignoreDuplicated">
-	''' True to keep only the first variable when duplicated variable names are found,
-	''' false to throw a <see cref="DuplicateNameException"/>.
-	''' </param>
-	''' <exception cref="FormatException">The data is not a valid netCDF v3.x file.</exception>
-	Sub New(buffer As BinaryDataReader, Optional ignoreDuplicated As Boolean = False)
+    ''' Opens a CDF file from an existing binary reader: the magic number and the
+    ''' version byte are verified, then the file header is parsed.
+    ''' </summary>
+    ''' <param name="buffer">The reader which points to the beginning of the file.</param>
+    ''' <param name="ignoreDuplicated">
+    ''' True to keep only the first variable when duplicated variable names are found,
+    ''' false to throw a <see cref="DuplicateNameException"/>.
+    ''' </param>
+    ''' <exception cref="FormatException">The data is not a valid netCDF v3.x file.</exception>
+    Sub New(buffer As BinaryDataReader, Optional ignoreDuplicated As Boolean = False)
         Dim versionByte As Byte
 
         buffer.ByteOrder = ByteOrder.BigEndian
@@ -325,33 +325,33 @@ Public Class netCDFReader : Implements IDisposable
     End Sub
 
     ''' <summary>
-	''' Opens a CDF file from a stream, the stream is owned by the created reader.
-	''' </summary>
-	''' <param name="file">The stream of the CDF file.</param>
-	''' <param name="encoding">Text encoding used for the stored names.</param>
-	''' <param name="ignoreDuplicated">True to ignore duplicated variable names.</param>
-	Sub New(file As Stream, Optional encoding As Encodings = Encodings.UTF8, Optional ignoreDuplicated As Boolean = False)
+    ''' Opens a CDF file from a stream, the stream is owned by the created reader.
+    ''' </summary>
+    ''' <param name="file">The stream of the CDF file.</param>
+    ''' <param name="encoding">Text encoding used for the stored names.</param>
+    ''' <param name="ignoreDuplicated">True to ignore duplicated variable names.</param>
+    Sub New(file As Stream, Optional encoding As Encodings = Encodings.UTF8, Optional ignoreDuplicated As Boolean = False)
         Call Me.New(New BinaryDataReader(file, encoding), ignoreDuplicated)
     End Sub
 
-    <MethodImpl(MethodImplOptions.AggressiveInlining)>
     ''' <summary>
-	''' Opens a CDF file from a file path.
-	''' </summary>
-	''' <param name="path$">The path of the CDF file.</param>
-	''' <param name="encoding">Text encoding used for the stored names.</param>
-	''' <param name="ignoreDuplicated">True to ignore duplicated variable names.</param>
-	Sub New(path$, Optional encoding As Encodings = Encodings.UTF8, Optional ignoreDuplicated As Boolean = False)
+    ''' Opens a CDF file from a file path.
+    ''' </summary>
+    ''' <param name="path$">The path of the CDF file.</param>
+    ''' <param name="encoding">Text encoding used for the stored names.</param>
+    ''' <param name="ignoreDuplicated">True to ignore duplicated variable names.</param>
+    <MethodImpl(MethodImplOptions.AggressiveInlining)>
+    Sub New(path$, Optional encoding As Encodings = Encodings.UTF8, Optional ignoreDuplicated As Boolean = False)
         Call Me.New(path.OpenBinaryReader(encoding), ignoreDuplicated)
     End Sub
 
     ''' <summary>
-	''' Searches the global attributes in the order of the given synonym names and
-	''' returns the value of the first attribute which exists.
-	''' </summary>
-	''' <param name="synonym">The candidate attribute names, in priority order.</param>
-	''' <returns>The value of the first matching attribute, or Nothing when none exists.</returns>
-	Public Function FindAttribute(ParamArray synonym As String()) As Object
+    ''' Searches the global attributes in the order of the given synonym names and
+    ''' returns the value of the first attribute which exists.
+    ''' </summary>
+    ''' <param name="synonym">The candidate attribute names, in priority order.</param>
+    ''' <returns>The value of the first matching attribute, or Nothing when none exists.</returns>
+    Public Function FindAttribute(ParamArray synonym As String()) As Object
         For Each attributeName As String In synonym
             With globalAttributeTable.TryGetValue(attributeName)
                 If Not .IsNothing Then
@@ -363,14 +363,14 @@ Public Class netCDFReader : Implements IDisposable
         Return Nothing
     End Function
 
-    <MethodImpl(MethodImplOptions.AggressiveInlining)>
     ''' <summary>
-	''' Opens a CDF file from a file path.
-	''' </summary>
-	''' <param name="filePath$">The path of the CDF file.</param>
-	''' <param name="encoding">Text encoding used for the stored names.</param>
-	''' <returns>The reader of the CDF file.</returns>
-	Public Shared Function Open(filePath$, Optional encoding As Encodings = Encodings.UTF8) As netCDFReader
+    ''' Opens a CDF file from a file path.
+    ''' </summary>
+    ''' <param name="filePath$">The path of the CDF file.</param>
+    ''' <param name="encoding">Text encoding used for the stored names.</param>
+    ''' <returns>The reader of the CDF file.</returns>
+    <MethodImpl(MethodImplOptions.AggressiveInlining)>
+    Public Shared Function Open(filePath$, Optional encoding As Encodings = Encodings.UTF8) As netCDFReader
         Return New netCDFReader(filePath, encoding)
     End Function
 
@@ -435,11 +435,11 @@ Public Class netCDFReader : Implements IDisposable
     End Function
 
     ''' <summary>
-	''' Gets the metadata of one variable without reading its data.
-	''' </summary>
-	''' <param name="variableName">Name of the variable.</param>
-	''' <returns>The variable metadata, or Nothing when it does not exist.</returns>
-	Public Function getDataVariableEntry(variableName As String) As variable
+    ''' Gets the metadata of one variable without reading its data.
+    ''' </summary>
+    ''' <param name="variableName">Name of the variable.</param>
+    ''' <returns>The variable metadata, or Nothing when it does not exist.</returns>
+    Public Function getDataVariableEntry(variableName As String) As variable
         Return variableTable.TryGetValue(variableName)
     End Function
 
@@ -489,10 +489,10 @@ Public Class netCDFReader : Implements IDisposable
 
     ' IDisposable
     ''' <summary>
-	''' Releases the resources which are held by this reader.
-	''' </summary>
-	''' <param name="disposing">True when called from <see cref="Dispose()"/>.</param>
-	Protected Overridable Sub Dispose(disposing As Boolean)
+    ''' Releases the resources which are held by this reader.
+    ''' </summary>
+    ''' <param name="disposing">True when called from <see cref="Dispose()"/>.</param>
+    Protected Overridable Sub Dispose(disposing As Boolean)
         If Not disposedValue Then
             If disposing Then
                 ' TODO: 释放托管状态(托管对象)。
@@ -514,9 +514,9 @@ Public Class netCDFReader : Implements IDisposable
 
     ' Visual Basic 添加此代码以正确实现可释放模式。
     ''' <summary>
-	''' Releases the underlying binary reader and closes the file.
-	''' </summary>
-	Public Sub Dispose() Implements IDisposable.Dispose
+    ''' Releases the underlying binary reader and closes the file.
+    ''' </summary>
+    Public Sub Dispose() Implements IDisposable.Dispose
         ' 请勿更改此代码。将清理代码放入以上 Dispose(disposing As Boolean)中。
         Dispose(True)
         ' TODO: 如果在以上内容中替代了 Finalize()，则取消注释以下行。

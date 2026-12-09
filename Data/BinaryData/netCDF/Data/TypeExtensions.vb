@@ -85,14 +85,14 @@ Namespace Data
             enumParser = description.ReverseMaps
         End Sub
 
-        <Extension>
         ''' <summary>
-		''' Gets the CDF type code which matches the given CLR type. Types without
-		''' a native CDF representation result in <see cref="CDFDataTypes.undefined"/>.
-		''' </summary>
-		''' <param name="type">The CLR type of the data.</param>
-		''' <returns>The matching CDF type code.</returns>
-		Public Function GetCDFTypeCode(type As Type) As CDFDataTypes
+        ''' Gets the CDF type code which matches the given CLR type. Types without
+        ''' a native CDF representation result in <see cref="CDFDataTypes.undefined"/>.
+        ''' </summary>
+        ''' <param name="type">The CLR type of the data.</param>
+        ''' <returns>The matching CDF type code.</returns>
+        <Extension>
+        Public Function GetCDFTypeCode(type As Type) As CDFDataTypes
             Select Case type
                 Case GetType(Double) : Return CDFDataTypes.NC_DOUBLE
                 Case GetType(Single) : Return CDFDataTypes.NC_FLOAT
@@ -157,18 +157,18 @@ Namespace Data
             Return enumParser.TryGetValue(LCase(type), [default]:=CDFDataTypes.undefined)
         End Function
 
-        <Extension>
         ''' <summary>
-		''' Gets the CLR element type which is used to hold the values of the given
-		''' CDF type in memory. Note that the extended unsigned types are widened
-		''' into <see cref="Integer"/> or <see cref="Long"/>.
-		''' </summary>
-		''' <param name="type">The CDF type code.</param>
-		''' <returns>The CLR element type of the values.</returns>
-		''' <exception cref="System.FormatException">
-		''' Thrown by <see cref="Utils.notNetcdf"/> for an invalid type code.
-		''' </exception>
-		Public Function ToType(type As CDFDataTypes) As Type
+        ''' Gets the CLR element type which is used to hold the values of the given
+        ''' CDF type in memory. Note that the extended unsigned types are widened
+        ''' into <see cref="Integer"/> or <see cref="Long"/>.
+        ''' </summary>
+        ''' <param name="type">The CDF type code.</param>
+        ''' <returns>The CLR element type of the values.</returns>
+        ''' <exception cref="System.FormatException">
+        ''' Thrown by <see cref="Utils.notNetcdf"/> for an invalid type code.
+        ''' </exception>
+        <Extension>
+        Public Function ToType(type As CDFDataTypes) As Type
             Select Case type
                 Case CDFDataTypes.NC_BYTE, CDFDataTypes.NC_UBYTE : Return GetType(Byte)
                 Case CDFDataTypes.NC_CHAR, CDFDataTypes.NC_STRING : Return GetType(Char)
