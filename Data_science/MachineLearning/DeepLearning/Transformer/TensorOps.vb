@@ -374,6 +374,28 @@ Namespace Transformer
             Dim bsB As Integer = kmax * jmax
             Dim bsC As Integer = imax * jmax
 
+            ' 3D 分支的反向是两个逐 block 的 2D GEMM：
+            '   dA(blk) = dC(blk) · B(blk)ᵀ
+            '   dB(blk) = A(blk)ᵀ · dC(blk)
+            ' 规模足够时交给 Tensor.computeKernel.MatMul（GPU 后端会走显存）；
+            ' 规模较小时仍保留主机并行循环，避免 H↔D 往返倒挂。
+            If a.Length >= 65536 Then
+                For blk As Integer = 0 To nrBlocks - 1
+                    Dim aBlock = wrapBlock(aData, blk * bsA, imax, kmax)
+                    Dim bBlock = wrapBlock(bData, blk * bsB, kmax, jmax)
+                    Dim cBlock = wrapBlock(cData, blk * bsC, imax, jmax)
+                    Dim daBlock = cBlock.MatMul(bBlock.Transpose())
+                    Dim dbBlock = aBlock.Transpose().MatMul(cBlock)
+
+                    Array.Copy(daBlock.Data, 0, daData, blk * bsA, bsA)
+                    Array.Copy(dbBlock.Data, 0, dbData, blk * bsB, bsB)
+                Next
+
+                Call dA.MarkHostModified()
+                Call dB.MarkHostModified()
+                Return
+            End If
+
             ' 只能按 block 并行，不能按 (blk, bi) 并行：
             '   dA(blk, bi, ·) 的累加只依赖 bi            -> 按行并行安全
             '   dB(blk, ·, bj) 的累加要跨 bi 求和         -> 按行并行会写冲突
@@ -400,6 +422,15 @@ Namespace Transformer
             Call dA.MarkHostModified()
             Call dB.MarkHostModified()
         End Sub
+
+        ''' <summary>把扁平数组的一段包装成 [rows, cols] 的 2D 张量（复制，避免越界视图）。</summary>
+        Private Function wrapBlock(data As Double(), offset As Integer, rows As Integer, cols As Integer) As Tensor
+            Dim block(rows * cols - 1) As Double
+
+            Array.Copy(data, offset, block, 0, block.Length)
+
+            Return Tensor.Wrap(block, rows, cols)
+        End Function
 
 #End Region
 
@@ -559,37 +590,9 @@ Namespace Transformer
 
         ''' <summary>沿最后一维做数值稳定的 softmax。</summary>
         Public Function SoftmaxLastDim(tensor As Tensor) As Tensor
-            Dim n As Integer = tensor.Shape(tensor.Rank - 1)
-            Dim blocks As Integer = tensor.Length \ n
-            Dim result = New Tensor(tensor.Shape)
-            Dim src = tensor.Data, dst = result.Data
-
-            For blk As Integer = 0 To blocks - 1
-                Dim offset = blk * n
-                Dim maxVal As Double = Double.NegativeInfinity
-
-                For bi As Integer = 0 To n - 1
-                    If src(offset + bi) > maxVal Then maxVal = src(offset + bi)
-                Next
-
-                Dim sumExp As Double = 0.0
-
-                For bi As Integer = 0 To n - 1
-                    Dim e = std.Exp(src(offset + bi) - maxVal)
-                    dst(offset + bi) = e
-                    sumExp += e
-                Next
-
-                If sumExp > 0 Then
-                    For bi As Integer = 0 To n - 1
-                        dst(offset + bi) /= sumExp
-                    Next
-                End If
-            Next
-
-            Call result.MarkHostModified()
-
-            Return result
+            ' 交给当前计算后端：SIMD 与 CUDA 都实现了末轴 softmax；
+            ' CUDA 不可用或规模过小时由后端内部自动回退。
+            Return Tensor.computeKernel.Softmax(tensor, tensor.Rank - 1)
         End Function
 
         ''' <summary>
