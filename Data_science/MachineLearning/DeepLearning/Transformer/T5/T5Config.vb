@@ -108,6 +108,76 @@ Namespace Transformer.T5
             End If
         End Sub
 
+        ''' <summary>
+        ''' 从 HuggingFace <c>config.json</c> 构造 T5 超参。
+        ''' </summary>
+        ''' <param name="path">config.json 路径</param>
+        ''' <param name="encoderOnly">
+        ''' 为 True 时不创建解码器（HF 的 <c>T5EncoderModel</c> 检查点没有解码器权重），
+        ''' 可节省约一半权重内存。
+        ''' </param>
+        Public Shared Function FromJson(path As String, Optional encoderOnly As Boolean = True) As T5Config
+            If Not File.Exists(path) Then Throw New FileNotFoundException($"T5 配置文件不存在：'{path}'", path)
+
+            Using document = JsonDocument.Parse(File.ReadAllText(path))
+                Dim root = document.RootElement
+                Dim config As New T5Config With {
+                    .DModel = getInt(root, "d_model", 1024),
+                    .DKv = getInt(root, "d_kv", 64),
+                    .NHeads = getInt(root, "num_heads", 8),
+                    .NLayers = getInt(root, "num_layers", 12),
+                    .Dff = getInt(root, "d_ff", 2048),
+                    .VocabSize = getInt(root, "vocab_size", 32),
+                    .NumBuckets = getInt(root, "relative_attention_num_buckets", 32),
+                    .MaxDistance = getInt(root, "relative_attention_max_distance", 128),
+                    .Eps = getDouble(root, "layer_norm_epsilon", 0.000001),
+                    .Dropout = getDouble(root, "dropout_rate", 0.0)
+                }
+
+                config.NDecoderLayers = If(encoderOnly, -1, getInt(root, "num_decoder_layers", config.NLayers))
+
+                Dim projection As String = getString(root, "feed_forward_proj", "gated-gelu")
+
+                config.FeedForward = If(projection.StartsWith("relu", StringComparison.OrdinalIgnoreCase),
+                                        T5FeedForwardKind.Relu,
+                                        T5FeedForwardKind.GatedGelu)
+
+                Call config.Validate()
+
+                Return config
+            End Using
+        End Function
+
+        Private Shared Function getInt(root As JsonElement, name As String, fallback As Integer) As Integer
+            Dim value As JsonElement
+
+            If root.TryGetProperty(name, value) AndAlso value.ValueKind = JsonValueKind.Number Then
+                Return value.GetInt32()
+            End If
+
+            Return fallback
+        End Function
+
+        Private Shared Function getDouble(root As JsonElement, name As String, fallback As Double) As Double
+            Dim value As JsonElement
+
+            If root.TryGetProperty(name, value) AndAlso value.ValueKind = JsonValueKind.Number Then
+                Return value.GetDouble()
+            End If
+
+            Return fallback
+        End Function
+
+        Private Shared Function getString(root As JsonElement, name As String, fallback As String) As String
+            Dim value As JsonElement
+
+            If root.TryGetProperty(name, value) AndAlso value.ValueKind = JsonValueKind.String Then
+                Return value.GetString()
+            End If
+
+            Return fallback
+        End Function
+
         Public Sub Save(path As String)
             Dim options As New JsonSerializerOptions With {.WriteIndented = True}
 
