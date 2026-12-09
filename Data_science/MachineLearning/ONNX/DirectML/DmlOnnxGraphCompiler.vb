@@ -5,7 +5,7 @@ Imports Microsoft.VisualBasic.Computing.DirectML.Operators
 Imports Microsoft.VisualBasic.Computing.DirectML.Runtime
 Imports Microsoft.VisualBasic.MachineLearning.DataStorage.ONNX.Proto
 
-Namespace ONNX.DirectML
+Namespace DirectML
 
     ''' <summary>
     ''' 把 <see cref="OnnxModel"/> 的计算图编译成 DirectML 计算图。
@@ -730,7 +730,7 @@ Namespace ONNX.DirectML
                                                                       alpha:=NodeFloat(node, "alpha", 1.0F), name:=node.Name))
                 Case "selu"
                     _graph.AddOperator(ActivationOperators.Activation(DML_OPERATOR_TYPE.ACTIVATION_SCALED_ELU, source, y,
-                                                                      alpha:=NodeFloat(node, "alpha", 1.6732632F),
+                                                                      alpha:=NodeFloat(node, "alpha", 1.67326319F),
                                                                       gamma:=NodeFloat(node, "gamma", 1.050701F),
                                                                       name:=node.Name))
                 Case "hardsigmoid"

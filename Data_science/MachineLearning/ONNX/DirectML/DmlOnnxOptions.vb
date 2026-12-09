@@ -1,4 +1,4 @@
-Namespace ONNX.DirectML
+Namespace DirectML
 
     ''' <summary>
     ''' DirectML 推理后端的选项。

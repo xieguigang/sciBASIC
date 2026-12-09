@@ -7,7 +7,7 @@ Imports System.Linq
 Imports System.Text
 Imports Microsoft.VisualBasic.Data.IO.Protobuf.Serialization
 
-Namespace ONNX.Proto
+Namespace Proto
 
     ''' <summary>
     ''' ONNX <c>TensorProto</c>：模型中的多维数组常量（初始化器 / 权重）。

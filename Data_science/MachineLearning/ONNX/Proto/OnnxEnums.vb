@@ -3,7 +3,7 @@
 '  Data_science\MachineLearning\MLDataStorage\ONNX\Proto\OnnxEnums.vb
 ' /********************************************************************************/
 
-Namespace ONNX.Proto
+Namespace Proto
 
     ''' <summary>
     ''' ONNX <c>TensorProto.DataType</c>。

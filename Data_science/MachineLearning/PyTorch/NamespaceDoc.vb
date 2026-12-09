@@ -5,7 +5,7 @@
 
 Imports Microsoft.VisualBasic.MachineLearning.TensorFlow
 
-Namespace Global.Microsoft.VisualBasic.MachineLearning.DataStorage.PT
+Namespace PT
 
     ''' <summary>
     ''' PyTorch <c>.pt</c> 模型权重文件的读写支持。
