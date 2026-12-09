@@ -6,4 +6,8 @@
     <AssemblyName>Microsoft.VisualBasic.MachineLearning.DataStorage.HuggingFace</AssemblyName>
   </PropertyGroup>
 
+  <ItemGroup>
+    <EmbeddedResource Include="readme.md" />
+  </ItemGroup>
+
 </Project>
