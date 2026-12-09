@@ -1,6 +1,6 @@
 Imports System.IO
 
-Namespace Lua.Runtime
+Namespace Runtime
 
     ''' <summary>Input/output channels used by print, io and the debug library.</summary>
     Public NotInheritable Class LuaIO

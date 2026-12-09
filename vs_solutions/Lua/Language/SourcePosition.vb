@@ -1,4 +1,4 @@
-Namespace Lua.Language
+Namespace Language
 
     ''' <summary>Source location used by parser and runtime diagnostics.</summary>
     Public NotInheritable Class SourcePosition

@@ -1,6 +1,6 @@
 Imports System.Text
 
-Namespace Lua.Runtime
+Namespace Runtime
 
     ''' <summary>
     ''' Lua strings are immutable byte sequences. UTF-8 is only applied at the host boundary
@@ -90,7 +90,7 @@ Namespace Lua.Runtime
         Public Shared Operator =(left As LuaString, right As LuaString) As Boolean
             If left Is Nothing Then Return right Is Nothing
             Return left.Equals(right)
-        End Function
+        End Operator
 
         Public Shared Operator <>(left As LuaString, right As LuaString) As Boolean
             Return Not (left = right)

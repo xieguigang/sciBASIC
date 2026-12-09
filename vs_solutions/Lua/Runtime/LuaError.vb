@@ -1,4 +1,4 @@
-Namespace Lua.Runtime
+Namespace Runtime
 
     ''' <summary>Lua error carrying an arbitrary Lua value and a captured traceback.</summary>
     Public NotInheritable Class LuaError

@@ -1,4 +1,4 @@
-Namespace Lua.Language
+Namespace Language
 
     Public NotInheritable Class Token
         Public ReadOnly Property Type As TokenType

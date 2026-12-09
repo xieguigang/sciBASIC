@@ -2,7 +2,7 @@ Imports System.Collections.Generic
 Imports System.Globalization
 Imports System.Runtime.CompilerServices
 
-Namespace Lua.Runtime
+Namespace Runtime
 
     ''' <summary>
     ''' Lua table with raw hash/array storage, metatable and weak-key/weak-value support.
@@ -39,7 +39,7 @@ Namespace Lua.Runtime
         End Property
 
         Private Shared Function NormalizeKey(key As LuaValue) As LuaValue
-            If key.Kind = LuaValueKind.Number AndAlso Not Double.IsNaN(key.AsDouble) AndAlso
+            If key.Kind = LuaValueKind.Float AndAlso Not Double.IsNaN(key.AsDouble) AndAlso
                key.AsDouble = Math.Truncate(key.AsDouble) AndAlso
                key.AsDouble >= Long.MinValue AndAlso key.AsDouble <= Long.MaxValue Then
                 Return LuaValue.FromInteger(CLng(key.AsDouble))
@@ -49,13 +49,13 @@ Namespace Lua.Runtime
 
         Private Shared Function TryGetReference(value As LuaValue, ByRef target As Object) As Boolean
             Select Case value.Kind
-                Case LuaValueKind.Table
+                Case LuaValueKind.TableValue
                     target = value.AsTable
-                Case LuaValueKind.Function
+                Case LuaValueKind.FunctionValue
                     target = value.AsCallable
-                Case LuaValueKind.Thread
+                Case LuaValueKind.ThreadValue
                     target = value.AsThread
-                Case LuaValueKind.UserData
+                Case LuaValueKind.UserDataValue
                     target = value.AsUserData
                 Case Else
                     target = Nothing

@@ -1,4 +1,4 @@
-Namespace Lua.Runtime
+Namespace Runtime
 
     Public Interface ILuaCallable
         Function Invoke(state As LuaState, arguments As LuaValue()) As LuaValue()

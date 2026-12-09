@@ -1,4 +1,4 @@
-Namespace Lua.Language
+Namespace Language
 
     Public Class ParseException
         Inherits Exception

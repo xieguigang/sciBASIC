@@ -1,4 +1,4 @@
-Namespace Lua.Runtime
+Namespace Runtime
 
     ''' <summary>A reference cell shared by a closure and its activating frame.</summary>
     Public NotInheritable Class LuaUpvalue

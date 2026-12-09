@@ -1,7 +1,7 @@
 Imports System.Collections.Generic
 Imports System.IO
 
-Namespace Lua.Runtime
+Namespace Runtime
 
     ''' <summary>The shared state of one interpreter instance.</summary>
     Public NotInheritable Class LuaState

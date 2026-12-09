@@ -1,4 +1,4 @@
-Namespace Lua.Runtime
+Namespace Runtime
 
     ''' <summary>
     ''' Base class for host objects exposed to Lua. CLR proxies derive from it and
@@ -14,7 +14,7 @@ Namespace Lua.Runtime
         End Function
 
         Public Overridable Function DisplayString() As String
-            Return GetType().Name
+            Return Me.GetType().Name
         End Function
 
         Public Overridable Function RawLength() As Long

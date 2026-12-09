@@ -1,7 +1,7 @@
 Imports System.Collections.Generic
 Imports Lua.Language
 
-Namespace Lua.AST
+Namespace AST
 
     Public MustInherit Class AstNode
         Public Property Position As SourcePosition
@@ -173,14 +173,14 @@ Namespace Lua.AST
     Public NotInheritable Class BinaryExpression
         Inherits Expression
 
-        Public Property Operator As String
+        Public Property Op As String
         Public Property Left As Expression
         Public Property Right As Expression
 
-        Public Sub New([operator] As String, left As Expression, right As Expression,
+        Public Sub New(operatorText As String, left As Expression, right As Expression,
                        Optional position As SourcePosition = Nothing)
             MyBase.New(position)
-            Me.Operator = [operator]
+            Me.Op = operatorText
             Me.Left = left
             Me.Right = right
         End Sub
@@ -189,12 +189,12 @@ Namespace Lua.AST
     Public NotInheritable Class UnaryExpression
         Inherits Expression
 
-        Public Property Operator As String
+        Public Property Op As String
         Public Property Operand As Expression
 
-        Public Sub New([operator] As String, operand As Expression, Optional position As SourcePosition = Nothing)
+        Public Sub New(operatorText As String, operand As Expression, Optional position As SourcePosition = Nothing)
             MyBase.New(position)
-            Me.Operator = [operator]
+            Me.Op = operatorText
             Me.Operand = operand
         End Sub
     End Class
@@ -292,11 +292,11 @@ Namespace Lua.AST
     Public NotInheritable Class CallStatement
         Inherits Statement
 
-        Public Property Call As CallExpression
+        Public Property Expression As CallExpression
 
-        Public Sub New(call As CallExpression, Optional position As SourcePosition = Nothing)
+        Public Sub New(callExpression As CallExpression, Optional position As SourcePosition = Nothing)
             MyBase.New(position)
-            Me.Call = call
+            Me.Expression = callExpression
         End Sub
     End Class
 
@@ -365,17 +365,17 @@ Namespace Lua.AST
 
         Public Property Name As String
         Public Property Start As Expression
-        Public Property [End] As Expression
-        Public Property Step As Expression
+        Public Property Finish As Expression
+        Public Property StepValue As Expression
         Public Property Body As Block
 
-        Public Sub New(name As String, start As Expression, [end] As Expression, step As Expression,
+        Public Sub New(name As String, start As Expression, finish As Expression, stepValue As Expression,
                        body As Block, Optional position As SourcePosition = Nothing)
             MyBase.New(position)
             Me.Name = name
             Me.Start = start
-            Me.End = [end]
-            Me.Step = step
+            Me.Finish = finish
+            Me.StepValue = stepValue
             Me.Body = body
         End Sub
     End Class

@@ -1,4 +1,4 @@
-Namespace Lua.Runtime
+Namespace Runtime
 
     Public NotInheritable Class LuaCallFrame
         Public Property FunctionName As String

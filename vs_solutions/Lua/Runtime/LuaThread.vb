@@ -1,6 +1,6 @@
 Imports System.Threading
 
-Namespace Lua.Runtime
+Namespace Runtime
 
     ''' <summary>
     ''' A Lua coroutine. Each coroutine owns a dedicated worker thread so that a yield can
@@ -39,8 +39,8 @@ Namespace Lua.Runtime
         End Property
 
         Public Sub New(parent As LuaState, functionValue As LuaValue,
-                       Optional call As Func(Of LuaState, LuaValue(), LuaValue()) = Nothing)
-            If functionValue.Kind <> LuaValueKind.Function Then
+                       Optional invoke As Func(Of LuaState, LuaValue(), LuaValue()) = Nothing)
+            If functionValue.Kind <> LuaValueKind.FunctionValue Then
                 Throw New ArgumentException("coroutine expects a function", NameOf(functionValue))
             End If
 
@@ -55,14 +55,14 @@ Namespace Lua.Runtime
             Next
             If parent.ResolveAssembly IsNot Nothing Then Me.State.ResolveAssembly = parent.ResolveAssembly
 
-            m_call = call
+            m_call = invoke
             StatusValue = "suspended"
             m_worker = New Thread(AddressOf RunLoop)
             m_worker.IsBackground = True
             m_worker.Start()
         End Sub
 
-        Public Function Resume(arguments As LuaValue()) As Boolean
+        Public Function ResumeCoroutine(arguments As LuaValue()) As Boolean
             SyncLock Me
                 If StatusValue = "dead" Then
                     m_result = New LuaValue() {LuaValue.FromString("cannot resume dead coroutine")}
@@ -85,7 +85,7 @@ Namespace Lua.Runtime
         End Function
 
         ''' <summary>Called by the coroutine.yield native function.</summary>
-        Public Function Yield(values As LuaValue()) As LuaValue()
+        Public Function YieldValues(values As LuaValue()) As LuaValue()
             Dim current = CurrentThreadValue
             If current Is Nothing Then Throw LuaError.FromMessage("attempt to yield from outside a coroutine")
             If Not current Is Me Then Throw LuaError.FromMessage("attempt to yield across a coroutine boundary")
