@@ -88,6 +88,15 @@ Namespace Transformer
         Private ReadOnly _gradient As Tensor
 
         ''' <summary>
+        ''' 解耦权重衰减系数（对应 AdamW 的 <c>weight_decay</c>）。
+        ''' </summary>
+        ''' <remarks>
+        ''' 默认 0，此时与纯 Adam 完全一致；取正值时更新规则为
+        ''' <c>p -= lr * (m̂ / (√v̂ + eps) + λ·p)</c>，即 AdamW 的解耦衰减。
+        ''' </remarks>
+        Public Property WeightDecay As Double = 0.0
+
+        ''' <summary>
         ''' 与参数同形的梯度累加器；反向传播阶段由调用方往里原地累加。
         ''' </summary>
         Public ReadOnly Property Gradient As Tensor
@@ -173,7 +182,7 @@ Namespace Transformer
 
                 m(i) = mi
                 v(i) = vi
-                p(i) -= learningRate * mHat / (std.Sqrt(vHat) + eps)
+                p(i) -= learningRate * (mHat / (std.Sqrt(vHat) + eps) + WeightDecay * p(i))
             Next
 
             Call param.MarkHostModified()

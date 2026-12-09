@@ -515,6 +515,109 @@ Namespace Math.SIMD
         End Sub
 
         ''' <summary>
+        ''' 带偏移的点积：<c>SUM(x(xOffset + i) * y(yOffset + i))</c>，<c>i ∈ [0, length)</c>。
+        ''' </summary>
+        ''' <remarks>
+        ''' 为“同一块大矩阵中按行/按列切片”的场景提供零拷贝入口：调用方只需给出基址偏移，
+        ''' 不需要先把切片复制到临时数组。无 FMA 时退化为标量循环。
+        ''' </remarks>
+        Public Shared Function DotFma(x As Double(), xOffset As Integer,
+                                      y As Double(), yOffset As Integer,
+                                      length As Integer) As Double
+            If x Is Nothing Then Throw New ArgumentNullException(NameOf(x))
+            If y Is Nothing Then Throw New ArgumentNullException(NameOf(y))
+            If length < 0 Then Throw New ArgumentOutOfRangeException(NameOf(length))
+            If xOffset < 0 OrElse yOffset < 0 Then Throw New ArgumentOutOfRangeException(NameOf(xOffset))
+            If CLng(xOffset) + length > x.Length OrElse CLng(yOffset) + length > y.Length Then
+                Throw New ArgumentException("DotFma 的切片区间超出数组长度")
+            End If
+
+            If length = 0 Then Return 0.0
+            If Not SimdCapabilities.IsFma OrElse Not SIMDEnvironment.IsEnabled Then
+                Dim scalar As Double = 0
+
+                For k As Integer = 0 To length - 1
+                    scalar += x(xOffset + k) * y(yOffset + k)
+                Next
+
+                Return scalar
+            End If
+
+            Dim count As Integer = Vector256(Of Double).Count
+            Dim step4 As Integer = count * 4
+            Dim acc0 As Vector256(Of Double) = Vector256(Of Double).Zero
+            Dim acc1 As Vector256(Of Double) = Vector256(Of Double).Zero
+            Dim acc2 As Vector256(Of Double) = Vector256(Of Double).Zero
+            Dim acc3 As Vector256(Of Double) = Vector256(Of Double).Zero
+            Dim i As Integer = 0
+
+            If length >= step4 Then
+                Dim last4 As Integer = length - step4
+
+                Do While i <= last4
+                    acc0 = Fma.MultiplyAdd(Load4(x, xOffset + i), Load4(y, yOffset + i), acc0)
+                    acc1 = Fma.MultiplyAdd(Load4(x, xOffset + i + count), Load4(y, yOffset + i + count), acc1)
+                    acc2 = Fma.MultiplyAdd(Load4(x, xOffset + i + count * 2), Load4(y, yOffset + i + count * 2), acc2)
+                    acc3 = Fma.MultiplyAdd(Load4(x, xOffset + i + count * 3), Load4(y, yOffset + i + count * 3), acc3)
+                    i += step4
+                Loop
+            End If
+
+            Do While i <= length - count
+                acc0 = Fma.MultiplyAdd(Load4(x, xOffset + i), Load4(y, yOffset + i), acc0)
+                i += count
+            Loop
+
+            Dim sum As Double = HorizontalSum4(
+                Vector256.Add(Vector256.Add(acc0, acc1), Vector256.Add(acc2, acc3)))
+
+            Do While i < length
+                sum += x(xOffset + i) * y(yOffset + i)
+                i += 1
+            Loop
+
+            Return sum
+        End Function
+
+        ''' <summary>
+        ''' 带偏移的就地 AXPY：<c>y(yOffset + i) += alpha * x(xOffset + i)</c>。
+        ''' </summary>
+        Public Shared Sub AxpyInPlace(alpha As Double, x As Double(), xOffset As Integer,
+                                      y As Double(), yOffset As Integer, length As Integer)
+            If x Is Nothing Then Throw New ArgumentNullException(NameOf(x))
+            If y Is Nothing Then Throw New ArgumentNullException(NameOf(y))
+            If length < 0 Then Throw New ArgumentOutOfRangeException(NameOf(length))
+            If xOffset < 0 OrElse yOffset < 0 Then Throw New ArgumentOutOfRangeException(NameOf(xOffset))
+            If CLng(xOffset) + length > x.Length OrElse CLng(yOffset) + length > y.Length Then
+                Throw New ArgumentException("AxpyInPlace 的切片区间超出数组长度")
+            End If
+
+            If length = 0 Then Return
+
+            If Not SimdCapabilities.IsFma OrElse Not SIMDEnvironment.IsEnabled Then
+                For k As Integer = 0 To length - 1
+                    y(yOffset + k) += alpha * x(xOffset + k)
+                Next
+
+                Return
+            End If
+
+            Dim count As Integer = Vector256(Of Double).Count
+            Dim a As Vector256(Of Double) = Vector256.Create(Of Double)(alpha)
+            Dim i As Integer = 0
+
+            Do While i <= length - count
+                Call Store4(Fma.MultiplyAdd(a, Load4(x, xOffset + i), Load4(y, yOffset + i)), y, yOffset + i)
+                i += count
+            Loop
+
+            Do While i < length
+                y(yOffset + i) += alpha * x(xOffset + i)
+                i += 1
+            Loop
+        End Sub
+
+        ''' <summary>
         ''' 融合乘加：<c>out(i) = v1(i) * v2(i) + acc(i)</c>
         ''' </summary>
         Public Shared Function MultiplyAdd(v1 As Double(), v2 As Double(), acc As Double()) As Double()
