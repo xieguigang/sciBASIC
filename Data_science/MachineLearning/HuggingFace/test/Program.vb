@@ -235,6 +235,21 @@ Module Program
             Dim metadata As ModelMetadata = ModelMetadata.Load(target)
             Call DebugAudit.Test(metadata.Config IsNot Nothing, "Hub 模型 config.json 加载")
 
+            If Environment.GetEnvironmentVariable("HF_TEST_TOKENIZER") = "1" AndAlso
+               File.Exists(Path.Combine(target, "tokenizer.json")) Then
+
+                Try
+                    Dim model As HuggingFaceModel = HuggingFaceModel.FromDirectory(target)
+                    Dim tokenizer = model.LoadTokenizer()
+                    Call DebugAudit.Test(tokenizer IsNot Nothing, "tokenizer.json 加载")
+                    Dim ids As Integer() = tokenizer.EncodeToIds("CCO")
+                    Call DebugAudit.Test(ids.Length > 0, "分词器编码")
+                    Call DebugAudit.Mark("tokenizer ids", String.Join(",", ids))
+                Catch ex As Exception
+                    Call DebugAudit.Test(False, $"分词器加载失败：{ex.Message}")
+                End Try
+            End If
+
             If downloadWeights AndAlso Directory.GetFiles(target, "*.bin").Length + Directory.GetFiles(target, "*.safetensors").Length > 0 Then
                 Dim store As ModelWeightStore = ModelWeightStore.Open(target)
                 Dim names As String() = store.WeightNames()
