@@ -115,8 +115,7 @@ Namespace Transformer.T5
             decoded = DecoderNorm.Forward(decoded)
             cache.DecoderNormCache = DecoderNorm.LastCache
 
-            Dim outputWeights = TensorOps.TransposeLastTwo(Embedding.Weights)
-            Dim logits = TensorOps.BatchedMatMul(decoded, outputWeights)
+            Dim logits = T5Gemm.Project(decoded, Embedding.Weights)
             Dim logProbs = TensorOpsEx.LogSoftmaxLastDim(logits)
 
             cache.LogProbs = logProbs

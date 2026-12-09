@@ -143,11 +143,11 @@ Namespace Transformer.T5
             Dim heads(_nHeads - 1) As Tensor
 
             For h As Integer = 0 To _nHeads - 1
-                Qf(h) = TensorOps.BatchedMatMul(queries, QueryWeights(h))
-                Kf(h) = TensorOps.BatchedMatMul(kInput, KeyWeights(h))
-                Vf(h) = TensorOps.BatchedMatMul(vInput, ValueWeights(h))
+                Qf(h) = T5Gemm.Project(queries, QueryWeights(h))
+                Kf(h) = T5Gemm.Project(kInput, KeyWeights(h))
+                Vf(h) = T5Gemm.Project(vInput, ValueWeights(h))
 
-                Dim scores = TensorOps.BatchedMatMul(Qf(h), TensorOps.TransposeLastTwo(Kf(h)))
+                Dim scores = T5Gemm.Scores(Qf(h), Kf(h))
 
                 If _scale <> 1.0 Then scores = TensorOps.Scale(scores, _scale)
 
@@ -158,11 +158,11 @@ Namespace Transformer.T5
                 Call applyMask(scores, queryMask, keyMask, batch, seqLen)
 
                 probs(h) = TensorOps.SoftmaxLastDim(scores)
-                heads(h) = TensorOps.BatchedMatMul(probs(h), Vf(h))
+                heads(h) = T5Gemm.Weighted(probs(h), Vf(h))
             Next
 
             Dim concat = TensorOps.ConcatLastDim(heads)
-            Dim result = TensorOps.BatchedMatMul(concat, OutputWeights)
+            Dim result = T5Gemm.Project(concat, OutputWeights)
 
             _lastCache = New Cache With {
                 .Input = queries,
