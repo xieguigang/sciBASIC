@@ -6,7 +6,7 @@
 Imports System.Linq
 Imports Microsoft.VisualBasic.Data.IO.Protobuf.Serialization
 
-Namespace ONNX.Proto
+Namespace Proto
 
     ''' <summary>
     ''' ONNX <c>NodeProto</c>：计算图中的一个算子节点。

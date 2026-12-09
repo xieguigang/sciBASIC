@@ -40,8 +40,11 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="ONNX\**" />
     <Compile Remove="test\**" />
+    <EmbeddedResource Remove="ONNX\**" />
     <EmbeddedResource Remove="test\**" />
+    <None Remove="ONNX\**" />
     <None Remove="test\**" />
   </ItemGroup>
   <ItemGroup>

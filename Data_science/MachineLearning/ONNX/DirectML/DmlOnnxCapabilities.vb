@@ -3,7 +3,7 @@ Imports Microsoft.VisualBasic.Computing.DirectML.Operators
 Imports Microsoft.VisualBasic.Computing.DirectML.Runtime
 Imports Microsoft.VisualBasic.MachineLearning.DataStorage.ONNX.Proto
 
-Namespace ONNX.DirectML
+Namespace DirectML
 
     ''' <summary>
     ''' 当 DirectML 后端无法执行某个算子时抛出。

@@ -1,7 +1,7 @@
 Imports System.Linq
 Imports Microsoft.VisualBasic.Computing.DirectML.Runtime
 
-Namespace ONNX.DirectML
+Namespace DirectML
 
     ''' <summary>
     ''' 一个 DirectML 推理会话：编译一次、重复执行。

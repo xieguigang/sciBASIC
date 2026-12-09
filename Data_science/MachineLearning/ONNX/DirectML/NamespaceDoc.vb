@@ -1,4 +1,4 @@
-Namespace ONNX.DirectML
+Namespace DirectML
 
     ''' <summary>
     ''' DirectML 推理后端：把 <see cref="OnnxModel"/> 的计算图编译成 DirectML 算子图并在 GPU 上执行。

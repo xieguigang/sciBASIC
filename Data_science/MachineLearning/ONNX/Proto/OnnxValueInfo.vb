@@ -6,7 +6,7 @@
 Imports System.Linq
 Imports Microsoft.VisualBasic.Data.IO.Protobuf.Serialization
 
-Namespace ONNX.Proto
+Namespace Proto
 
     ''' <summary>
     ''' ONNX <c>OperatorSetIdProto</c>：模型依赖的算子集版本。
