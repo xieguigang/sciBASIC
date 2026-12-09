@@ -1,5 +1,6 @@
 Imports System.IO
 Imports System.Drawing
+Imports Microsoft.VisualBasic.ApplicationServices.Debugging
 Imports Microsoft.VisualBasic.Imaging
 Imports Microsoft.VisualBasic.Imaging.BitmapImage
 Imports Microsoft.VisualBasic.Imaging.BitmapImage.Jpeg
@@ -21,6 +22,7 @@ Module JpegGifSelfTest
         Call Console.WriteLine("-- jpeg / gif image codec --")
 
         Call JpegRoundTrip()
+        Call JpegLargeSizeRoundTrip()
         Call GifStaticRoundTrip()
         Call GifAnimatedRoundTrip()
         Call DefaultLoaderDispatch()
@@ -31,6 +33,19 @@ Module JpegGifSelfTest
 
     Private Sub Check(condition As Boolean, message As String)
         If condition Then
+            Call Console.WriteLine($"   [ok]   {message}")
+        Else
+            failures += 1
+            Call Console.WriteLine($"   [FAIL] {message}")
+        End If
+    End Sub
+
+    ''' <summary>
+    ''' 使用 <see cref="DebugAudit"/> 记录断言结果，失败的时候除了计数还会写入审计事件缓冲区，
+    ''' 便于最后导出为 JSON 测试报告。
+    ''' </summary>
+    Private Sub CheckAudit(condition As Boolean, message As String)
+        If DebugAudit.Test(condition, message) Then
             Call Console.WriteLine($"   [ok]   {message}")
         Else
             failures += 1
@@ -95,6 +110,52 @@ Module JpegGifSelfTest
 
             Call Check(maxDiff < 64, $"jpeg max per-pixel diff < 64 (got {maxDiff})")
             Call Check((sumDiff \ a.Length) < 24, $"jpeg average per-channel diff < 24 (got {sumDiff \ a.Length})")
+        End Using
+    End Sub
+
+    ''' <summary>
+    ''' 大尺寸的图片往返编码: sof 段之中的宽高是 16 位大端整数，当宽度或者高度大于 255 的时候
+    ''' 会使用到高位字节。如果解码器在读取的时候按字节类型左移(没有先转换为 integer)，
+    ''' 那么移动 8 位的结果会被截断为零，从而将整张图片读成一个很小的尺寸。
+    ''' </summary>
+    Private Sub JpegLargeSizeRoundTrip()
+        Dim w As Integer = 322
+        Dim h As Integer = 241
+
+        Dim src As BitmapBuffer = BuildRgb(w, h, Function(x, y)
+                                                 Return New Integer() {
+                                                     CInt(255 * x / (w - 1)),
+                                                     CInt(255 * y / (h - 1)),
+                                                     CInt(255 * (x + y) / (2 * (w - 1)))
+                                                 }
+                                             End Function)
+
+        Using ms As New MemoryStream()
+            Call JpegWriter.Save(ms, src, 90)
+
+            Dim dec As JpegImage = JpegImage.Decode(ms.ToArray())
+
+            Call CheckAudit(dec.Width = w AndAlso dec.Height = h,
+                            $"jpeg decode keeps the 16 bits image size ({dec.Width}x{dec.Height}, expected {w}x{h})")
+            Call CheckAudit(dec.Quality = 75,
+                            $"a decoded jpeg keeps the default re-encode quality 75 (got {dec.Quality})")
+
+            Dim db As BitmapBuffer = dec.GetMemoryBitmap()
+            Dim a As Byte() = src.RawBuffer
+            Dim b As Byte() = db.RawBuffer
+            Dim maxDiff As Integer = 0
+            Dim sumDiff As Long = 0
+
+            For i As Integer = 0 To a.Length - 1
+                Dim d As Integer = Math.Abs(CInt(a(i)) - CInt(b(i)))
+                If d > maxDiff Then maxDiff = d
+                sumDiff += d
+            Next
+
+            Call CheckAudit(maxDiff < 64, $"large jpeg max per-pixel diff < 64 (got {maxDiff})")
+            Call CheckAudit((sumDiff \ a.Length) < 24, $"large jpeg average per-channel diff < 24 (got {sumDiff \ a.Length})")
+
+            Call DebugAudit.SaveReport(IO.Path.Combine(AppContext.BaseDirectory, "jpeg_self_test_report.json"))
         End Using
     End Sub
 
