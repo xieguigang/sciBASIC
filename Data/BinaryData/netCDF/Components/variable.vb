@@ -1,64 +1,64 @@
 ﻿#Region "Microsoft.VisualBasic::1df64891161ef7802d40f3b978029134, Data\BinaryData\netCDF\Components\variable.vb"
 
-    ' Author:
-    ' 
-    '       asuka (amethyst.asuka@gcmodeller.org)
-    '       xie (genetics@smrucc.org)
-    '       xieguigang (xie.guigang@live.com)
-    ' 
-    ' Copyright (c) 2018 GPL3 Licensed
-    ' 
-    ' 
-    ' GNU GENERAL PUBLIC LICENSE (GPL3)
-    ' 
-    ' 
-    ' This program is free software: you can redistribute it and/or modify
-    ' it under the terms of the GNU General Public License as published by
-    ' the Free Software Foundation, either version 3 of the License, or
-    ' (at your option) any later version.
-    ' 
-    ' This program is distributed in the hope that it will be useful,
-    ' but WITHOUT ANY WARRANTY; without even the implied warranty of
-    ' MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    ' GNU General Public License for more details.
-    ' 
-    ' You should have received a copy of the GNU General Public License
-    ' along with this program. If not, see <http://www.gnu.org/licenses/>.
+' Author:
+' 
+'       asuka (amethyst.asuka@gcmodeller.org)
+'       xie (genetics@smrucc.org)
+'       xieguigang (xie.guigang@live.com)
+' 
+' Copyright (c) 2018 GPL3 Licensed
+' 
+' 
+' GNU GENERAL PUBLIC LICENSE (GPL3)
+' 
+' 
+' This program is free software: you can redistribute it and/or modify
+' it under the terms of the GNU General Public License as published by
+' the Free Software Foundation, either version 3 of the License, or
+' (at your option) any later version.
+' 
+' This program is distributed in the hope that it will be useful,
+' but WITHOUT ANY WARRANTY; without even the implied warranty of
+' MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+' GNU General Public License for more details.
+' 
+' You should have received a copy of the GNU General Public License
+' along with this program. If not, see <http://www.gnu.org/licenses/>.
 
 
 
-    ' /********************************************************************************/
+' /********************************************************************************/
 
-    ' Summaries:
-
-
-    ' Code Statistics:
-
-    '   Total Lines: 105
-    '    Code Lines: 45 (42.86%)
-    ' Comment Lines: 50 (47.62%)
-    '    - Xml Docs: 98.00%
-    ' 
-    '   Blank Lines: 10 (9.52%)
-    '     File Size: 3.67 KB
+' Summaries:
 
 
-    '     Class variable
-    ' 
-    '         Properties: attributes, dimensionality, dimensions, name, offset
-    '                     record, size, type, value
-    ' 
-    '         Function: FindAttribute, GetRegion, ToString
-    ' 
-    '     Enum dimensionality
-    ' 
-    ' 
-    '  
-    ' 
-    ' 
-    ' 
-    ' 
-    ' /********************************************************************************/
+' Code Statistics:
+
+'   Total Lines: 105
+'    Code Lines: 45 (42.86%)
+' Comment Lines: 50 (47.62%)
+'    - Xml Docs: 98.00%
+' 
+'   Blank Lines: 10 (9.52%)
+'     File Size: 3.67 KB
+
+
+'     Class variable
+' 
+'         Properties: attributes, dimensionality, dimensions, name, offset
+'                     record, size, type, value
+' 
+'         Function: FindAttribute, GetRegion, ToString
+' 
+'     Enum dimensionality
+' 
+' 
+'  
+' 
+' 
+' 
+' 
+' /********************************************************************************/
 
 #End Region
 
@@ -91,6 +91,11 @@ Namespace Components
         ''' </remarks>
         <XmlAttribute> Public Property dimensions As Integer()
 
+        ''' <summary>
+        ''' The rank of the variable, which is derived from the number of entries
+        ''' inside <see cref="dimensions"/>.
+        ''' </summary>
+        ''' <returns>The dimensionality of the variable.</returns>
         Public ReadOnly Property dimensionality As dimensionality
             Get
                 If dimensions.IsNullOrEmpty Then
@@ -139,11 +144,21 @@ Namespace Components
         ''' <returns></returns>
         Public Property value As ICDFDataVector
 
+        ''' <summary>
+        ''' Finds one variable attribute by its name.
+        ''' </summary>
+        ''' <param name="name">Name of the attribute to look for.</param>
+        ''' <returns>The attribute metadata, or ``Nothing`` if it does not exist.</returns>
         <MethodImpl(MethodImplOptions.AggressiveInlining)>
         Public Function FindAttribute(name As String) As attribute
             Return attributes.FirstOrDefault(Function(a) a.name = name)
         End Function
 
+        ''' <summary>
+        ''' Gets the byte region of the file where the data of this variable is
+        ''' stored.
+        ''' </summary>
+        ''' <returns>The data region defined by <see cref="offset"/> and <see cref="size"/>.</returns>
         Public Function GetRegion() As BufferRegion
             Return New BufferRegion With {
                 .position = offset,
@@ -151,6 +166,11 @@ Namespace Components
             }
         End Function
 
+        ''' <summary>
+        ''' Returns a CDL-like ``Dim name[offset=x] As type`` description of the
+        ''' variable.
+        ''' </summary>
+        ''' <returns>The variable name, its offset and its type.</returns>
         Public Overrides Function ToString() As String
             Return $"Dim {name}[offset={offset}] As {type.Description}"
         End Function
