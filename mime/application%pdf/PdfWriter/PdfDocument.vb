@@ -118,6 +118,7 @@ Public Class PdfDocument : Implements IDocumentWriter
     Private _tableTextStyle As WordStyle    ' 表格文字样式（Nothing 时回退正文样式）
     Private _captionStyle As WordStyle      ' 图注样式（Nothing 时使用内置默认样式）
     Private _pageBreakBeforeH1 As Boolean = False
+    Private _threeLineTable As Boolean = False
     Private _writtenBlocks As Integer = 0
 
     ' 内容块队列
@@ -231,6 +232,7 @@ Public Class PdfDocument : Implements IDocumentWriter
         End If
 
         _pageBreakBeforeH1 = theme.PageBreakBeforeHeading1
+        _threeLineTable = theme.UseThreeLineTable
         Return Me
     End Function
 
@@ -398,7 +400,9 @@ Public Class PdfDocument : Implements IDocumentWriter
             .TableHeaders = CloneRows(headers),
             .TableRows = CloneRows(rows),
             .TableAlignments = alignments,
-            .TableMode = "equal"
+            .TableMode = "equal",
+            .TableThreeLine = _threeLineTable,
+            .TableCenter = _threeLineTable
         }
         blocks.Add(b)
         Return Me

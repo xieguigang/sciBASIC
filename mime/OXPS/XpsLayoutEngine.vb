@@ -1,3 +1,5 @@
+Imports Microsoft.VisualBasic.ApplicationServices.Report
+
 ' ============================================================================
 ' XpsLayoutEngine.vb - 固定页排版引擎
 '

@@ -62,6 +62,14 @@ Public Class XpsDocument
     Private _codeStyle As XpsTextStyle
     Private _quoteStyle As XpsTextStyle
     Private _titleStyle As XpsTextStyle
+    Private _tableStyle As TableStyle
+    Private _tableTextStyle As XpsTextStyle
+    Private _captionStyle As XpsTextStyle
+    Private _quoteBorderColor As String
+    Private _hrColor As String
+    Private _themeApplied As Boolean = False
+    Private _pageBreakBeforeH1 As Boolean = False
+    Private _writtenBlocks As Integer = 0
 
     ' ==== 内容 ====
 
@@ -154,6 +162,79 @@ Public Class XpsDocument
     Public Function TitleStyle(style As XpsTextStyle) As XpsDocument
         _titleStyle = style
         Return Me
+    End Function
+
+    ''' <summary>设置表格文字样式（Nothing 表示回退正文样式）。</summary>
+    Public Function TableTextStyle(style As XpsTextStyle) As XpsDocument
+        _tableTextStyle = style
+        Return Me
+    End Function
+
+    ''' <summary>设置图注/题注样式（Nothing 表示使用内置默认样式）。</summary>
+    Public Function CaptionStyle(style As XpsTextStyle) As XpsDocument
+        _captionStyle = style
+        Return Me
+    End Function
+
+    ''' <summary>设置表格样式（边框颜色与表头加粗；XPS 固定版式始终绘制三线表）。</summary>
+    Public Function TableStyle(style As TableStyle) As XpsDocument
+        _tableStyle = style
+        Return Me
+    End Function
+
+    ''' <summary>
+    ''' 应用一份样式主题。XPS 使用独立的 <see cref="XpsTextStyle"/>，因此这里做
+    ''' <see cref="WordStyle"/> → <see cref="XpsTextStyle"/> 的尽力映射：
+    ''' 字体/字号/粗体/斜体/前景色/底纹/段距/行距/对齐可映射，
+    ''' 下划线、首行缩进（映射为左缩进）与单元格内边距为已知差异。
+    ''' </summary>
+    ''' <param name="theme">样式主题；样式项为 Nothing 时保持内置默认值。</param>
+    ''' <returns>自身，便于链式调用。</returns>
+    Public Function ApplyTheme(theme As ReportTheme) As XpsDocument
+        If theme Is Nothing Then Return Me
+
+        Call PageSetup(theme.PageWidth, theme.PageHeight,
+                       theme.MarginTop, theme.MarginRight, theme.MarginBottom, theme.MarginLeft)
+
+        If theme.TitleStyle IsNot Nothing Then _titleStyle = ToXpsStyle(theme.TitleStyle)
+        If theme.BodyStyle IsNot Nothing Then _paragraphStyle = ToXpsStyle(theme.BodyStyle)
+        If theme.CodeStyle IsNot Nothing Then _codeStyle = ToXpsStyle(theme.CodeStyle)
+        If theme.BlockquoteStyle IsNot Nothing Then _quoteStyle = ToXpsStyle(theme.BlockquoteStyle)
+        If theme.TableTextStyle IsNot Nothing Then _tableTextStyle = ToXpsStyle(theme.TableTextStyle)
+        If theme.CaptionStyle IsNot Nothing Then _captionStyle = ToXpsStyle(theme.CaptionStyle)
+        If theme.Table IsNot Nothing Then _tableStyle = theme.Table.Clone()
+
+        If theme.HeadingStyles IsNot Nothing Then
+            For i As Integer = 0 To theme.HeadingStyles.Length - 1
+                If theme.HeadingStyles(i) IsNot Nothing AndAlso i <= 5 Then
+                    _headingStyles(i) = ToXpsStyle(theme.HeadingStyles(i))
+                End If
+            Next
+        End If
+
+        _quoteBorderColor = If(String.IsNullOrEmpty(theme.QuoteBorderColor), "#C0C0C0", "#" & theme.QuoteBorderColor.TrimStart("#"c))
+        _hrColor = If(String.IsNullOrEmpty(theme.HrColor), "#808080", "#" & theme.HrColor.TrimStart("#"c))
+        _pageBreakBeforeH1 = theme.PageBreakBeforeHeading1
+        _themeApplied = True
+
+        Return Me
+    End Function
+
+    ''' <summary>把报告样式映射为 XPS 文本样式。</summary>
+    Private Shared Function ToXpsStyle(src As WordStyle) As XpsTextStyle
+        Return New XpsTextStyle With {
+            .FontFamily = src.FontName,
+            .Size = src.Size,
+            .Bold = src.Bold,
+            .Italic = src.Italic,
+            .ForeColor = "#" & src.ForeColor.TrimStart("#"c),
+            .BackColor = If(String.IsNullOrEmpty(src.BackColor), "", "#" & src.BackColor.TrimStart("#"c)),
+            .SpaceBefore = src.SpaceBefore,
+            .SpaceAfter = src.SpaceAfter,
+            .LineSpacing = src.LineSpacing,
+            .Indent = src.FirstLineIndent,
+            .Alignment = src.Alignment
+        }
     End Function
 
     ''' <summary>设置页面尺寸与四边页边距（twips）。</summary>
@@ -443,7 +524,13 @@ Public Class XpsDocument
 
         Select Case LCase(block.type)
             Case "heading", "h"
-                Call Heading(If(block.level >= 1 AndAlso block.level <= 6, block.level, 1), If(block.content, ""))
+                Dim lvl As Integer = If(block.level >= 1 AndAlso block.level <= 6, block.level, 1)
+
+                If lvl = 1 AndAlso _pageBreakBeforeH1 AndAlso _writtenBlocks > 0 Then
+                    Call PageBreak()
+                End If
+
+                Call Heading(lvl, If(block.content, ""))
             Case "paragraph", "p"
                 Call Paragraph(If(block.content, ""))
             Case "code"
@@ -484,6 +571,8 @@ Public Class XpsDocument
                     Call Paragraph(block.content)
                 End If
         End Select
+
+        _writtenBlocks += 1
     End Sub
 
     ' ========================================================================
@@ -503,7 +592,9 @@ Public Class XpsDocument
                                           _marginBottom / XpsSpec.TwipsPerPoint,
                                           _marginLeft / XpsSpec.TwipsPerPoint,
                                           _blocks, _headingStyles, _paragraphStyle,
-                                          _codeStyle, _quoteStyle, _titleStyle)
+                                          _codeStyle, _quoteStyle, _titleStyle,
+                                          _tableStyle, _tableTextStyle, _captionStyle,
+                                          _quoteBorderColor, _hrColor, _themeApplied)
         Dim pages As List(Of XpsPage) = engine.Layout()
         Dim meta As New XpsWriteMeta() With {
             .Author = Author,

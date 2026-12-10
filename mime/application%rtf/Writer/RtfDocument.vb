@@ -142,6 +142,7 @@ Public Class RtfDocument : Implements IDocumentWriter
     Private _tableTextStyle As WordStyle    ' 表格文字样式（Nothing 时回退正文样式）
     Private _captionStyle As WordStyle      ' 图注样式（Nothing 时使用内置默认样式）
     Private _pageBreakBeforeH1 As Boolean = False
+    Private _threeLineTable As Boolean = False
     Private _writtenBlocks As Integer = 0
 
     ' ==== 内容块队列 ====
@@ -266,6 +267,7 @@ Public Class RtfDocument : Implements IDocumentWriter
         End If
 
         _pageBreakBeforeH1 = theme.PageBreakBeforeHeading1
+        _threeLineTable = theme.UseThreeLineTable
 
         Return Me
     End Function
@@ -444,7 +446,7 @@ Public Class RtfDocument : Implements IDocumentWriter
     ''' <summary>写入等宽表格（交错数组形式）。</summary>
     Public Function Table(headers As String(), rows As String()(),
                           Optional alignments As String() = Nothing) As RtfDocument
-        Return AddTableBlock("equal", headers, rows, alignments, False, False)
+        Return AddTableBlock("equal", headers, rows, alignments, _threeLineTable, _threeLineTable)
     End Function
 
     ''' <summary>写入表格，按窗口宽度自适应。</summary>

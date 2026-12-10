@@ -19,6 +19,10 @@
     <ProjectReference Include="..\..\..\Microsoft.VisualBasic.Core\src\Core.vbproj" />
     <ProjectReference Include="..\..\application%json\JSON-netcore5.vbproj" />
     <ProjectReference Include="..\..\text%markdown\markdown.NET5.vbproj" />
+    <ProjectReference Include="..\..\text%html\html_netcore5.vbproj" />
+    <ProjectReference Include="..\..\application%pdf\Pdf.NET5.vbproj" />
+    <ProjectReference Include="..\..\application%rtf\RTF.vbproj" />
+    <ProjectReference Include="..\..\OXPS\OXPS.vbproj" />
     <ProjectReference Include="..\docx\WordDocument.vbproj" />
   </ItemGroup>
 

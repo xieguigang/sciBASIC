@@ -449,6 +449,7 @@ Public Class ThesisFormatting
         theme.Table = Table.Clone()
         theme.UseThreeLineTable = UseThreeLineTable
         theme.PageBreakBeforeHeading1 = True
+        theme.Css = theme.ToCss()
 
         Return theme
     End Function
@@ -458,7 +459,7 @@ Public Class ThesisFormatting
     ''' </summary>
     ''' <returns>CSS 文本。</returns>
     Public Overridable Function ToCss() As String
-        Return ToReportTheme().ToCss()
+        Return ToReportTheme().Css
     End Function
 
 End Class

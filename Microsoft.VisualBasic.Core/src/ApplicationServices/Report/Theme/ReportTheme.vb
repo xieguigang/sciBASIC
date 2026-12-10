@@ -265,11 +265,11 @@ Namespace ApplicationServices.Report
             Call AppendRule(css, "pre", CodeStyle,
                             extra:={
                                 "border: " & Pt(CodeBorderSize / 8.0) & " solid " & HexOf(CodeBorderColor),
-                                "border-radius: 0",
-                                "text-indent: 0pt"
+                                "border-radius: 0"
                             })
             Call AppendRule(css, "code", CodeStyle,
-                            extra:={"background-color: " & HexOf(CodeSpanBackColor)})
+                            extra:={"background-color: " & HexOf(CodeSpanBackColor)},
+                            skipProperties:={"background-color"})
             Call AppendRule(css, "blockquote", BlockquoteStyle,
                             extra:={
                                 "border: 0",
@@ -308,7 +308,8 @@ Namespace ApplicationServices.Report
                 Call tdExtra.Add("border: " & borderPt & " solid " & borderColor)
             End If
 
-            Call AppendRule(css, "th", tt, thExtra.ToArray)
+            Call AppendRule(css, "th", tt, thExtra.ToArray,
+                            skipProperties:={"background-color", "color", "font-weight"})
             Call AppendRule(css, "td", tt, tdExtra.ToArray)
             Call AppendRule(css, "tbody tr", Nothing,
                             extra:={"background-color: " & HexOrTransparent(Table.AltRowBackColor)})
@@ -342,17 +343,28 @@ Namespace ApplicationServices.Report
         End Function
 
         Private Shared Sub AppendRule(css As StringBuilder, selector As String, style As WordStyle,
-                                      Optional extra As String() = Nothing)
+                                      Optional extra As String() = Nothing,
+                                      Optional skipProperties As String() = Nothing)
             Call css.AppendLine(selector & " {")
 
             If style IsNot Nothing Then
                 Call css.AppendLine("  font-family: " & FontFamily(style) & ";")
                 Call css.AppendLine("  font-size: " & Pt(style.Size) & ";")
-                Call css.AppendLine("  font-weight: " & If(style.Bold, "bold", "normal") & ";")
+
+                If Not IsSkipped(skipProperties, "font-weight") Then
+                    Call css.AppendLine("  font-weight: " & If(style.Bold, "bold", "normal") & ";")
+                End If
+
                 Call css.AppendLine("  font-style: " & If(style.Italic, "italic", "normal") & ";")
                 Call css.AppendLine("  text-decoration: " & If(style.Underline, "underline", "none") & ";")
-                Call css.AppendLine("  color: " & HexOf(style.ForeColor) & ";")
-                Call css.AppendLine("  background-color: " & HexOrTransparent(style.BackColor) & ";")
+
+                If Not IsSkipped(skipProperties, "color") Then
+                    Call css.AppendLine("  color: " & HexOf(style.ForeColor) & ";")
+                End If
+                If Not IsSkipped(skipProperties, "background-color") Then
+                    Call css.AppendLine("  background-color: " & HexOrTransparent(style.BackColor) & ";")
+                End If
+
                 Call css.AppendLine("  text-align: " & style.Alignment & ";")
                 Call css.AppendLine("  line-height: " & Num(style.LineSpacing) & ";")
                 Call css.AppendLine("  margin-top: " & Pt(style.SpaceBefore) & ";")
@@ -368,6 +380,16 @@ Namespace ApplicationServices.Report
 
             Call css.AppendLine("}")
         End Sub
+
+        Private Shared Function IsSkipped(names As String(), name As String) As Boolean
+            If names Is Nothing Then Return False
+
+            For Each item As String In names
+                If String.Equals(item, name, StringComparison.OrdinalIgnoreCase) Then Return True
+            Next
+
+            Return False
+        End Function
 
         Private Shared Function FontFamily(style As WordStyle) As String
             Dim names As New List(Of String)

@@ -70,6 +70,7 @@
 Imports System.IO
 Imports System.Text
 Imports Microsoft.VisualBasic.ApplicationServices.Report
+Imports Microsoft.VisualBasic.Imaging.BitmapImage
 Imports Microsoft.VisualBasic.MIME.Office.WordDocument
 
 Module Program
@@ -79,9 +80,16 @@ Module Program
         Console.WriteLine("=== Word 文档生成模块 Demo ===")
         Console.WriteLine()
 
-        ' 创建输出目录
+        ' 创建输出目录（z: 不可写时回退到程序目录下的 output）
         Dim outDir As String = "z:/my-project/WordDocument/output"
-        If Not Directory.Exists(outDir) Then Directory.CreateDirectory(outDir)
+        Try
+            If Not Directory.Exists(outDir) Then Directory.CreateDirectory(outDir)
+        Catch ex As Exception
+            outDir = Path.Combine(AppContext.BaseDirectory, "output")
+            If Not Directory.Exists(outDir) Then Directory.CreateDirectory(outDir)
+        End Try
+
+        Console.WriteLine($"输出目录: {outDir}")
 
         ' 生成测试图片
         Console.WriteLine("[1] 生成测试图片...")
@@ -126,6 +134,13 @@ Module Program
         ' ================================================================
         Console.WriteLine("[6] 使用 WordRender 渲染报告块（套用 ThesisFormatting 主题）...")
         DemoWordRender(outDir)
+        Console.WriteLine()
+
+        ' ================================================================
+        ' Demo 6: 外部 CSS 样式主题（ThesisFormatting → CSS → 五种格式样张）
+        ' ================================================================
+        Console.WriteLine("[7] 外部 CSS 样式主题：生成 thesis.css 与 docx/html/pdf/rtf/xps 样张...")
+        CssThemeDemo.Run(outDir)
         Console.WriteLine()
 
         Console.WriteLine("=== Demo 完成 ===")

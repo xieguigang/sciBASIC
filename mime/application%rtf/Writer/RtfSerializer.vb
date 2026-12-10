@@ -532,6 +532,8 @@ Public Class RtfSerializer
     Private Sub WriteTableRow(cells As String(), widths As Integer(), alignments As String(), leftOffset As Integer,
                               isHeader As Boolean, threeLine As Boolean, altRow As Boolean, isLastRow As Boolean)
         Dim borderWidth As Integer = System.Math.Max(5, CInt(tableStyle.BorderSize * 2.5))
+        Dim outerWidth As Integer = System.Math.Max(5, CInt(tableStyle.ThreeLineOuterSize * 2.5))
+        Dim innerWidth As Integer = System.Math.Max(5, CInt(tableStyle.ThreeLineInnerSize * 2.5))
         Dim borderColor As Integer = colors.Lookup(tableStyle.BorderColor)
         Dim headerBack As Integer = colors.Lookup(tableStyle.HeaderBackColor)
         Dim altBack As Integer = colors.Lookup(tableStyle.AltRowBackColor)
@@ -553,9 +555,14 @@ Public Class RtfSerializer
         For j As Integer = 0 To widths.Length - 1
             boundary += widths(j)
 
-            If showTop Then Call AppendBorder(content, "\clbrdrt", borderWidth, borderColor)
+            If showTop Then Call AppendBorder(content, "\clbrdrt", If(threeLine, outerWidth, borderWidth), borderColor)
             If showSide Then Call AppendBorder(content, "\clbrdrl", borderWidth, borderColor)
-            If showBottom Then Call AppendBorder(content, "\clbrdrb", borderWidth, borderColor)
+            If showBottom Then
+                ' 三线表：表头下为细线，末行底部为粗线
+                Dim bottomWidth As Integer = If(threeLine AndAlso Not isLastRow, innerWidth, If(threeLine, outerWidth, borderWidth))
+
+                Call AppendBorder(content, "\clbrdrb", bottomWidth, borderColor)
+            End If
             If showSide Then Call AppendBorder(content, "\clbrdrr", borderWidth, borderColor)
 
             If cellBack > 0 Then Call content.Append("\clcbpat").Append(cellBack)
