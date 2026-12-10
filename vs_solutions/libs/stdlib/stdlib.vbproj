@@ -40,6 +40,7 @@
     <ProjectReference Include="..\..\..\Data_science\MachineLearning\MLDataStorage\MLDataStorage.vbproj" />
     <ProjectReference Include="..\..\..\Data_science\MachineLearning\MLDebugger\ML_debugger-netcore5.vbproj" />
     <ProjectReference Include="..\..\..\Data_science\MachineLearning\ML_SHAP\ML_SHAP.vbproj" />
+    <ProjectReference Include="..\..\..\Data_science\MachineLearning\PyTorch\PyTorch.vbproj" />
     <ProjectReference Include="..\..\..\Data_science\MachineLearning\RestrictedBoltzmannMachine\RestrictedBoltzmannMachine.vbproj" />
     <ProjectReference Include="..\..\..\Data_science\MachineLearning\SNN\SNN.vbproj" />
     <ProjectReference Include="..\..\..\Data_science\MachineLearning\TensorFlow\TensorFlow.vbproj" />
