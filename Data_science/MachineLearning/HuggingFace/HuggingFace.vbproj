@@ -4,6 +4,29 @@
     <RootNamespace>Microsoft.VisualBasic.MachineLearning.DataStorage.HuggingFace</RootNamespace>
     <TargetFramework>net10.0</TargetFramework>
     <AssemblyName>Microsoft.VisualBasic.MachineLearning.DataStorage.HuggingFace</AssemblyName>
+    <Version>10.8.9840.27444</Version>
+    <AssemblyVersion>1.0.9840.27444</AssemblyVersion>
+    <Configurations>Debug;Release;nuget_release</Configurations>
+    <Platforms>AnyCPU;x64</Platforms>
+    <Title>Hugging Face Hub Client and SafeTensors Model Weight Reader</Title>
+    <Description>Hugging Face model repository support for sciBASIC#: a read-only Hub client that lists, downloads and caches repository files and whole snapshots, safetensors header and file readers with sharded weight indexes, adapters that expose legacy pytorch_model.bin and ONNX initializer weights through one unified weight store, and a model facade that loads config.json and tokenizer.json metadata.</Description>
+    <AssemblyTitle>Microsoft.VisualBasic.MachineLearning.DataStorage.HuggingFace</AssemblyTitle>
+    <Authors>xieguigang &lt;I@xieguigang.me&gt;</Authors>
+    <Company>sciBASIC.NET Foundation</Company>
+    <Copyright>Copyright (c) sciBASIC.NET Foundation</Copyright>
+    <PackageProjectUrl>http://scibasic.net/</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/xieguigang/sciBASIC</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageTags>scibasic;huggingface;safetensors;model-weights;hub-client;tokenizer;deep-learning</PackageTags>
+    <PackageReleaseNotes>New package: the Hugging Face Hub read-only client with download, snapshot and caching support, the safetensors header and file readers, the sharded weight index and the model weight store with pytorch_model.bin and ONNX adapters.</PackageReleaseNotes>
+    <PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>
+    <PackageIcon>logo-knot.png</PackageIcon>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='nuget_release|x64'">
+    <PlatformTarget>x64</PlatformTarget>
+    <OutputPath>../../../.nuget/</OutputPath>
   </PropertyGroup>
 
   <ItemGroup>
@@ -11,6 +34,14 @@
     <EmbeddedResource Remove="test\**" />
     <None Remove="test\**" />
     <EmbeddedResource Include="readme.md" />
+    <None Include="..\..\..\vs_solutions\logo-knot.png">
+      <Pack>True</Pack>
+      <PackagePath>\</PackagePath>
+    </None>
+    <None Include="README.md">
+      <Pack>True</Pack>
+      <PackagePath>\</PackagePath>
+    </None>
   </ItemGroup>
 
   <ItemGroup>

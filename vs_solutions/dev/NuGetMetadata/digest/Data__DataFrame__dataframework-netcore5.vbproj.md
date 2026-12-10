@@ -3,7 +3,7 @@
 - RootNamespace : Microsoft.VisualBasic.Data.Framework
 - AssemblyName  : Microsoft.VisualBasic.Data.Framework
 - TargetFramework: net10.0
-- Source files  : 75
+- Source files  : 76
 - Existing Title: Tabular Data Frame and CSV/ARFF Storage Provider Framework
 - Existing Desc : A tabular data framework for sciBASIC#: R-style DataFrame and DataSet objects, streaming CSV and ARFF readers and writers, reflection-based storage providers that map .NET classes to table rows and columns, and LINQ-style streams for querying ultra-large datasets.
 - Existing Tags : scibasic;dataframe;csv;arff;storage-provider;tabular-data
@@ -13,7 +13,7 @@
 - DataSetExtensions.Excel  [files: 3]
 - IO  [files: 9]
 - IO.ArffFile  [files: 3]
-- IO.CSVFile  [files: 7]
+- IO.CSVFile  [files: 8]
 - IO.Linq  [files: 5]
 - StorageProvider  [files: 4]
 - StorageProvider.ComponentModels  [files: 11]
@@ -55,6 +55,7 @@
 - Module NamespaceDoc (IO\ARFFText\NamespaceDoc.vb) - ARFF (WEKA attribute-relation file format) reader and writer.
 - Module FileLoader (IO\CSVText\CSVFile\FileLoader.vb) - Wrapper module for read csv/tsv file
 - Module NamespaceDoc (IO\CSVText\CSVFile\NamespaceDoc.vb) - The CSV file loader and row tokenizer: header parsing, row iteration, field tokenization and streaming CSV reading.
+- Module RFC4180CsvTokenizer (IO\CSVText\CSVFile\RFC4180CsvTokenizer.vb)
 - Module RowHelpers (IO\CSVText\CSVFile\RowHelpers.vb)
 - Class RowIterator (IO\CSVText\CSVFile\RowIterator.vb)
 - Class RowTokenizer (IO\CSVText\CSVFile\RowTokenizer.vb) - Parse the csv row by char scanning
@@ -159,7 +160,7 @@
 - Public Function as_dataframe(table As File) As DataFrame
 - Public Function as_dataframe(Of T As Class)(list As IEnumerable(Of T),
 - Public Function StreamToFrame(source As Object(), typeDef As Type,
-- ... and 625 more
+- ... and 627 more
 
 ## Imports
 - any = Microsoft.VisualBasic.Scripting
@@ -223,6 +224,7 @@
 - IO\ARFFText\NamespaceDoc.vb
 - IO\CSVText\CSVFile\FileLoader.vb
 - IO\CSVText\CSVFile\NamespaceDoc.vb
+- IO\CSVText\CSVFile\RFC4180CsvTokenizer.vb
 - IO\CSVText\CSVFile\RowHelpers.vb
 - IO\CSVText\CSVFile\RowIterator.vb
 - IO\CSVText\CSVFile\RowTokenizer.vb

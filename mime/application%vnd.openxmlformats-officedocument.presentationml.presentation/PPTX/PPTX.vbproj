@@ -4,6 +4,29 @@
     <RootNamespace>Microsoft.VisualBasic.MIME.Office.PPTX</RootNamespace>
     <TargetFramework>net10.0</TargetFramework>
     <AssemblyName>Microsoft.VisualBasic.MIME.Office.PPTX</AssemblyName>
+    <Version>10.8.9840.27444</Version>
+    <AssemblyVersion>1.0.9840.27444</AssemblyVersion>
+    <Configurations>Debug;Release;nuget_release</Configurations>
+    <Platforms>AnyCPU;x64</Platforms>
+    <Title>PowerPoint Presentation Writer with DrawingML Page Graphics</Title>
+    <Description>Creates .pptx presentation documents for sciBASIC#: a GDI+ like page graphics object that accumulates shapes, text, images and tables as DrawingML elements, an EMU based unit, colour and style conversion toolkit, and an OPC/ZIP packager that serialises the presentation parts as an OOXML package.</Description>
+    <AssemblyTitle>Microsoft.VisualBasic.MIME.Office.PPTX</AssemblyTitle>
+    <Authors>xieguigang &lt;I@xieguigang.me&gt;</Authors>
+    <Company>sciBASIC.NET Foundation</Company>
+    <Copyright>Copyright (c) sciBASIC.NET Foundation</Copyright>
+    <PackageProjectUrl>http://scibasic.net/</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/xieguigang/sciBASIC</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageTags>scibasic;pptx;ooxml;presentationml;drawingml;office-document</PackageTags>
+    <PackageReleaseNotes>New package: DrawingML page graphics with shape, text, image and table elements plus EMU unit conversion, and an OOXML packager that exports complete .pptx presentation documents.</PackageReleaseNotes>
+    <PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>
+    <PackageIcon>logo-knot.png</PackageIcon>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='nuget_release|x64'">
+    <PlatformTarget>x64</PlatformTarget>
+    <OutputPath>../../../.nuget/</OutputPath>
   </PropertyGroup>
 
   <ItemGroup>
@@ -11,6 +34,14 @@
     <ProjectReference Include="..\..\..\gr\Microsoft.VisualBasic.Imaging\imaging.NET5.vbproj" />
     <ProjectReference Include="..\..\..\Microsoft.VisualBasic.Core\src\Core.vbproj" />
     <ProjectReference Include="..\..\text%html\html_netcore5.vbproj" />
+    <None Include="..\..\..\vs_solutions\logo-knot.png">
+      <Pack>True</Pack>
+      <PackagePath>\</PackagePath>
+    </None>
+    <None Include="README.md">
+      <Pack>True</Pack>
+      <PackagePath>\</PackagePath>
+    </None>
   </ItemGroup>
 
 </Project>

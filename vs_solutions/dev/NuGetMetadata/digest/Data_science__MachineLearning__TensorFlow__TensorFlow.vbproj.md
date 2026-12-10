@@ -3,13 +3,13 @@
 - RootNamespace : Microsoft.VisualBasic.MachineLearning.TensorFlow
 - AssemblyName  : Microsoft.VisualBasic.MachineLearning.TensorFlow
 - TargetFramework: net10.0
-- Source files  : 27
+- Source files  : 28
 - Existing Title: Pure VB.NET Tensor Engine with NumPy API and Pluggable Compute Backend
 - Existing Desc : A self-contained tensor computation engine for sciBASIC#: managed double, float32 and half precision tensors with a NumPy-style API, TensorFlow-style nn activations and losses, mixed precision policies and diagnostics, plus pluggable SIMD and CUDA CPU/GPU backends with convolution, matmul and sparse SpMM operators.
 - Existing Tags : scibasic;tensor;ndarray;simd;fp16;mixed-precision;deep-learning;matmul
 
 ## Namespaces
-- Compute  [files: 15]
+- Compute  [files: 16]
 - MixedPrecisionBench  [files: 5]
 - NumPy  [files: 2]
 
@@ -21,6 +21,7 @@
 - Module ResidencyCases (_mixedprecision\ResidencyCases.vb)
 - Module UpperLayerParity (_mixedprecision\UpperLayerParity.vb)
 - Module CellActivation (Compute\CellActivation.vb) - 批量细胞管线融合算子使用的激活函数编码。 融合算子（<see cref="ITensorCompute.LtcRk4Batch"/> / <see cref="ITensorCompute.GraphLayerBatch"/>） 的签名一律使用 <c>Integer</c> 编码而不是委托或字符串：
+- Module FlatGemm (Compute\FlatGemm.vb) - <para> 两种布局： <list type="bullet">
 - Interface ITensorCompute (Compute\ITensorCompute.vb) - 张量计算后端契约。 形状校验、广播等“语义边界”仍然由 <see cref="Tensor"/> 层负责， 后端只需要实现纯粹的数值计算。后端应当是**无状态**（或线程安全）的，
 - Interface ITensorComputeF (Compute\ITensorComputeF.vb) - 单精度张量计算后端契约。 形状校验、广播等"语义边界"仍然由 <see cref="TensorF"/> 层负责， 后端只需要实现纯粹的数值计算。后端应当是**无状态**（或线程安全）的，
 - Interface ITensorComputeH (Compute\ITensorComputeH.vb) - 半精度张量计算后端契约。 形状校验、广播等"语义边界"仍然由 <see cref="TensorH"/> 层负责， 后端只需要实现纯粹的数值计算。后端应当是**无状态**（或线程安全）的，
@@ -66,6 +67,10 @@
 - Public Const Sigmoid As Integer = 2
 - Public Const ReLU As Integer = 3
 - Public Function Apply(x As Double, code As Integer) As Double
+- Public Const ParallelThreshold As Long = 131072
+- Public Sub MatMulTransposed(x As Double(), ldx As Integer,
+- Public Sub MatMul(x As Double(), ldx As Integer,
+- Public Sub AddRowVector(y As Double(), ldy As Integer,
 - Public ReadOnly Property Ratio As Double
 - Public Overrides Function ToString() As String
 - Public Property Enabled As Boolean = True
@@ -102,11 +107,7 @@
 - Public Overrides Function Subtract(a As Tensor, b As Tensor) As Tensor
 - Public Overrides Function Multiply(a As Tensor, b As Tensor) As Tensor
 - Public Overrides Function Divide(a As Tensor, b As Tensor) As Tensor
-- Public Overrides Function Maximum(a As Tensor, b As Tensor) As Tensor
-- Public Overrides Function Minimum(a As Tensor, b As Tensor) As Tensor
-- Public Overrides Function Exp(t As Tensor) As Tensor
-- Public Overrides Function Log(t As Tensor) As Tensor
-- ... and 570 more
+- ... and 574 more
 
 ## Imports
 - gpu = Microsoft.VisualBasic.Computing.ILCuda.GPUTensor
@@ -122,8 +123,10 @@
 - std = System.Math
 - System.Collections.Concurrent
 - System.Diagnostics
+- System.Numerics
 - System.Text
 - System.Threading
+- System.Threading.Tasks
 - tf = Microsoft.VisualBasic.MachineLearning.TensorFlow
 - tfCompute = Microsoft.VisualBasic.MachineLearning.TensorFlow.Compute
 - tpl = System.Threading.Tasks
@@ -135,6 +138,7 @@
 - _mixedprecision\ResidencyCases.vb
 - _mixedprecision\UpperLayerParity.vb
 - Compute\CellActivation.vb
+- Compute\FlatGemm.vb
 - Compute\ITensorCompute.vb
 - Compute\ITensorComputeF.vb
 - Compute\ITensorComputeH.vb

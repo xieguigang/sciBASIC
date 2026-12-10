@@ -21,8 +21,13 @@ import Microsoft.VisualBasic.Computing.JSCuda as jscuda from '../../../../.nuget
 //      ctx.i / ctx.j are the indices, ctx.dot[k] is a buffer cell
 // ============================================================================
 
-const rows = 512;
-const cols = 512;
+// The CPU reference implementation below is ordinary JavaScript executed by the
+// interpreter: for a n x n matrix it needs 2 * n^3 arithmetic steps. The vbs
+// version uses 512 x 512 (its reference is compiled IL), but here that would
+// mean ~270 million interpreted steps, so the njs version verifies the GPU on a
+// smaller matrix — the cuda api usage itself is identical.
+const rows = 96;
+const cols = 96;
 const seed = 42;
 const previewSize = 6;
 

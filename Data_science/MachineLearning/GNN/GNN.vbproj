@@ -10,8 +10,8 @@
     <Platforms>AnyCPU;x64</Platforms>
     <AssemblyName>Microsoft.VisualBasic.DeepLearning.GNN</AssemblyName>
     <RootNamespace>Microsoft.VisualBasic.DeepLearning.GNN</RootNamespace>
-    <Version>10.8.9818.14504</Version>
-    <AssemblyVersion>1.0.9818.14504</AssemblyVersion>
+    <Version>10.8.9840.27444</Version>
+    <AssemblyVersion>1.0.9840.27444</AssemblyVersion>
     <Configurations>nuget_release;Rsharp_app_release;Debug;Release</Configurations>
     <Title>Graph Neural Networks: GCN, GAT and Recurrent Temporal Graph Layers</Title>
     <Description>Graph neural network library for sciBASIC#, providing GCN and graph-attention layers, GRU and RNN recurrent graph layers, temporal graph snapshots, and graph classification models with SGD and Adam training.</Description>
@@ -20,7 +20,7 @@
     <Company>sciBASIC.NET Foundation</Company>
     <Copyright>Copyright (c) sciBASIC.NET Foundation</Copyright>
     <PackageTags>scibasic;graph-neural-network;gcn;graph-attention;temporal-graph</PackageTags>
-    <PackageReleaseNotes>This cycle: Implemented the GCN network model; Enable optimization.</PackageReleaseNotes>
+    <PackageReleaseNotes>Package maintenance release: build and packaging configuration updates only, no functional changes in this cycle.</PackageReleaseNotes>
     <PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>
     <PackageIcon>logo-knot.png</PackageIcon>
     <PackageProjectUrl>http://scibasic.net/</PackageProjectUrl>

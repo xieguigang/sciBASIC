@@ -18,8 +18,8 @@
     <DocumentationFile>Microsoft.VisualBasic.Data.Storage.xml</DocumentationFile>
     <IncludeSymbols>True</IncludeSymbols>
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
-    <Version>10.8.9818.14504</Version>
-    <AssemblyVersion>1.0.9818.14504</AssemblyVersion>
+    <Version>10.8.9840.27444</Version>
+    <AssemblyVersion>1.0.9840.27444</AssemblyVersion>
     <Title>Tabular Frame Serialization with SAS XPORT and ASN.1 Readers</Title>
     <Description>Reads SAS XPORT (XPT) transport files and ASN.1 encoded byte streams, and provides a binary frame reader/writer that persists sciBASIC# DataFrame objects with a typed column schema into a single seekable file.</Description>
     <AssemblyTitle>Microsoft.VisualBasic.Data.Storage</AssemblyTitle>
@@ -27,7 +27,7 @@
     <Company>sciBASIC.NET Foundation</Company>
     <Copyright>Copyright (c) sciBASIC.NET Foundation</Copyright>
     <PackageTags>scibasic;data-storage;sas-xport;asn1;dataframe;binary-serialization</PackageTags>
-    <PackageReleaseNotes>This cycle: Fixed the namespace sort; Enable optimization; Upgrade of the nuget package version number.</PackageReleaseNotes>
+    <PackageReleaseNotes>This cycle: Reworked the NumPy .npy reader and added an array pool regression test; Fixed the XPT reader utilities.</PackageReleaseNotes>
     <PackageIcon>logo-knot.png</PackageIcon>
     <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>

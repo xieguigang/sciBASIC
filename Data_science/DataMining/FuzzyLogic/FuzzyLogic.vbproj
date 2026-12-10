@@ -4,12 +4,12 @@
     <RootNamespace>Microsoft.VisualBasic.DataMining.FuzzyLogic</RootNamespace>
     <TargetFramework>net10.0</TargetFramework>
     <AssemblyName>Microsoft.VisualBasic.DataMining.FuzzyLogic</AssemblyName>
-    <Version>10.8.9818.14504</Version>
-    <AssemblyVersion>1.0.9818.14504</AssemblyVersion>
+    <Version>10.8.9840.27444</Version>
+    <AssemblyVersion>1.0.9840.27444</AssemblyVersion>
     <Configurations>Debug;Release;Rsharp_app_release;mzkit_win32;gcmodeller_desktop;PlantMAT;nuget_release</Configurations>
     <Platforms>AnyCPU;x64</Platforms>
     <Title>Fuzzy Logic and Boolean Network Inference Toolkit</Title>
-    <Description>A managed fuzzy inference library for sciBASIC# covering Mamdani and Takagi-Sugeno rule engines, fuzzy cognitive maps, Boolean and probabilistic Boolean networks, hybrid models, and SIMD plus parallel execution paths for large rule sets.</Description>
+    <Description>A managed fuzzy inference library for sciBASIC# covering Mamdani and Takagi-Sugeno rule engines, fuzzy cognitive maps, Boolean and probabilistic Boolean networks, hybrid models with a fuzzy causal bridge for gene network data fitting, and SIMD plus parallel execution paths for large rule sets.</Description>
     <AssemblyTitle>Microsoft.VisualBasic.DataMining.FuzzyLogic</AssemblyTitle>
     <Authors>xieguigang &lt;I@xieguigang.me&gt;</Authors>
     <Company>sciBASIC.NET Foundation</Company>
@@ -17,8 +17,8 @@
     <PackageProjectUrl>http://scibasic.net/</PackageProjectUrl>
     <RepositoryUrl>https://github.com/xieguigang/sciBASIC</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
-    <PackageTags>scibasic;fuzzy-logic;boolean-network;fcm;mamdani;takagi-sugeno;simd</PackageTags>
-    <PackageReleaseNotes>This cycle: Removed unused components; Implemented the multiple model hybrid; Implemented the data set model.</PackageReleaseNotes>
+    <PackageTags>scibasic;fuzzy-logic;boolean-network;fcm;mamdani;takagi-sugeno;gene-network;simd</PackageTags>
+    <PackageReleaseNotes>This cycle: Added the fuzzy causal bridge that couples the fuzzy inference models with the Boolean network and FCM hybrids; Added the TSK activation mapper interface and improved the gene network data fitting code.</PackageReleaseNotes>
     <PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>
     <PackageIcon>logo-knot.png</PackageIcon>
     <PackageReadmeFile>README.md</PackageReadmeFile>

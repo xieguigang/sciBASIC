@@ -147,7 +147,7 @@
 - Public Property ShowTrackNames As Boolean = True
 - Public Property Fill As Boolean = False
 - Public Property HighlightColor As Color = Color.FromArgb(40, 100, 180)
-- Public Sub New(width As Integer, height As Integer, Optional theme As PlotTheme = Nothing, Optional driver As Microsoft.VisualBasic.Imaging.Driver.Dri…
+- Public Sub New(width As Integer, height As Integer, Optional theme As PlotTheme = Nothing, Optional driver As Drivers = Drivers.Default)
 - Public Sub New(g As IGraphics, Optional theme As PlotTheme = Nothing)
 - Protected Overrides Sub PlotInternal(ByRef g As IGraphics, canvas As GraphicsRegion)
 - Public Property Name As String = ""

@@ -35,6 +35,7 @@
 - Public Function AddToc(md As String, Optional numbering As Boolean = False, Optional autoSave As Boolean = False) As String
 - Public Function Parse(markdown As String) As List(Of Block)
 - Public Function Parse(markdown As String) As String
+- Public Property FormulaRenderer As IFormulaRenderer
 - Public Sub SetImageUrlRouter(router As Func(Of String, String))
 - Public Function Transform(markdown As String) As String
 - Public Function ParseBlocks(markdown As String) As List(Of Block)
@@ -83,8 +84,7 @@
 - Public MustOverride Function AnchorLink(url As String, text As String, title As String) As String
 - Public MustOverride Function BlockQuote(text As String) As String
 - Public MustOverride Function List(items As IEnumerable(Of String), orderList As Boolean, Optional startNumber As Integer = 1) As String
-- Public MustOverride Function Table(head() As String, rows As IEnumerable(Of String()), Optional align() As String = Nothing) As String
-- ... and 22 more
+- ... and 25 more
 
 ## Imports
 - ASCII = Microsoft.VisualBasic.Text.ASCII

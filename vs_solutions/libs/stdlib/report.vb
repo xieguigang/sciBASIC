@@ -112,7 +112,8 @@ Public Module report
 
         Dim headers As New List(Of String) From {""}
         Call headers.AddRange(source.featureNames)
-        Call headers.AddRange(source.labelNames.Select(Function(name) "label:" & name))
+        ' a table may carry no label column at all (e.g. a feature selection result)
+        Call headers.AddRange(If(source.labelNames, New String() {}).Select(Function(name) "label:" & name))
 
         Dim rows(n - 1)() As String
 

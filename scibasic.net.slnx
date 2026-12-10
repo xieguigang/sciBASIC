@@ -402,6 +402,12 @@
       <BuildType Solution="Yilia-Release_x64|*" Project="Release" />
       <Platform Solution="*|x64" Project="x64" />
     </Project>
+    <Project Path="Data/BinaryData/Parquet/Parquet.vbproj">
+      <Platform Solution="*|x64" Project="x64" />
+    </Project>
+    <Project Path="Data/BinaryData/Protobuf/Protobuf.vbproj">
+      <Platform Solution="*|x64" Project="x64" />
+    </Project>
     <Project Path="Data/BinaryData/SQLite3/SQLite3.vbproj">
       <BuildType Solution="Biodeep|Any CPU" Project="Debug" />
       <BuildType Solution="Biodeep|ARM32" Project="Rsharp_app_release" />
@@ -440,12 +446,6 @@
       <BuildType Solution="Publish|*" Project="nuget_release" />
       <BuildType Solution="RsharpDev|*" Project="Rsharp_app_release" />
       <BuildType Solution="Yilia-Release_x64|*" Project="Release" />
-      <Platform Solution="*|x64" Project="x64" />
-    </Project>
-    <Project Path="Data/BinaryData/Parquet/Parquet.vbproj">
-      <Platform Solution="*|x64" Project="x64" />
-    </Project>
-    <Project Path="Data/BinaryData/Protobuf/Protobuf.vbproj">
       <Platform Solution="*|x64" Project="x64" />
     </Project>
     <Project Path="Data/DataFrame.Extensions/DataFramework.Extensions-netcore5.vbproj">
@@ -1066,6 +1066,9 @@
       <Platform Solution="Rsharp_app_release|x64" Project="x64" />
       <Platform Solution="Yilia-Release_x64|x64" Project="x64" />
     </Project>
+    <Project Path="Data_science/DirectML/DirectML.vbproj">
+      <Platform Solution="*|x64" Project="x64" />
+    </Project>
     <Project Path="Data_science/MachineLearning/DeepLearning/DeepLearning.NET6.vbproj">
       <BuildType Solution="Biodeep|Any CPU" Project="Debug" />
       <BuildType Solution="Biodeep|ARM32" Project="Rsharp_app_release" />
@@ -1100,6 +1103,9 @@
       <BuildType Solution="Publish|*" Project="nuget_release" />
       <BuildType Solution="RsharpDev|*" Project="Rsharp_app_release" />
       <BuildType Solution="Yilia-Release_x64|*" Project="Release" />
+      <Platform Solution="*|x64" Project="x64" />
+    </Project>
+    <Project Path="Data_science/MachineLearning/HuggingFace/HuggingFace.vbproj">
       <Platform Solution="*|x64" Project="x64" />
     </Project>
     <Project Path="Data_science/MachineLearning/MachineLearning.Data.Extensions/MachineLearning.Data.Extensions.vbproj">
@@ -1251,10 +1257,13 @@
     <Project Path="Data_science/MachineLearning/ML_SHAP/ML_SHAP.vbproj">
       <Platform Solution="*|x64" Project="x64" />
     </Project>
-    <Project Path="Data_science/MachineLearning/SNN/SNN.vbproj">
+    <Project Path="Data_science/MachineLearning/ONNX/ONNX.vbproj">
       <Platform Solution="*|x64" Project="x64" />
     </Project>
-    <Project Path="Data_science/DirectML/DirectML.vbproj">
+    <Project Path="Data_science/MachineLearning/PyTorch/PyTorch.vbproj">
+      <Platform Solution="*|x64" Project="x64" />
+    </Project>
+    <Project Path="Data_science/MachineLearning/SNN/SNN.vbproj">
       <Platform Solution="*|x64" Project="x64" />
     </Project>
     <Project Path="Data_science/MachineLearning/TensorFlow/TensorFlow.vbproj">
@@ -1515,7 +1524,9 @@
       <BuildType Solution="mzkit_win32|*" Project="Release" />
       <BuildType Solution="mzkit|*" Project="Debug" />
       <BuildType Solution="NPSearch|*" Project="Debug" />
-      <BuildType Solution="nuget_release|*" Project="Release" />
+      <BuildType Solution="nuget_release|Any CPU" Project="Release" />
+      <BuildType Solution="nuget_release|ARM32" Project="Release" />
+      <BuildType Solution="nuget_release|x86" Project="Release" />
       <BuildType Solution="PlantMAT|*" Project="Release" />
       <BuildType Solution="Publish|*" Project="Release" />
       <BuildType Solution="RsharpDev|*" Project="Debug" />
@@ -1525,6 +1536,9 @@
       <Platform Solution="nuget_release|x64" Project="x64" />
     </Project>
     <Project Path="Data_science/MachineVision/GaussianSplatting3D/GaussianSplatting/GaussianSplatting.vbproj">
+      <Platform Solution="*|x64" Project="x64" />
+    </Project>
+    <Project Path="Data_science/MachineVision/RasterGene/RasterGene.vbproj">
       <Platform Solution="*|x64" Project="x64" />
     </Project>
     <Project Path="Data_science/MachineVision/UNet/UNet.vbproj">
@@ -1589,13 +1603,13 @@
     <Project Path="Data_science/MachineLearning/CellularAutomaton/CellularAutomaton.vbproj">
       <Platform Solution="*|x64" Project="x64" />
     </Project>
-    <Project Path="Data_science/MachineLearning/GNN/GNN.vbproj">
-      <Platform Solution="*|x64" Project="x64" />
-    </Project>
     <Project Path="Data_science/MachineLearning/GCN/GCN.vbproj">
       <Platform Solution="*|x64" Project="x64" />
     </Project>
     <Project Path="Data_science/MachineLearning/GLMNet/GLMNet.vbproj">
+      <Platform Solution="*|x64" Project="x64" />
+    </Project>
+    <Project Path="Data_science/MachineLearning/GNN/GNN.vbproj">
       <Platform Solution="*|x64" Project="x64" />
     </Project>
     <Project Path="Data_science/MachineLearning/LNN/LNN.vbproj">
@@ -1985,7 +1999,9 @@
       <BuildType Solution="mzkit_win32|*" Project="Release" />
       <BuildType Solution="mzkit|*" Project="Debug" />
       <BuildType Solution="NPSearch|*" Project="Debug" />
-      <BuildType Solution="nuget_release|*" Project="Release" />
+      <BuildType Solution="nuget_release|Any CPU" Project="Release" />
+      <BuildType Solution="nuget_release|ARM32" Project="Release" />
+      <BuildType Solution="nuget_release|x86" Project="Release" />
       <BuildType Solution="PlantMAT|*" Project="Release" />
       <BuildType Solution="Publish|*" Project="Release" />
       <BuildType Solution="RsharpDev|*" Project="Debug" />
@@ -2230,6 +2246,9 @@
       <Platform Solution="*|x64" Project="x64" />
     </Project>
     <Project Path="mime/application%rtf/RTF.vbproj">
+      <Platform Solution="*|x64" Project="x64" />
+    </Project>
+    <Project Path="mime/application%vnd.openxmlformats-officedocument.presentationml.presentation/PPTX/PPTX.vbproj">
       <Platform Solution="*|x64" Project="x64" />
     </Project>
     <Project Path="mime/application%vnd.openxmlformats-officedocument.spreadsheetml.sheet/Excel/xlsx-netcore5.vbproj">
@@ -2660,29 +2679,6 @@
       <BuildType Solution="Yilia-Release_x64|*" Project="Rsharp_app_release" />
       <Platform Solution="*|x64" Project="x64" />
     </Project>
-    <Project Path="vs_solutions/JavaScript/LiteJs.vbproj">
-      <BuildType Solution="Biodeep|*" Project="Release" />
-      <BuildType Solution="Biostack|*" Project="Release" />
-      <BuildType Solution="CFD_win32|*" Project="Release" />
-      <BuildType Solution="Docker|*" Project="Release" />
-      <BuildType Solution="GCModeller(Release_X64)|*" Project="Release" />
-      <BuildType Solution="GCModeller(UNIX-Release_X64)|*" Project="Release" />
-      <BuildType Solution="gcmodeller_desktop|*" Project="Release" />
-      <BuildType Solution="installer_x64|*" Project="Debug" />
-      <BuildType Solution="LipidSearch|*" Project="Debug" />
-      <BuildType Solution="mzkit_win32|*" Project="Release" />
-      <BuildType Solution="mzkit|*" Project="Debug" />
-      <BuildType Solution="NPSearch|*" Project="Debug" />
-      <BuildType Solution="nuget_release|Any CPU" Project="Release" />
-      <BuildType Solution="nuget_release|ARM32" Project="Release" />
-      <BuildType Solution="nuget_release|x86" Project="Release" />
-      <BuildType Solution="PlantMAT|*" Project="Release" />
-      <BuildType Solution="Publish|*" Project="Release" />
-      <BuildType Solution="RsharpDev|*" Project="Debug" />
-      <BuildType Solution="Rsharp_app_release|*" Project="Release" />
-      <BuildType Solution="Yilia-Release_x64|*" Project="Release" />
-      <Platform Solution="*|x64" Project="x64" />
-    </Project>
     <Project Path="www/Microsoft.VisualBasic.Webservices.Bing/Bing.NET5.vbproj">
       <Platform Solution="*|x64" Project="x64" />
     </Project>
@@ -2885,6 +2881,54 @@
       <BuildType Solution="Publish|x64" Project="Rsharp_app_release" />
       <BuildType Solution="Publish|x86" Project="nuget_release" />
       <BuildType Solution="RsharpDev|*" Project="Rsharp_app_release" />
+      <BuildType Solution="Yilia-Release_x64|*" Project="Release" />
+      <Platform Solution="*|x64" Project="x64" />
+    </Project>
+  </Folder>
+  <Folder Name="/scripts/">
+    <Project Path="vs_solutions/JavaScript/LiteJs.vbproj">
+      <BuildType Solution="Biodeep|*" Project="Release" />
+      <BuildType Solution="Biostack|*" Project="Release" />
+      <BuildType Solution="CFD_win32|*" Project="Release" />
+      <BuildType Solution="Docker|*" Project="Release" />
+      <BuildType Solution="GCModeller(Release_X64)|*" Project="Release" />
+      <BuildType Solution="GCModeller(UNIX-Release_X64)|*" Project="Release" />
+      <BuildType Solution="gcmodeller_desktop|*" Project="Release" />
+      <BuildType Solution="installer_x64|*" Project="Debug" />
+      <BuildType Solution="LipidSearch|*" Project="Debug" />
+      <BuildType Solution="mzkit_win32|*" Project="Release" />
+      <BuildType Solution="mzkit|*" Project="Debug" />
+      <BuildType Solution="NPSearch|*" Project="Debug" />
+      <BuildType Solution="nuget_release|Any CPU" Project="Release" />
+      <BuildType Solution="nuget_release|ARM32" Project="Release" />
+      <BuildType Solution="nuget_release|x86" Project="Release" />
+      <BuildType Solution="PlantMAT|*" Project="Release" />
+      <BuildType Solution="Publish|*" Project="Release" />
+      <BuildType Solution="RsharpDev|*" Project="Debug" />
+      <BuildType Solution="Rsharp_app_release|*" Project="Release" />
+      <BuildType Solution="Yilia-Release_x64|*" Project="Release" />
+      <Platform Solution="*|x64" Project="x64" />
+    </Project>
+    <Project Path="vs_solutions/Lua/Lua.vbproj">
+      <BuildType Solution="Biodeep|*" Project="Release" />
+      <BuildType Solution="Biostack|*" Project="Release" />
+      <BuildType Solution="CFD_win32|*" Project="Release" />
+      <BuildType Solution="Docker|*" Project="Release" />
+      <BuildType Solution="GCModeller(Release_X64)|*" Project="Release" />
+      <BuildType Solution="GCModeller(UNIX-Release_X64)|*" Project="Release" />
+      <BuildType Solution="gcmodeller_desktop|*" Project="Release" />
+      <BuildType Solution="installer_x64|*" Project="Debug" />
+      <BuildType Solution="LipidSearch|*" Project="Debug" />
+      <BuildType Solution="mzkit_win32|*" Project="Release" />
+      <BuildType Solution="mzkit|*" Project="Debug" />
+      <BuildType Solution="NPSearch|*" Project="Debug" />
+      <BuildType Solution="nuget_release|Any CPU" Project="Release" />
+      <BuildType Solution="nuget_release|ARM32" Project="Release" />
+      <BuildType Solution="nuget_release|x86" Project="Release" />
+      <BuildType Solution="PlantMAT|*" Project="Release" />
+      <BuildType Solution="Publish|*" Project="Release" />
+      <BuildType Solution="RsharpDev|*" Project="Debug" />
+      <BuildType Solution="Rsharp_app_release|*" Project="Release" />
       <BuildType Solution="Yilia-Release_x64|*" Project="Release" />
       <Platform Solution="*|x64" Project="x64" />
     </Project>
@@ -3125,6 +3169,27 @@
     <Platform Solution="installer_x64|x86" Project="x86" />
     <Platform Solution="Publish|x86" Project="x86" />
     <Platform Solution="Yilia-Release_x64|x86" Project="x86" />
+  </Project>
+  <Project Path="vs_solutions/LuaShell/LuaShell.vbproj">
+    <BuildType Solution="Biodeep|*" Project="Release" />
+    <BuildType Solution="Biostack|*" Project="Release" />
+    <BuildType Solution="CFD_win32|*" Project="Release" />
+    <BuildType Solution="Docker|*" Project="Release" />
+    <BuildType Solution="GCModeller(Release_X64)|*" Project="Release" />
+    <BuildType Solution="GCModeller(UNIX-Release_X64)|*" Project="Release" />
+    <BuildType Solution="gcmodeller_desktop|*" Project="Release" />
+    <BuildType Solution="installer_x64|*" Project="Debug" />
+    <BuildType Solution="LipidSearch|*" Project="Debug" />
+    <BuildType Solution="mzkit_win32|*" Project="Release" />
+    <BuildType Solution="mzkit|*" Project="Debug" />
+    <BuildType Solution="NPSearch|*" Project="Debug" />
+    <BuildType Solution="nuget_release|*" Project="Release" />
+    <BuildType Solution="PlantMAT|*" Project="Release" />
+    <BuildType Solution="Publish|*" Project="Release" />
+    <BuildType Solution="RsharpDev|*" Project="Debug" />
+    <BuildType Solution="Rsharp_app_release|*" Project="Release" />
+    <BuildType Solution="Yilia-Release_x64|*" Project="Release" />
+    <Platform Solution="*|x64" Project="x64" />
   </Project>
   <Project Path="vs_solutions/NJS/NJS.vbproj">
     <BuildType Solution="Biodeep|*" Project="Release" />

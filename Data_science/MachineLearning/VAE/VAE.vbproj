@@ -5,21 +5,21 @@
     <TargetFrameworks>net10.0</TargetFrameworks>
     <AssemblyName>Microsoft.VisualBasic.MachineLearning.VAE</AssemblyName>
     <GeneratePackageOnBuild>True</GeneratePackageOnBuild>
-    <Title>Variational Autoencoders: Graph VAE, Gaussian Mixture VAE and GMM</Title>
-    <Description>Generative modelling library for sciBASIC#: a graph variational autoencoder with GCN encoder and inner-product decoder, a Gaussian mixture VAE with categorical latents, and an EM-trained Gaussian mixture model.</Description>
+    <Title>Variational Autoencoders and Variational Bayes Models (GMM, GMVAE, GraphVAE)</Title>
+    <Description>Generative modelling library for sciBASIC#: a graph variational autoencoder with GCN encoder, sparse adjacency propagation and inner-product decoder, a Gaussian mixture VAE with categorical latents, an EM trained Gaussian mixture model with several covariance structures, a convolutional VAE for images, and a variational Bayes family (variational PCA with automatic relevance determination, variational Gaussian mixture and variational linear regression) built on a shared coordinate-ascent inference framework with model selection, numerics and training observers.</Description>
     <Configurations>Debug;Release;LipidSearch;Rsharp_app_release;mzkit;mzkit_win32;gcmodeller_desktop;nuget_release</Configurations>
     <Platforms>AnyCPU;x64</Platforms>
     <PackageProjectUrl>http://scibasic.net/</PackageProjectUrl>
     <RepositoryUrl>https://github.com/xieguigang/sciBASIC</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
-    <Version>10.8.9818.14504</Version>
-    <AssemblyVersion>1.0.9818.14504</AssemblyVersion>
+    <Version>10.8.9840.27444</Version>
+    <AssemblyVersion>1.0.9840.27444</AssemblyVersion>
     <AssemblyTitle>Microsoft.VisualBasic.MachineLearning.VAE</AssemblyTitle>
     <Authors>xieguigang &lt;I@xieguigang.me&gt;</Authors>
     <Company>sciBASIC.NET Foundation</Company>
     <Copyright>Copyright (c) sciBASIC.NET Foundation</Copyright>
-    <PackageTags>scibasic;variational-autoencoder;gmm;generative-model;clustering</PackageTags>
-    <PackageReleaseNotes>Moved the experimental conditional-VAE types to the downstream SMRUCC.genomics.Analysis.VAGene package. This package remains a general-purpose generative model library.</PackageReleaseNotes>
+    <PackageTags>scibasic;variational-autoencoder;vae;vae-gmm;graph-vae;gmm;generative-model;clustering;variational-bayes;vbpca</PackageTags>
+    <PackageReleaseNotes>This cycle: Added the variational Bayes family with variational PCA (ARD), variational Gaussian mixture and variational linear regression on a shared coordinate-ascent framework; Reworked GraphVAE with sparse adjacency propagation, the GMM and GMVAE models and the common Core model contracts, numerics and training observers.</PackageReleaseNotes>
     <PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>
     <PackageIcon>logo-knot.png</PackageIcon>
     <PackageReadmeFile>README.md</PackageReadmeFile>

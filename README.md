@@ -5,7 +5,7 @@
 [![License GPLv3](https://img.shields.io/badge/license-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0.html)
 [![Gitter](https://badges.gitter.im/xieguigang/sciBASIC.svg)](https://gitter.im/xieguigang/sciBASIC)
 
-> A VisualBasic(.NET) language kernel and runtime for scientific data computing, deep learning, LLM inference, GPU acceleration (CUDA + DirectML), machine vision, physics simulation, unified data reporting and command-line data-science applications — running on .NET (`net10.0`) across Windows, Linux and macOS. Write your analysis as a plain `vb script(.vb)` or `javascript(.js)` script and run it directly with the built-in **`vbs`** / **`njs`** script engines, which share one standard library.
+> A VisualBasic(.NET) language kernel and runtime for scientific data computing, deep learning, LLM inference, GPU acceleration (CUDA + DirectML), machine vision, physics simulation, unified data reporting and command-line data-science applications — running on .NET (`net10.0`) across Windows, Linux and macOS. Write your analysis as a plain `vb script(.vb)`, `javascript(.js)` or `lua(.lua)` script and run it directly with the built-in **`vbs`** / **`njs`** / **`lua`** script engines, which share one standard library; and move trained models in and out of the wider ML ecosystem through **PyTorch `.pt`**, **HuggingFace safetensors** and **ONNX**.
 
 ![](tutorials/logo.png)
 
@@ -20,12 +20,15 @@
 - [Quick Start](#quick-start)
 - [NumericTable — One Data Model for the Whole Data-Science Pipeline](#numerictable--one-data-model-for-the-whole-data-science-pipeline)
 - [Deep Learning Suite](#deep-learning-suite)
+- [Ensemble Learning & Feature Selection](#ensemble-learning--feature-selection)
+- [Model Interoperability — PyTorch, HuggingFace & ONNX](#model-interoperability--pytorch-huggingface--onnx)
 - [LLM Engine (Decoder-Only Transformer)](#llm-engine-decoder-only-transformer)
 - [GPU Acceleration — ILCuda & ILCudaTensor](#gpu-acceleration--ilcuda--ilcudatensor)
 - [DirectML Compute & ONNX Interop](#directml-compute--onnx-interop)
 - [SIMD Math Acceleration](#simd-math-acceleration)
 - [The VBS Script Engine](#the-vbs-script-engine)
 - [The NJS JavaScript Script Engine](#the-njs-javascript-script-engine)
+- [The Lua Script Engine](#the-lua-script-engine)
 - [Shared Script Libraries](#shared-script-libraries)
 - [Unified Data Reporting](#unified-data-reporting)
 - [Machine Vision & Physics Simulation](#machine-vision--physics-simulation)
@@ -41,21 +44,30 @@
 
 **sciBASIC#** is a cross-platform framework, written entirely in Microsoft VisualBasic.NET, that brings the
 productivity of the BASIC language to scientific computing. It bundles a large, cohesive set of reusable
-libraries (109 packable projects in `scibasic.net.slnx`) that together form the foundation for building data-science
+libraries (116 packable projects in `scibasic.net.slnx`) that together form the foundation for building data-science
 **command-line tools** on Windows, Linux and macOS — on modern .NET (`net10.0`).
+
+The current release cycle focuses on **opening the framework to the wider machine-learning ecosystem**: trained
+models now move freely between sciBASIC# and **PyTorch** (`.pt` archives and a PyTorch-shaped autograd / `nn`
+API), **HuggingFace** (safetensors weights and Hub repositories) and **ONNX**, on top of the pure-managed
+**Protobuf** and **Parquet** binary libraries. On the classical side the framework gained a complete **ensemble
+learning** stack (Voting / Bagging / Stacking + Boruta feature selection), and the script layer grew a third
+host — **Lua** — beside `vbs` and `njs`, so the same .NET data-science library is driveable from VB.NET,
+`vbs`, JavaScript and Lua alike.
 
 The runtime is organized into cooperating layers:
 
 | Layer | Source root | Purpose |
 | --- | --- | --- |
 | **Core runtime** | `Microsoft.VisualBasic.Core/` | Extended VB language syntax, LINQ-style collections, a CLI application framework, the `NumericTable` unified data model, serialization, networking, **SIMD-accelerated math** and the **unified data-report framework** (`ApplicationServices.Report`). |
-| **Data framework** | `Data/`, `mime/` | Tabular data (`DataFrame`), scientific file I/O (NetCDF, HDF5, Feather, SQLite3, HDSPack), MIME / text & XML parsing (JSON, xlsx, docx, pdf, markdown, yaml), NLP (word2vec, KnowledgeGraph) and the **document renderers** for markdown / HTML / docx / pdf / rtf / xps. |
-| **Math & data science** | `Data_science/` | Numerical math, statistics, ODE solvers, **deep learning (CNN / RNN / Transformer / GNN / LNN / SNN / ANFIS / GCN)**, classic ML (incl. **GLMNet**), dimension reduction (UMAP / PaCMAP / t-SNE), evolutionary algorithms (`Darwinism`), **ONNX model exchange** and **machine vision** (point clouds, U-Net, 3-D Gaussian splatting). |
+| **Data framework** | `Data/`, `mime/` | Tabular data (`DataFrame`), scientific file I/O (NetCDF, HDF5, Feather, SQLite3, HDSPack), **wire & columnar formats** (**Protocol Buffers**, **Apache Parquet**), MIME / text & XML parsing (JSON, xlsx, docx, pdf, markdown, yaml), NLP (word2vec, KnowledgeGraph) and the **document renderers** for markdown / HTML / docx / pdf / rtf / xps. |
+| **Math & data science** | `Data_science/` | Numerical math, statistics, ODE solvers, **deep learning (CNN / RNN / Transformer / GNN / LNN / SNN / ANFIS / GCN)**, **ensemble learning** (Voting / Bagging / Stacking, Boruta), classic ML (incl. **GLMNet**), dimension reduction (UMAP / PaCMAP / t-SNE), evolutionary algorithms (`Darwinism`) and **machine vision** (point clouds, U-Net, 3-D Gaussian splatting). |
+| **Model interchange** | `Data_science/MachineLearning/` | Speak the file formats of the external ML ecosystem: **PyTorch `.pt` archives plus a PyTorch-style autograd / `nn` API** (`PyTorch`), **HuggingFace safetensors weights and Hub repositories** (`HuggingFace`), and **ONNX export / import / dependency-free evaluation** (`ONNX`) — no Python, no native inference engine. |
 | **LLM engine** | `llm/` | A pure-managed **decoder-only LLM** implementation: MoE, KV cache, RoPE, function calling with constrained decoding. |
 | **GPU acceleration** | `cuda/`, `Data_science/DirectML/` | **NVIDIA CUDA computing framework** (`ILCuda`) and a **GPU tensor runtime** (`ILCudaTensor`), plus a **DirectML** backend (DXGI / D3D12 / DirectML) for Windows GPU compute and ONNX graph execution. |
 | **Graphics & visualization** | `gr/`, `Data_science/Visualization` | The "sciBASIC# Artists" imaging engine that produces publication-quality 2D/3D plots, SVG / d3js export, network layouts and color palettes. |
 | **Physics simulation** | `physics/` | 2-D / 3-D rigid-body engine with joints, contacts and force fields; **SPH fluid** and boids particle simulation with a pluggable compute backend; world simulation player. |
-| **Script engines** | `vs_solutions/VBS/`, `vs_solutions/NJS/`, `vs_solutions/libs/` | **`vbs`** (VB.NET) and **`njs`** (Node-style JavaScript) hosts driven by the **same `stdlib` / `stdio` API** — run scripts directly without creating a project. |
+| **Script engines** | `vs_solutions/VBS/`, `vs_solutions/NJS/`, `vs_solutions/Lua/`, `vs_solutions/LuaShell/`, `vs_solutions/libs/` | **`vbs`** (VB.NET), **`njs`** (Node-style JavaScript) and **`lua`** (Lua interpreter) hosts; `vbs` / `njs` share the **same `stdlib` / `stdio` API**, and every host can reach the CLR — run scripts directly without creating a project. |
 
 The design philosophy is **CLI-first / script-first**: instead of drag-and-drop controls, sciBASIC# emphasizes
 headless, scriptable, reproducible data-science programs that read files, compute, and emit figures or
@@ -73,50 +85,80 @@ tables — the kind of artifacts that end up in a scientific manuscript.
 
 The framework has been extended substantially in the recent releases:
 
-1. **Deep learning model zoo** (`Data_science/MachineLearning/`) — modern neural architectures
+1. **Model-file interoperability with the ML ecosystem** (`Data_science/MachineLearning/`) — the
+   framework now reads and writes the formats the rest of the world uses, entirely in managed code:
+   - **PyTorch** (`PyTorch`) — a `torch`-style API: tape-based **autograd** (`Variable`, `Parameter`),
+     `nn` layers and containers (`Linear`, `Conv2d`, `MaxPool2d`, `Embedding`, `LayerNorm`, `Dropout`,
+     `Softmax`, `Sequential`, `ModuleList`, `functional`), `SGD` / `Adam` / `AdamW`, and readers/writers
+     for **`.pt` archives**, legacy `torch.save` files and `state_dict` round-tripping — parameter names
+     and weight layouts are **identical to PyTorch**, including child-module names (`0.weight`, `2.bias`).
+   - **HuggingFace** (`HuggingFace`) — a read-only Hub client (list / download / snapshot / cache), a
+     **safetensors** header & file reader with sharded weight indexes, adapters for the legacy
+     `pytorch_model.bin` and for ONNX initializers, and a `HuggingFaceModel` facade over
+     `config.json` / `generation_config.json` / `tokenizer.json`.
+   - **ONNX** (`ONNX`, now a standalone package split out of `MLDataStorage`) — export/import of CNNs and
+     MLPs, a pure managed operator library, a dependency-free graph evaluator and an optional **DirectML**
+     GPU session.
+2. **Ensemble learning framework** (`Data_science/MachineLearning/Bootstrapping/Ensemble`) — six
+   integrators (**Voting / Bagging / Stacking** × classification / regression) over a common learner
+   contract, with bootstrap sampling, k-fold cross validation and out-of-fold meta features, label
+   encoding, ROC/AUC metrics, optional model- and sample-level parallelism, and a locale-independent
+   **manifest + CSV model bundle** with codecs for SVM, random forest, XGBoost, GLM and Naive Bayes.
+   The same package ships the **Boruta** all-relevant feature selector (shadow features + binomial test).
+3. **Lua script engine** (`vs_solutions/Lua/`, `vs_solutions/LuaShell/`) — a complete Lua interpreter
+   running on the CLR: hand-written lexer and AST parser, closures, varargs, metatables, coroutines,
+   `string` patterns, `utf8`, plus a CLR interop bridge (`import ... from "x.dll"`, `require`,
+   `clr.*`, `--assembly` / `--search` probing) and a REPL host. Lua can therefore drive the very same
+   data-science pipelines as `vbs` and `njs`.
+4. **Protobuf & Parquet support** (`Data/BinaryData/Protobuf`, `Data/BinaryData/Parquet`) — the binary
+   plumbing underneath model interchange: a pure-managed **Protocol Buffers** implementation (wire
+   format, `.proto` schema parser, `ProtoContract` / `ProtoMember` attribute serialization and entity
+   code generation) and a pure-VB.NET **Apache Parquet** reader/writer (Thrift compact metadata,
+   PLAIN / dictionary / DELTA / BYTE_STREAM_SPLIT / RLE encodings, Snappy and GZip pages, nested
+   `LIST` / `MAP` / `STRUCT` schemas, `DataFrame` round-trip through `pq.read_table` / `pq.write_table`).
+5. **Deep learning model zoo** (`Data_science/MachineLearning/`) — modern neural architectures
    implemented in pure managed code: **CNN, RNN, Transformer, ANN** (in the `DeepLearning` package),
    plus dedicated packages for **GNN** (graph neural networks: GCN / GAT / temporal graphs),
    **LNN** (liquid neural networks with ODE-solver cells), **SNN** (spiking neural networks: LIF
    neurons, surrogate gradients, STDP), **VAE**, **RBM**, **DBN** and **Deep-Q-Network**.
-2. **LLM engine** (`llm/`) — a decoder-only language model built on the Transformer architecture:
+6. **LLM engine** (`llm/`) — a decoder-only language model built on the Transformer architecture:
    DeepSeek-style **MoE** routing, **KV cache** incremental decoding, RoPE, RMSNorm, SwiGLU,
    GQA/MQA, **function calling** with schema-constrained decoding and a full agent loop.
-3. **`NumericTable` unified data model** (`Microsoft.VisualBasic.Core/src/Data/NumericTable.vb`) —
+7. **`NumericTable` unified data model** (`Microsoft.VisualBasic.Core/src/Data/NumericTable.vb`) —
    one table model (row names + feature columns + label columns) shared by *every* machine-learning
    algorithm in the framework, enabling **chain-style** data-science pipelines:
    `NumericTableIO.ReadCsv(...).kmeans(3).pca(2).ScoreTable()` …
-4. **SIMD math acceleration** (`Microsoft.VisualBasic.Core/src/Math/SIMD/`) — a substantially
+8. **SIMD math acceleration** (`Microsoft.VisualBasic.Core/src/Math/SIMD/`) — a substantially
    reworked `Engine/` + `Intrinsics.vb` + `Arithmetic/` + `Parallel/` stack for hardware-vectorized
    arithmetic (SSE2 / AVX / ARM Advanced SIMD): element-wise math, matrix kernels and reproducible
    reductions, plus the `Vec*` vocabulary and `Math.SIMD.Vectorization` used by the script engine's
    auto-vectorizer.
-5. **CUDA GPU framework** (`cuda/`) — `ILCuda` (P/Invoke of the CUDA Driver API + NVRTC runtime
+9. **CUDA GPU framework** (`cuda/`) — `ILCuda` (P/Invoke of the CUDA Driver API + NVRTC runtime
    compilation, zero third-party dependencies, and an **IL → CUDA** translator that compiles your
    .NET methods to GPU kernels) and `ILCudaTensor` (a `double`-precision GPU tensor runtime whose
    `CudaTensor` transparently switches the whole `Tensor`/`nn` operator family to the GPU).
-6. **The VBS script engine** (`vs_solutions/VBS/`) — run VB.NET scripts **directly**:
-   no project, no compilation step, no deployment. The engine parses, restructures, compiles
-   in memory via Roslyn and executes the assembly — and adds scripting-only syntax extensions
-   (vectorized array math, `let` dynamic typing, tuple destructuring, `@` array projection,
-   `#include` of dlls/scripts/NuGet packages).
-7. **The NJS JavaScript engine and shared standard library** (`vs_solutions/NJS/`,
-   `vs_solutions/JavaScript/`, `vs_solutions/libs/`) — `njs` runs `.js` files in a Node-like
-   environment (REPL, `process.argv`, `fs`/`path`/`Buffer`, ANSI / plain / HTML output) and can
-   generate TypeScript `.d.ts` definitions from CLR assemblies. `stdio` and `stdlib` expose the
-   same data-science API to **both** `vbs` and `njs`, so a demo has one implementation and two
-   runnable script versions.
-8. **Machine-learning workflow expansion** (`Data_science/`) — new model packages including
-   **ANFIS**, **GCN**, **GLMNet** and **FuzzyLogic**; `MLDataStorage/ONNX` adds `.onnx` export /
-   import plus a dependency-free forward evaluator, with a **DirectML GPU session** for ONNX
-   graphs; `MachineVision` adds **Cloudy** point-cloud processing, **UNet** segmentation and
-   3-D Gaussian splatting.
-9. **DirectML compute backend** (`Data_science/DirectML/`) — beside CUDA, a zero-dependency
-   hand-written COM vtable interop layer for DXGI / D3D12 / DirectML covering adapter discovery,
-   command recording, descriptors, DML operator graphs and execution.
-10. **Unified data reporting** (`Microsoft.VisualBasic.Core/src/ApplicationServices/Report/` +
+10. **The VBS script engine** (`vs_solutions/VBS/`) — run VB.NET scripts **directly**:
+    no project, no compilation step, no deployment. The engine parses, restructures, compiles
+    in memory via Roslyn and executes the assembly — and adds scripting-only syntax extensions
+    (vectorized array math, `let` dynamic typing, tuple destructuring, `@` array projection,
+    `#include` of dlls/scripts/NuGet packages).
+11. **The NJS JavaScript engine and shared standard library** (`vs_solutions/NJS/`,
+    `vs_solutions/JavaScript/`, `vs_solutions/libs/`) — `njs` runs `.js` files in a Node-like
+    environment (REPL, `process.argv`, `fs`/`path`/`Buffer`, ANSI / plain / HTML output) and can
+    generate TypeScript `.d.ts` definitions from CLR assemblies. `stdio` and `stdlib` expose the
+    same data-science API to **`vbs`** and **`njs`**, so a demo has one implementation and several
+    runnable script versions (`.vb`, `.js`, and now `.lua`).
+12. **Machine-learning workflow expansion** (`Data_science/`) — new model packages including
+    **ANFIS**, **GCN**, **GLMNet** and **FuzzyLogic**; `MachineVision` adds **Cloudy** point-cloud
+    processing, **UNet** segmentation and 3-D Gaussian splatting; `DataMining` adds an
+    **anomaly-detection** framework (isolation forest, SOS, neighbourhood detectors).
+13. **DirectML compute backend** (`Data_science/DirectML/`) — beside CUDA, a zero-dependency
+    hand-written COM vtable interop layer for DXGI / D3D12 / DirectML covering adapter discovery,
+    command recording, descriptors, DML operator graphs and execution.
+14. **Unified data reporting** (`Microsoft.VisualBasic.Core/src/ApplicationServices/Report/` +
     `mime/`) — one `Block` content model and `ReportRender` / `IDocumentWriter` interface render
     the same document to **Markdown, HTML, plain text, docx, pdf, rtf and xps/oxps**.
-11. **Physics simulation** (`physics/`) — a fixed-step 2-D / 3-D rigid-body engine (SAT contacts,
+15. **Physics simulation** (`physics/`) — a fixed-step 2-D / 3-D rigid-body engine (SAT contacts,
     joints, force fields) and a Structure-of-Arrays **3-D SPH fluid** solver with boids flocking,
     uniform-grid neighbour search, a pluggable compute backend and force-driven label layouts.
 
@@ -139,6 +181,18 @@ The framework has been extended substantially in the recent releases:
 - **Deep learning** — CNN (Conv2D/Pooling/Dropout/… + Softmax/SVM/Regression losses), char-level RNN,
   encoder–decoder **Transformer** with multi-head attention, feed-forward ANN, GCN/GAT graph networks,
   liquid time-constant networks, spiking neural networks, VAE/RBM/DBN, DQN reinforcement learning.
+- **PyTorch-compatible model interchange** — a `torch`-shaped autograd (`Variable`, `Parameter`, `Tape`) and
+  `nn` surface (`Linear`, `Conv2d`, `MaxPool2d`, `Embedding`, `LayerNorm`, `Dropout`, `Softmax`,
+  `Sequential`, `ModuleList`, `functional`) whose parameter names and weight layouts match PyTorch exactly,
+  with `.pt` archive read/write and `state_dict` load/`strict` reporting.
+- **HuggingFace model library support** — Hub listing / download / snapshot with a local cache, safetensors
+  header and file readers (sharded indexes included), adapters for legacy `pytorch_model.bin` and ONNX
+  initializers, and a model facade over `config.json` / generation config / tokenizer files.
+- **ONNX without an inference engine** — export, import, inspect and forward-evaluate `.onnx` graphs in pure
+  managed code (protobuf codec included), with an optional **DirectML** GPU session on Windows.
+- **Ensemble learning & feature selection** — Voting / Bagging / Stacking classifiers and regressors with
+  k-fold cross validation, ROC/AUC metrics, manifest+CSV model bundles (SVM / random forest / XGBoost /
+  GLM / Naive Bayes codecs), and the **Boruta** all-relevant feature selector.
 - **LLM inference & training** — decoder-only Transformer with MoE experts, KV cache prefill +
   incremental decoding, RoPE positional embedding, AdamW trainer, sampling strategies and
   **schema-constrained function calling** (agent loop).
@@ -152,7 +206,8 @@ The framework has been extended substantially in the recent releases:
 - **SIMD vectorized math** — `System.Numerics.Vector`-based element-wise arithmetic, matrix kernels
   (`SimdMatrix`), reductions (`SimdReduce`) and math functions (`SimdMath`) for `float`/`double` data.
 - **Scientific file I/O** — NetCDF, HDF5, Feather, SQLite3, HDSPack, msgpack and other binary formats,
-  plus MIME text/XML and Excel (OpenXML) parsing.
+  **Apache Parquet** for columnar tables and **Protocol Buffers** for model / message payloads, plus MIME
+  text/XML and Excel (OpenXML) parsing.
 - **Mathematics** — linear algebra, statistics & hypothesis testing (ANOVA), data fitting /
   bootstrapping, Gibbs sampling, signal processing, symbolic math and **ODE solvers** (Runge–Kutta,
   SUNDIALS CVODE bindings).
@@ -170,7 +225,11 @@ The framework has been extended substantially in the recent releases:
   import CLR namespaces from assemblies, and generate TypeScript `.d.ts` files from CLR types.
 - **Shared script standard library** — `stdio` (csv/tsv/xlsx/arff/json/MNIST IO) and `stdlib`
   (table, regression, statistics, clustering, dimension reduction, plotting, networks, reports,
-  NLP, ML and CUDA) are identical across `vbs` and `njs`.
+  NLP, ML and CUDA) are identical across `vbs` and `njs`; the `lua` host reaches the very same assemblies
+  through its CLR interop bridge (`import ... from "dll"` / `require` / `clr.*`).
+- **Lua script engine (`lua`)** — a complete Lua interpreter on the CLR (lexer, AST, closures, metatables,
+  coroutines, string patterns, `utf8`), with `-e` inline execution, a REPL, `--assembly` / `--search` probing
+  and full CLR interop, so Lua scripts build the same ML pipelines as `vbs` / `njs`.
 - **DirectML & ONNX interop** — DirectML operator-graph execution on D3D12, plus `.onnx` export,
   import, inspection and CPU/GPU forward evaluation with no external inference engine.
 - **Machine vision & physics simulation** — point-cloud registration/reconstruction, U-Net
@@ -210,13 +269,15 @@ cd sciBASIC
 dotnet build scibasic.net.slnx -c Release
 ```
 
-The two script hosts and their shared libraries can also be built individually:
+The three script hosts and their shared libraries can also be built individually:
 
 ```bash
 dotnet build vs_solutions/libs/stdio/stdio.vbproj  -c Release
 dotnet build vs_solutions/libs/stdlib/stdlib.vbproj -c Release
 dotnet build vs_solutions/VBS/VBS.vbproj -c Release
 dotnet build vs_solutions/NJS/NJS.vbproj -c Release
+dotnet build vs_solutions/Lua/Lua.vbproj -c Release            # the Lua engine library
+dotnet build vs_solutions/LuaShell/LuaShell.vbproj -c Release  # the `lua` script host
 ```
 
 To build a single library, open its `.vbproj` (for example
@@ -303,6 +364,31 @@ dotnet build vs_solutions/NJS/NJS.vbproj -c Release
 
 See [Shared Script Libraries](#shared-script-libraries) for the full API surface.
 
+### D. Or write Lua — the third host
+
+Save `iris.lua`:
+
+```lua
+-- the shared script standard library, driven from Lua
+import stdio from "stdio.dll"
+import stdlib from "stdlib.dll"
+
+local table = stdio.read.csv("bezdekIris.csv", {"D1", "D2", "D3", "D4"})
+local model = stdlib.fit.linear(table, "y")
+
+print(string.format("R2 = %.4f, RMSE = %.4f", model.r2, model.rmse))
+```
+
+Run it with the `lua` host (`--search` adds a directory to the .NET assembly probe path):
+
+```bash
+dotnet build vs_solutions/LuaShell/LuaShell.vbproj -c Release
+.nuget/net10.0/lua.exe iris.lua --search .nuget/net10.0
+```
+
+`lua` also evaluates inline code (`lua -e "print(1 + 1)"`) and starts an interactive REPL when called with no
+arguments. See [The Lua Script Engine](#the-lua-script-engine).
+
 ---
 
 ## NumericTable — One Data Model for the Whole Data-Science Pipeline
@@ -352,7 +438,9 @@ Key API surface: `nsamples` / `nfeatures` / `nlabels`, `Feature(name)`, `GetLabe
 ## Deep Learning Suite
 
 All models are implemented in **pure managed VB.NET** on a shared tensor runtime — no PyTorch/TensorFlow
-native runtime required, while the GPU can be layered on through `ILCudaTensor`.
+native runtime required, while the GPU can be layered on through `ILCudaTensor`. Trained models are not
+locked in either: see [Model Interoperability](#model-interoperability--pytorch-huggingface--onnx) for
+PyTorch `.pt` archives, HuggingFace safetensors and ONNX.
 
 | Package (`Data_science/MachineLearning/…`) | Models | Highlights |
 | --- | --- | --- |
@@ -364,7 +452,7 @@ native runtime required, while the GPU can be layered on through `ILCudaTensor`.
 | `DeepQNetwork` (`DeepQNetwork.vbproj`) | DQN reinforcement learning | Q-learning on neural function approximators |
 | `xgboost` / `XGBoostDataSet` | gradient-boosted trees | tabular learning with the `NumericTable` dataset format |
 | `ML_SHAP` | SHAP value explanation | model-agnostic feature attribution |
-| `MLDataStorage` / `MachineLearning.Data.Extensions` | ML data packing & `NumericTable` bridges | interop glue between packages |
+| `MLDataStorage` / `MachineLearning.Data.Extensions` | ML data packing & `NumericTable` bridges | interop glue between packages (`.onnx` / `.pt` live in the dedicated `ONNX` and `PyTorch` packages) |
 
 Minimal CNN example:
 
@@ -384,6 +472,149 @@ Dim trainer As New SGDTrainer(optimizer:=Optimizer.Adam, learningRate:=0.001)
 For epoch As Integer = 1 To 20
     Call trainer.TrainEpoch(net, trainData)
 Next
+```
+
+---
+
+## Ensemble Learning & Feature Selection
+
+`Data_science/MachineLearning/Bootstrapping/` hosts a complete **ensemble learning framework** plus the
+**Boruta** all-relevant feature selector. Both consume plain `Double()()` matrices, so they compose with
+`NumericTable` pipelines as well as with the packages above.
+
+| Integrator | How the models are combined |
+| --- | --- |
+| `VotingClassifier` / `VotingRegressor` | weighted aggregation of heterogeneous models (hard or soft voting for classification) |
+| `BaggingClassifier` / `BaggingRegressor` | one learner trained on `modelCount` bootstrap resamples |
+| `StackingClassifier` / `StackingRegressor` | out-of-fold base predictions become the meta-learner's input |
+
+Shared infrastructure:
+
+- **learner contract** — `IClassifierLearner` / `IRegressorLearner` for training, `IClassifier` /
+  `IRegressor` (+ `IFeatureSchema`) for prediction, with adapters for **logistic regression, SVM,
+  Naive Bayes, random forest and XGBoost**, and `DelegateClassifierLearner` / `DelegateRegressorLearner`
+  to wrap an arbitrary fit/predict pair;
+- **data plumbing** — `BootstrapSampler`, `LabelEncoder`, `CrossValidation` (k-fold with out-of-fold
+  predictions), `EnsembleMetrics` (accuracy, confusion matrix, ROC-AUC) and `EnsembleParallel` for
+  optional model- and sample-level parallelism;
+- **persistence** — `EnsembleModelStore.Save` writes a **manifest + CSV bundle** (`ModelManifest`,
+  `ModelBundle`, `ModelFormat`, per-algorithm `IModelCodec`s), and `LoadClassifier` / `LoadRegressor`
+  restores a ready-to-predict integrator. Numbers are stored in a locale-independent form, so a bundle
+  round-trips between machines and stays diff-able in git.
+
+```vbnet
+Imports Microsoft.VisualBasic.MachineLearning.Bootstrapping.Ensemble
+Imports Microsoft.VisualBasic.MachineLearning.Bootstrapping.Ensemble.Persistence
+
+Dim learners As IClassifierLearner() = {
+    New LogisticClassifierLearner(),
+    New SvmClassifierLearner(),
+    New NaiveBayesClassifierLearner()
+}
+
+Dim vote = New VotingClassifier(learners).Train(x, y)                        ' soft voting
+Dim labels = vote.PredictBatch(xTest)
+
+Dim bag = New BaggingClassifier(New SvmClassifierLearner(), modelCount:=20).Train(x, y)
+Dim stack = New StackingClassifier(learners, New LogisticClassifierLearner(), folds:=5).Train(x, y)
+
+Call EnsembleModelStore.Save(vote, "./models/vote")                          ' manifest + csv bundle
+Dim restored = EnsembleModelStore.LoadClassifier("./models/vote")
+```
+
+### Boruta feature selection
+
+`BorutaFeatureSelector` follows the original algorithm: each original feature is duplicated as a shuffled
+*shadow* feature, a random forest is fitted, and the Z-score of every original feature is compared with the
+best shadow score through a binomial test. It iterates until a feature is `Confirmed` / `Rejected` by
+statistical decision (up to `MaxIter` iterations), leaving the rest `Tentative`; `Support()` maps that
+decision back to a boolean mask.
+
+```vbnet
+Imports Microsoft.VisualBasic.MachineLearning.Bootstrapping.Boruta
+
+Dim selector = New BorutaFeatureSelector().Fit(x, y, featureNames)
+
+Dim keep = Enumerable _
+    .Range(0, featureNames.Length) _
+    .Where(Function(i) selector.Support(i)) _
+    .Select(Function(i) featureNames(i)) _
+    .ToArray()
+```
+
+---
+
+## Model Interoperability — PyTorch, HuggingFace & ONNX
+
+Three packages under `Data_science/MachineLearning/` make sciBASIC# a citizen of the wider ML ecosystem, and
+all three obey the same rule: **no Python, no native runtime, no inference engine** — the file formats are
+implemented in managed VB.NET, mostly on top of the in-repo `Protobuf` binary library.
+
+| Package | Reads | Writes |
+| --- | --- | --- |
+| `PyTorch` | `.pt` (zip archive), legacy `torch.save`, `state_dict` | `.pt`, `state_dict` |
+| `HuggingFace` | safetensors (+ sharded index), `pytorch_model.bin`, ONNX initializers, `config.json`, `tokenizer.json` | unified weight set |
+| `ONNX` | `.onnx` (protobuf) | `.onnx` |
+
+### PyTorch-compatible layers and checkpoints
+
+`nn` mirrors `torch.nn` down to the *names* and *layouts*: a `Sequential` registers its children as `"0"`,
+`"1"`, …, `Linear` stores `W` as `[out, in]`, and `Conv2d` uses `[out_channels, in_channels, kH, kW]`. A
+`state_dict` produced by Python `torch.save` therefore lands in the same module tree here, and a checkpoint
+written by sciBASIC# loads back into PyTorch. The stored element dtype (`fp64` / `fp32` / `fp16` / `bf16`) and
+the `requires_grad` flag are preserved.
+
+```vbnet
+Imports Microsoft.VisualBasic.MachineLearning.PyTorch
+Imports Microsoft.VisualBasic.MachineLearning.PyTorch.nn
+
+Dim net As New Sequential(
+    New Linear(784, 128),
+    New ReLU(),
+    New Linear(128, 10)
+)
+
+Call Torch.Save("./mlp.pt", net)                     ' write a PyTorch .pt archive
+Dim state = Torch.Load("./mlp.pt")                   ' read it back as a state_dict
+Dim report = net.LoadStateDict(state, strict:=True)  ' strict, like load_state_dict
+
+Call net.Eval()
+Dim y = net.Invoke(New Variable(x, {1, 784}))
+```
+
+### HuggingFace model repositories
+
+```vbnet
+Imports Microsoft.VisualBasic.MachineLearning.DataStorage.HuggingFace
+
+' A local model directory - no network access:
+Dim repo = HuggingFaceModel.FromDirectory("./Qwen2.5-0.5B-Instruct")
+
+' ... or fetch / refresh it from the Hub into a local directory:
+' Dim repo = HuggingFaceModel.FromHub("Qwen/Qwen2.5-0.5B-Instruct",
+'                                     localDir:="./models/Qwen2.5-0.5B-Instruct")
+
+Dim config = repo.Metadata.Config        ' config.json as a strongly typed object
+Dim hidden = config.hidden_size
+
+Dim weights = repo.LoadWeights()         ' safetensors / pytorch_model.bin / ONNX initializers
+Dim tokenizer = repo.LoadTokenizer()
+```
+
+`ModelWeightStore` discovers the weight files of the directory, follows `model.safetensors.index.json` /
+`pytorch_model.bin.index.json` for sharded repositories, and exposes the weights both as raw bytes and as
+framework tensors, so precision (F16 / BF16) survives a read → modify → write cycle.
+
+### ONNX without an inference engine
+
+```vbnet
+Imports Microsoft.VisualBasic.MachineLearning.DataStorage.ONNX
+
+Dim model = OnnxModel.Load("./model.onnx")
+Call Console.WriteLine(model.Summary())
+
+' managed forward pass - no engine, no DirectML, no GPU required
+Dim y = New OnnxGraphEvaluator(model).RunSingle(observation)
 ```
 
 ---
@@ -451,8 +682,9 @@ a **zero-dependency, hand-written COM vtable interop** layer for DXGI, D3D12 and
 adapter / device enumeration, command recording, buffer and descriptor management, DML operator
 descriptors, graph compilation and execution, and a native ONNX graph backend.
 
-`Data_science/MachineLearning/MLDataStorage/ONNX/` makes the framework interoperable with the wider
-ML ecosystem without pulling in an inference engine:
+`Data_science/MachineLearning/ONNX/` (package `Microsoft.VisualBasic.MachineLearning.DataStorage.ONNX`,
+split out of `MLDataStorage` in this cycle) makes the framework interoperable with the wider ML ecosystem
+without pulling in an inference engine:
 
 - `cnn.SaveOnnx(path)` exports a trained CNN (float32 by default, float64 for lossless round-trips);
 - `OnnxImport.Load(path)` restores a `ConvolutionalNN` that can be trained further;
@@ -482,7 +714,8 @@ Unsupported operators are reported explicitly (`OnnxUnsupportedOperatorException
 `OnnxDmlUnsupportedOperatorException`) rather than silently degraded; set `AllowCpuFallback = True`
 to opt into a CPU fallback, and `session.Backend` reports which backend actually ran. The protobuf
 codec is the in-repo `Microsoft.VisualBasic.Data.IO.Protobuf` package, so no extra NuGet dependency
-is introduced.
+is introduced — see [Model Interoperability](#model-interoperability--pytorch-huggingface--onnx) for how
+this package fits beside `PyTorch` and `HuggingFace`.
 
 ---
 
@@ -617,10 +850,69 @@ njs --dts stdlib.dll -o stdlib.d.ts --xmldoc stdlib.xml   # generate TypeScript 
 
 ---
 
+## The Lua Script Engine
+
+`vs_solutions/Lua/Lua.vbproj` is the engine (`Microsoft.VisualBasic.ApplicationServices.VM.Lua`);
+`vs_solutions/LuaShell/LuaShell.vbproj` builds **`lua`**, the host that runs scripts on the CLR. Beside `vbs`
+and `njs` this is the third way to script sciBASIC#, and like them it can reach any .NET assembly.
+
+```bash
+lua script.lua [args...] [--assembly dll] [--search dir] [--traceback]
+lua -e "print(1 + 1)"                  # inline code
+lua                                    # interactive REPL (.help .exit .clear .version .reset)
+lua --version
+```
+
+### Language coverage
+
+A hand-written lexer and AST parser feed a tree-walking evaluator over a proper `LuaValue` union: closures
+and varargs, tables with array and hash parts, **metatables** (`__index`, `__newindex`, `__add`, `__call`, …),
+**coroutines** (`create` / `resume` / `yield`), `pcall` / `xpcall` with source positions, `string` including
+**Lua patterns**, `table`, `math`, `os`, `io` and `utf8`.
+
+### CLR interop
+
+Assemblies are resolved against the script directory, the `--search` directories and an optional host
+callback:
+
+| Form | Purpose |
+| --- | --- |
+| `import <namespace or type> [as alias] from "x.dll"` | bind a namespace table, or a single type |
+| `require("x.dll")` / `require("clr")` | load an assembly (`.types`, `.namespaces`), or the interop library |
+| `clr.assembly` / `clr.type` / `clr.new` / `clr.generic` / `clr.enum` / `clr.members` / `clr.wrap` / `clr.unwrap` / `clr.exceptions` | the explicit reflection API |
+
+Method calls resolve overloads against the runtime argument types, properties and indexers map straight to
+CLR members, delegates accept Lua functions, `Task` results are awaited at the boundary, and exceptions
+caught by `pcall` keep their original .NET type (`clr.exceptions(err)`).
+
+```lua
+-- iris.lua : a machine-learning pipeline, in Lua
+import stdio from "stdio.dll"
+import stdlib from "stdlib.dll"
+
+local table = stdio.read.csv("bezdekIris.csv", {"D1", "D2", "D3", "D4"})
+local model = stdlib.fit.linear(table, "y")
+
+print(string.format("R2 = %.4f, RMSE = %.4f", model.r2, model.rmse))
+```
+
+The engine is also usable as a library: `LuaInterop.Install(interpreter)` installs the `clr` table, and
+`Interpreter.Evaluate(source, chunkName)` returns the chunk's return values (`LuaValue()`), which is exactly
+what the `lua` host and the self-test suite drive.
+
+---
+
 ## Shared Script Libraries
 
-`vs_solutions/libs/` contains the common standard library used by **both** hosts. Scripts written
-against it run unchanged under `vbs` and `njs`; only the import syntax differs.
+`vs_solutions/libs/` contains the common standard library used by **`vbs` and `njs`**. Scripts written
+against it run unchanged under both hosts; only the import syntax differs. The `lua` host reaches the same
+assemblies through its CLR bridge, so the identical pipeline is available in Lua as well.
+
+| Host | Language | Import style |
+| --- | --- | --- |
+| `vbs` | VB.NET script | `#include "stdlib.dll"` + `imports stdlib` |
+| `njs` | JavaScript (LiteJs) | `import stdlib from '../../.nuget/net10.0/stdlib.dll'` |
+| `lua` | Lua | `import stdlib from "stdlib.dll"` |
 
 | Library | API modules |
 | --- | --- |
@@ -746,6 +1038,8 @@ roots) rather than the general core.
 | `Microsoft.VisualBasic.Data.Framework` * (`dataframework`) | In-memory `DataFrame`, CSV / TSV I/O and reflection-based `EntityObject` storage. |
 | `Microsoft.VisualBasic.Data.Framework.Extensions` * | DataFrame extension utilities. |
 | `Microsoft.VisualBasic.Data.BinaryData` * (`binarydata`) | Binary scientific formats, including `NetCDF`. |
+| `Microsoft.VisualBasic.DataStorage.Parquet` * (`Parquet`) | Pure-VB.NET **Apache Parquet**: `pq.read_table` / `pq.write_table` on `DataFrame`, nested schemas, Snappy / GZip pages. |
+| `Microsoft.VisualBasic.Data.IO.Protobuf` * (`Protobuf`) | Pure-managed **Protocol Buffers**: wire format, `.proto` parser, `ProtoContract` / `ProtoMember` serialization and code generation. |
 | `Microsoft.VisualBasic.Data.HDF5` / `Feather` / `SQLite3` / `HDSPack` / `msgpack` / `DataStorage` * | Scientific storage: HDF5, Feather, embedded SQLite3, packed binary datasets, msgpack. |
 | `Microsoft.VisualBasic.Data.Trinity` * | In-memory triple-store / key-value storage. |
 | `Microsoft.VisualBasic.Data.MyersDiff` * | Myers diff algorithm. |
@@ -785,7 +1079,10 @@ roots) rather than the general core.
 | `Microsoft.VisualBasic.DeepLearning.ANFIS` * | Adaptive Network-based Fuzzy Inference System (hybrid least-squares / backprop TSK training). |
 | `Microsoft.VisualBasic.DeepLearning.GCN` * | Graph convolutional networks (dense / CSR normalized adjacency, AdamW, early stopping). |
 | `Microsoft.VisualBasic.MachineLearning.GLMNet` * | Lasso / elastic-net regularized GLMs (gaussian, logistic, multinomial, Poisson, Cox). |
-| `Microsoft.VisualBasic.MachineLearning.DataStorage.ONNX` * (`MLDataStorage`) | ONNX export / import, model inspection and dependency-free graph evaluation; `ONNX.DirectML` adds GPU sessions. |
+| `Microsoft.VisualBasic.MachineLearning.DataStorage.ONNX` * (`ONNX`) | ONNX export / import, model inspection and dependency-free graph evaluation; `ONNX.DirectML` adds GPU sessions. |
+| `Microsoft.VisualBasic.MachineLearning.PyTorch` * (`PyTorch`) | **PyTorch-compatible** autograd (`Tape`, `Variable`, `Parameter`), `torch.nn` layers / containers / `functional`, SGD / Adam / AdamW, `.pt` archives and `state_dict` round-tripping. |
+| `Microsoft.VisualBasic.MachineLearning.DataStorage.HuggingFace` * (`HuggingFace`) | **HuggingFace** Hub client, safetensors / `pytorch_model.bin` / ONNX weight adapters, `config.json` + tokenizer metadata, `HuggingFaceModel` facade. |
+| `Microsoft.VisualBasic.MachineLearning.Bootstrapping` * (`Bootstrapping`) | **Ensemble learning** (Voting / Bagging / Stacking + manifest/CSV model bundles), **Boruta** feature selection, and graph embedding (node2vec / graph2vec / ComplEx). |
 | `Microsoft.VisualBasic.MachineLearning.CellularAutomaton` * | Cellular automata (Game of Life). |
 | `Microsoft.VisualBasic.MachineVision.Cloudy` * | 3-D point clouds: filtering, features, ICP/NDT registration, Poisson/TSDF reconstruction, segmentation and industrial inspection. |
 | `Microsoft.VisualBasic.MachineVision.UNet` * | U-Net semantic segmentation with DSB2018 data, RLE masks and IoU/Dice metrics. |
@@ -843,7 +1140,9 @@ roots) rather than the general core.
 | --- | --- |
 | `vs_solutions/VBS/VBS.vbproj` | The **`vbs` script engine** (see above). |
 | `vs_solutions/NJS/NJS.vbproj` | The **`njs` JavaScript host** (LiteJs): scripts, REPL, TypeScript `.d.ts` generation (see above). |
-| `vs_solutions/libs/stdio`, `vs_solutions/libs/stdlib` | **Shared script standard library** for both `vbs` and `njs` (see above). |
+| `vs_solutions/Lua/Lua.vbproj` | The **Lua engine** (`Microsoft.VisualBasic.ApplicationServices.VM.Lua`), embeddable as a library. |
+| `vs_solutions/LuaShell/LuaShell.vbproj` | The **`lua` script host**: script runner, `-e` inline code, interactive REPL and CLR assembly probing. |
+| `vs_solutions/libs/stdio`, `vs_solutions/libs/stdlib` | **Shared script standard library** for `vbs` and `njs`, reachable from `lua` through CLR interop (see above). |
 | `vs_solutions/dev/VisualStudio` | VB project tooling + the `VBProj.NuGet` client used by `#include` NuGet resolution. |
 | `vs_solutions/dev/vs_PDB` | PDB utilities. |
 | `vs_solutions/PkgVersionUpgrade` | Package version migration tool. |
@@ -1000,6 +1299,17 @@ See [The NJS JavaScript Script Engine](#the-njs-javascript-script-engine) and
 See [DirectML Compute & ONNX Interop](#directml-compute--onnx-interop) — export a trained CNN,
 inspect an external `.onnx` file, evaluate it on the CPU, or compile the same graph into a
 DirectML session on the GPU.
+
+### PyTorch checkpoints and HuggingFace models
+
+See [Model Interoperability](#model-interoperability--pytorch-huggingface--onnx) — save an `nn` module as a
+PyTorch `.pt` archive, load a `state_dict` with `strict` semantics, open a HuggingFace repository directory
+(safetensors shards included) and read its config / tokenizer, or evaluate an ONNX graph without an engine.
+
+### Lua scripts
+
+See [The Lua Script Engine](#the-lua-script-engine) — the same table / regression pipeline as the `vbs` and
+`njs` demos, written in Lua and bound to the CLR through `import`.
 
 ### Data reports
 
@@ -1206,7 +1516,8 @@ for x64; `DirectML` requires Windows with D3D12; everything else runs CPU-only.
 **Can I write scripts in JavaScript instead of VisualBasic?**
 Yes. The `njs` host runs JavaScript on the .NET CLR through LiteJs, with a Node-like
 environment, a REPL and TypeScript `.d.ts` generation. It shares the exact same
-`stdio` / `stdlib` API with `vbs`, so demos ship in both `.vb` and `.js` forms.
+`stdio` / `stdlib` API with `vbs`, so demos ship in both `.vb` and `.js` forms. A third host, `lua`, runs
+Lua scripts against the same assemblies through CLR interop.
 
 **What report formats can I generate?**
 One `Block` document can be rendered to Markdown, HTML, plain text, docx, pdf, rtf and
@@ -1219,10 +1530,23 @@ are pure managed implementations. `ILCudaTensor` can transparently move tensor m
 NVIDIA GPU, and ONNX graphs can run through the DirectML backend on Windows; otherwise
 everything runs on the SIMD-accelerated CPU path.
 
+**Can I open my existing PyTorch / HuggingFace models?**
+Yes, and no Python process is involved. `PyTorch` reads `.pt` archives (plus legacy `torch.save`
+files) and exposes a `torch.nn`-shaped API whose parameter names and weight layouts match, so
+`state_dict` files round-trip in both directions; `HuggingFace` reads safetensors (with sharded
+indexes), `pytorch_model.bin` and ONNX initializers straight from a model repository folder,
+together with `config.json` / `tokenizer.json`. `ONNX` handles `.onnx` graphs for inspection,
+evaluation or a DirectML GPU session.
+
+**Which scripting languages are supported?**
+Four ways to drive the same library: compiled VB.NET, the `vbs` VB.NET script engine, the `njs`
+JavaScript engine and the `lua` interpreter. All four reach the CLR — `#include` (vbs), `import`
+(njs / lua) or ordinary project references — so a pipeline written once can be called from any of them.
+
 **CLI or GUI?**
 CLI-first and script-first. sciBASIC# is designed for command-line data-science
-applications — with `vbs` / `njs` you can skip the project entirely and just run
-a `.vb` or `.js` file.
+applications — with `vbs` / `njs` / `lua` you can skip the project entirely and just run
+a `.vb`, `.js` or `.lua` file.
 
 ---
 
@@ -1231,7 +1555,11 @@ a `.vb` or `.js` file.
 - Source & issues: <https://github.com/xieguigang/sciBASIC>
 - Module guides: [`docs/guides`](docs/guides), project documentation: [`docs`](docs/README.md)
 - Script libraries: [`vs_solutions/libs/readme.md`](vs_solutions/libs/readme.md)
-- ML data & ONNX: [`Data_science/MachineLearning/MLDataStorage/README.md`](Data_science/MachineLearning/MLDataStorage/README.md)
+- Model interchange: [`ONNX/README.md`](Data_science/MachineLearning/ONNX/README.md),
+  [`PyTorch/README.md`](Data_science/MachineLearning/PyTorch/README.md),
+  [`HuggingFace/readme.md`](Data_science/MachineLearning/HuggingFace/readme.md)
+- Ensemble & Boruta: [`Bootstrapping/README.md`](Data_science/MachineLearning/Bootstrapping/README.md)
+- Lua host & engine: [`vs_solutions/Lua/README.md`](vs_solutions/Lua/README.md)
 - Tutorials: [`tutorials/`](tutorials) — script-engine demos live in [`tutorials/VBS/`](tutorials/VBS)
 - Author / contact: xieguigang — xieguigang@innovation.ac.cn
 

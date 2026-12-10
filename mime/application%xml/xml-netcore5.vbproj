@@ -13,16 +13,16 @@
     <RepositoryUrl>https://github.com/xieguigang/sciBASIC</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageIcon>logo-knot.png</PackageIcon>
-    <Version>10.8.9818.14504</Version>
-    <AssemblyVersion>1.0.9818.14504</AssemblyVersion>
+    <Version>10.8.9840.27444</Version>
+    <AssemblyVersion>1.0.9840.27444</AssemblyVersion>
     <Title>XML Toolkit with XSD Models, MathML and XPath Queries</Title>
-    <Description>XML helpers for sciBASIC#: an XSD schema element data model, MathML content markup parsed into expression objects, a lightweight XPath query engine, and a generic XmlElement tree with reflection based object graph loading, plus a code generator.</Description>
+    <Description>XML helpers for sciBASIC#: an XSD schema element data model, MathML content markup parsed into expression objects with a LaTeX math writer, a lightweight XPath query engine, and a generic XmlElement tree with reflection based object graph loading, plus a code generator.</Description>
     <AssemblyTitle>Microsoft.VisualBasic.MIME.application.xml</AssemblyTitle>
     <Authors>xieguigang &lt;I@xieguigang.me&gt;</Authors>
     <Company>sciBASIC.NET Foundation</Company>
     <Copyright>Copyright (c) sciBASIC.NET Foundation</Copyright>
-    <PackageTags>scibasic;xml;xsd;mathml;xpath;code-generator</PackageTags>
-    <PackageReleaseNotes>This cycle: Improved the xml xsd supports; Enable optimization.</PackageReleaseNotes>
+    <PackageTags>scibasic;xml;xsd;mathml;latex;xpath;code-generator</PackageTags>
+    <PackageReleaseNotes>This cycle: Added the LaTeX math writer for MathML content markup and extended the MathML expression builder; Improved the XSD model support.</PackageReleaseNotes>
     <PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageRequireLicenseAcceptance>True</PackageRequireLicenseAcceptance>

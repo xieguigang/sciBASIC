@@ -1,0 +1,26 @@
+dataset: 100 samples x 4 features, classes: Iris-versicolor vs Iris-virginica
+split  : train = 80, test = 20
+classifiers: logistic, svm, bayes, xgboost
+
+integrator  train     test      base models
+voting      0.9750    0.9500    2
+bagging     0.9875    0.9500    10
+stacking    0.9875    0.9500    2
+
+voting on the test set: 19/20 correct, 1 wrong
+first 10 predictions: 2, 2, 2, 2, 3, 2, 2, 2, 2, 2
+first 10 truth      : 2, 2, 2, 2, 2, 2, 2, 2, 2, 2
+classes = 2, 3, posterior of sample #0 = 0.6940, 0.3060
+
+Boruta feature selection:
+  D1    Confirmed   Z =    1.055   importance =    0.033
+  D2    Rejected    Z =   -0.239   importance =    0.001
+  D3    Confirmed   Z =    0.966   importance =    0.142
+  D4    Confirmed   Z =    1.912   importance =    0.166
+  selected: D1, D3, D4
+
+model bundle: G:\GCModeller\src\runtime\sciBASIC#\tutorials\VBS\scripts\ensemble\models\vote
+restored accuracy: 0.9500 (voting = 0.9500)
+md  : G:\GCModeller\src\runtime\sciBASIC#\tutorials\VBS\scripts\ensemble\ensemble.md
+html: G:\GCModeller\src\runtime\sciBASIC#\tutorials\VBS\scripts\ensemble\ensemble.html
+done: ensemble

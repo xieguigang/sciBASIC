@@ -5,8 +5,8 @@
     <TargetFramework>net10.0</TargetFramework>
     <AssemblyName>Microsoft.VisualBasic.Data.IO.Protobuf</AssemblyName>
     <Platforms>AnyCPU;x64</Platforms>
-    <Version>10.8.9818.14504</Version>
-    <AssemblyVersion>1.0.9818.14504</AssemblyVersion>
+    <Version>10.8.9840.27444</Version>
+    <AssemblyVersion>1.0.9840.27444</AssemblyVersion>
     <Configurations>Debug;Release;nuget_release;Rsharp_app_release</Configurations>
     <Title>Pure-Managed Protocol Buffers Toolkit with .proto Parser and Code Generator</Title>
     <Description>A managed protobuf toolchain for sciBASIC# covering the wire format, a proto2/proto3 .proto parser, attribute-driven CLR object serialization with a cached reflection model, unknown-field preservation, and entity class generation in both Visual Basic .NET and C#.</Description>
@@ -18,7 +18,7 @@
     <RepositoryUrl>https://github.com/xieguigang/sciBASIC</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageTags>scibasic;protobuf;protocol-buffers;serialization;proto-parser;code-generation</PackageTags>
-    <PackageReleaseNotes>This cycle: Check of the file i/o; Fixed the compiler error; Added code generator.</PackageReleaseNotes>
+    <PackageReleaseNotes>Package maintenance release: build and packaging configuration updates only, no functional changes in this cycle.</PackageReleaseNotes>
     <PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>
     <PackageIcon>logo-knot.png</PackageIcon>
     <PackageReadmeFile>README.md</PackageReadmeFile>

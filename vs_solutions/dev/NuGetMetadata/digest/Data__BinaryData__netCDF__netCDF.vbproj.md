@@ -17,9 +17,9 @@
 - Class CDFWriter (CDFWriter.vb) - 这个对象没有显式调用的文件写函数,必须要通过<see cref="IDisposable"/>接口来完成文件数据的写操作 CDF文件之中，字符串仅允许ASCII字符，因为CDF文件之中的字符只有一个字节长度 如果要写入中文之类的非ASCII编码的字符串的话，只能够首先转换为字节流，然后再写入到variable的数据之中
 - Class attribute (Components\attribute.vb) - 属对象性,主要是记录一些注解信息
 - Structure Dimension (Components\Dimension.vb)
-- Class DimensionList (Components\DimensionList.vb)
+- Class DimensionList (Components\DimensionList.vb) - The dimension section of a CDF header: all <see cref="Dimension"/> definitions together with the id and the name of the unlimited (record) dimension, if the file has one.
 - Class Header (Components\Header.vb) - Object with the fields: + `recordDimension` Number with the length of record dimension + `dimensions`: List of dimensions
-- Interface ICDFDataVector (Components\ICDFDataVector.vb)
+- Interface ICDFDataVector (Components\ICDFDataVector.vb) - The unified data vector interface of a variable value which is stored in a CDF file. Every CDF data type has its own implementation (see <see cref="DataVector.CDFData(Of T)"/>); this interface only exposes the
 - Module NamespaceDoc (Components\NamespaceDoc.vb) - The netCDF file component model: the header, dimensions, dimension lists, the record dimension, variables and attributes.
 - Class recordDimension (Components\recordDimension.vb) - Metadata for the record dimension
 - Class variable (Components\variable.vb) - 变量对象,CDF文件之中的实验数据之类的数据都是保存于这个对象之中的
@@ -31,15 +31,15 @@
 - Module StructureParser (Data\StructureParser.vb) - 在这个模块之中进行CDF文件的每一个Section的解析操作
 - Module TypeExtensions (Data\TypeExtensions.vb)
 - Structure vlen_t (Data\VLen.vb)
-- Class bytes (DataVector\bytes.vb)
+- Class bytes (DataVector\bytes.vb) - Value vector for the CDF type <see cref="CDFDataTypes.NC_BYTE"/>: an opaque array of8-bit values, used for raw buffers and base64 encoded payloads.
 - Class chars (DataVector\chars.vb) - A single string value is a char vector
-- Class doubles (DataVector\doubles.vb)
-- Class flags (DataVector\flags.vb)
-- Class floats (DataVector\floats.vb)
-- Class integers (DataVector\integers.vb)
-- Class longs (DataVector\longs.vb)
+- Class doubles (DataVector\doubles.vb) - Value vector for the CDF type <see cref="CDFDataTypes.NC_DOUBLE"/>: an array of IEEE double precision numbers.
+- Class flags (DataVector\flags.vb) - Value vector for the internal <see cref="CDFDataTypes.BOOLEAN"/> type. On disk every element is stored as one byte, where a non zero byte means true, so the values stay readable by the standard netCDF tools.
+- Class floats (DataVector\floats.vb) - Value vector for the CDF type <see cref="CDFDataTypes.NC_FLOAT"/>: an array of IEEE single precision numbers.
+- Class integers (DataVector\integers.vb) - Value vector for the CDF type <see cref="CDFDataTypes.NC_INT"/>: an array of32-bit signed integers.
+- Class longs (DataVector\longs.vb) - Value vector for the CDF type <see cref="CDFDataTypes.NC_INT64"/>: an array of64-bit signed integers. It is also the storage vector of the extended unsigned types, whose values are widened into a <see cref="Long"/>.
 - Module NamespaceDoc (DataVector\NamespaceDoc.vb) - Typed netCDF data vectors for bytes, characters, shorts, integers, longs, floats and doubles.
-- Class shorts (DataVector\shorts.vb)
+- Class shorts (DataVector\shorts.vb) - Value vector for the CDF type <see cref="CDFDataTypes.NC_SHORT"/>: an array of16-bit signed integers.
 - Class NamespaceDoc (NamespaceDoc.vb) - netCDF scientific array data file support: reads and writes array oriented data with dimensions, record dimensions, attributes and typed data vectors.
 - Class netCDFReader (netCDFReader.vb) - The dotCDF file of a CDF contains magic numbers and numerous internal records are used to organize information about the contents Of the CDF (For both Single-file And multi-file
 - Module ToStringHelper (ToString.vb) - CDF file summary
@@ -109,14 +109,12 @@
 - ... and 91 more
 
 ## Imports
-- Microsoft.VisualBasic.ApplicationServices
 - Microsoft.VisualBasic.ComponentModel
 - Microsoft.VisualBasic.ComponentModel.Collection
 - Microsoft.VisualBasic.ComponentModel.Collection.Generic
 - Microsoft.VisualBasic.ComponentModel.DataSourceModel.Repository
 - Microsoft.VisualBasic.ComponentModel.Ranges.Model
 - Microsoft.VisualBasic.Data.IO
-- Microsoft.VisualBasic.DataStorage.netCDF
 - Microsoft.VisualBasic.DataStorage.netCDF.Components
 - Microsoft.VisualBasic.DataStorage.netCDF.Data
 - Microsoft.VisualBasic.DataStorage.netCDF.DataVector
@@ -127,6 +125,7 @@
 - Microsoft.VisualBasic.Scripting.Runtime
 - Microsoft.VisualBasic.Serialization.JSON
 - Microsoft.VisualBasic.Text
+- System.Buffers.Binary
 - System.ComponentModel
 - System.Data
 - System.IO

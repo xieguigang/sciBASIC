@@ -8,10 +8,10 @@
     <RootNamespace>Microsoft.VisualBasic.DataMining.PaCMAP</RootNamespace>
     <AssemblyName>Microsoft.VisualBasic.DataMining.PaCMAP</AssemblyName>
     <Description>PaCMAP dimensionality reduction for sciBASIC#: preserves local and global structure by optimising neighbour, mid-near and further point pairs with a three-phase loss and an Adagrad optimiser over tensor data.</Description>
-    <Version>10.8.9818.14504</Version>
+    <Version>10.8.9840.27444</Version>
     <DefaultItemExcludes>$(DefaultItemExcludes);$(ProjectDir)**\*.cs</DefaultItemExcludes>
     <Platforms>AnyCPU;x64</Platforms>
-    <AssemblyVersion>1.0.9818.14504</AssemblyVersion>
+    <AssemblyVersion>1.0.9840.27444</AssemblyVersion>
     <Configurations>nuget_release;Rsharp_app_release;Debug</Configurations>
     <Title>PaCMAP Pairwise Controlled Manifold Approximation Embedding</Title>
     <AssemblyTitle>Microsoft.VisualBasic.DataMining.PaCMAP</AssemblyTitle>
@@ -19,7 +19,7 @@
     <Company>sciBASIC.NET Foundation</Company>
     <Copyright>Copyright (c) sciBASIC.NET Foundation</Copyright>
     <PackageTags>scibasic;pacmap;dimensionality-reduction;manifold-learning;visualization</PackageTags>
-    <PackageReleaseNotes>This cycle: Fixed the scripting extension method.</PackageReleaseNotes>
+    <PackageReleaseNotes>Package maintenance release: build and packaging configuration updates only, no functional changes in this cycle.</PackageReleaseNotes>
     <PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>
     <PackageIcon>logo-knot.png</PackageIcon>
     <PackageProjectUrl>http://scibasic.net/</PackageProjectUrl>

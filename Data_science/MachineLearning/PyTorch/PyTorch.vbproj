@@ -5,12 +5,43 @@
     <TargetFramework>net10.0</TargetFramework>
     <AssemblyName>Microsoft.VisualBasic.MachineLearning.PyTorch</AssemblyName>
     <OptionInfer>On</OptionInfer>
+    <Version>10.8.9840.27444</Version>
+    <AssemblyVersion>1.0.9840.27444</AssemblyVersion>
+    <Configurations>Debug;Release;nuget_release</Configurations>
+    <Platforms>AnyCPU;x64</Platforms>
+    <Title>PyTorch-Compatible Autograd and Neural Network API over the sciBASIC# Tensor Engine</Title>
+    <Description>A PyTorch style API for sciBASIC#: a tape based autograd engine with Variable and Parameter types, torch.nn layers (Linear, Conv2d, MaxPool2d, Embedding, LayerNorm, Dropout, Softmax and the standard activations) with PyTorch identical parameter names and weight layouts, SGD, Adam and AdamW optimizers, plus readers and writers for .pt archives, legacy torch.save files and state_dict round-tripping.</Description>
+    <AssemblyTitle>Microsoft.VisualBasic.MachineLearning.PyTorch</AssemblyTitle>
+    <Authors>xieguigang &lt;I@xieguigang.me&gt;</Authors>
+    <Company>sciBASIC.NET Foundation</Company>
+    <Copyright>Copyright (c) sciBASIC.NET Foundation</Copyright>
+    <PackageProjectUrl>http://scibasic.net/</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/xieguigang/sciBASIC</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageTags>scibasic;pytorch;autograd;neural-network;deep-learning;tensor;state-dict</PackageTags>
+    <PackageReleaseNotes>New package: the PyTorch style autograd engine and torch.nn API over the sciBASIC# tensor backend, with .pt archive readers and writers for state_dict round-tripping.</PackageReleaseNotes>
+    <PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>
+    <PackageIcon>logo-knot.png</PackageIcon>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='nuget_release|x64'">
+    <PlatformTarget>x64</PlatformTarget>
+    <OutputPath>../../../.nuget/</OutputPath>
   </PropertyGroup>
 
   <ItemGroup>
     <Compile Remove="test\**" />
     <EmbeddedResource Remove="test\**" />
     <None Remove="test\**" />
+    <None Include="..\..\..\vs_solutions\logo-knot.png">
+      <Pack>True</Pack>
+      <PackagePath>\</PackagePath>
+    </None>
+    <None Include="README.md">
+      <Pack>True</Pack>
+      <PackagePath>\</PackagePath>
+    </None>
   </ItemGroup>
 
   <ItemGroup>

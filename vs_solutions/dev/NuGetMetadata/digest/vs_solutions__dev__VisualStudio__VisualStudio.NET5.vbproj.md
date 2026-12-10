@@ -3,12 +3,13 @@
 - RootNamespace : Microsoft.VisualBasic.ApplicationServices.Development.VisualStudio
 - AssemblyName  : Microsoft.VisualBasic.ApplicationServices.Development.VisualStudio
 - TargetFramework: net10.0
-- Source files  : 89
+- Source files  : 93
 - Existing Title: Visual Studio Solution, VBProject And Source Code Analysis Toolkit
 - Existing Desc : Parses and writes .sln/.slnx solutions and .vbproj files, builds VB.NET symbol trees with a recursive descent parser, maps compiled assemblies by metadata reflection, decodes IL into syntax trees and resolves source maps for sciBASIC# code tooling.
 - Existing Tags : scibasic;visual-studio;solution-parser;slnx;code-analysis;il-decompiler;source-map
 
 ## Namespaces
+- Build  [files: 4]
 - CodeSign  [files: 7]
 - IL  [files: 18]
 - Resource  [files: 5]
@@ -25,6 +26,16 @@
 - VersionControl.Git  [files: 4]
 
 ## Public types
+- Enum BuildOutcome (Build\BuildModels.vb) - The high level outcome of a dotnet build invocation.
+- Enum BuildDiagnosticSeverity (Build\BuildModels.vb) - The severity of a parsed build diagnostic.
+- Enum BuildTargetKind (Build\BuildModels.vb) - The kind of build target passed to the dotnet command line.
+- Class BuildDiagnostic (Build\BuildModels.vb) - A structured diagnostic parsed from the standard output or standard error of a <c>dotnet build</c> invocation.
+- Class BuildResult (Build\BuildModels.vb) - The complete result of a dotnet build invocation, including raw streams, parsed diagnostics and process metadata.
+- Class DotNetBuildOptions (Build\BuildModels.vb) - Optional arguments that control how a dotnet build is executed.
+- Class ParsedBuildOutput (Build\BuildOutputParser.vb) - Internal carrier for diagnostics and summary counters extracted from build output.
+- Module BuildOutputParser (Build\BuildOutputParser.vb) - Parses the textual output of <c>dotnet build</c> into structured diagnostics.
+- Module DotNetCLI (Build\DotNetCLI.vb) - A command line wrapper around <c>dotnet build</c> for Visual Basic project files and XML solution files. Both output streams are captured and parsed into structured build diagnostics.
+- Module NamespaceDoc (Build\NamespaceDoc.vb) - Dotnet command line wrappers for compiling Visual Basic projects and solutions, including structured parsing of standard output and standard error diagnostics.
 - Module CodeSignHelpers (CodeSign\CodeSign.vb)
 - Class CodeStatics (CodeSign\CodeStatistics.vb)
 - Class LicenseInfo (CodeSign\LicenseInfo.vb)
@@ -135,19 +146,53 @@
 - Class VBScanner (VBProject\CodeDOM\Syntax\VBScanner.vb) - lexical scanner for VB.NET source code. It handles line continuations (the trailing underscore, outside of strings/comments), strips single quote comments and collects triple
 - Class VBStatement (VBProject\CodeDOM\Syntax\VBStatement.vb) - a logical (already line-continued) source line together with the xml documentation comment that immediately precedes it.
 - Enum TokenKind (VBProject\CodeDOM\Syntax\VBToken.vb) - the kind of a lexical token produced by <see cref="VBScanner"/>
-- Structure Token (VBProject\CodeDOM\Syntax\VBToken.vb) - a single lexical token with its source text and line number. <see cref="Line"/> holds the 1-based physical line of the logical statement this token belongs to (a statement may span several physical
-- Class VariableSymbol (VBProject\CodeDOM\VariableSymbol.vb) - a variable symbol. Per design, class/structure fields AND local method variables share this single type (Field is intentionally not split out). Use <see cref="LanguageSymbolType.Parent"/> to tell whether it is a field (Parent is a TypeContainerSymbol) or a local (Parent is a MemberSymbol).
-- Module NamespaceDoc (VBProject\NuGet\NamespaceDoc.vb) - NuGet package resolution helpers for VB project files: package, framework and version models together with the NuGet resolver and client used to restore dependencies.
-- Class NuGetClient (VBProject\NuGet\NuGetClient.vb) - NuGet 全局包目录(<c>~/.nuget/packages</c>)作为本地缓存。 功能边界(刻意保持轻量, 不引入 NuGet 官方客户端库): <list type="bullet">
-- Module NuGetFramework (VBProject\NuGet\NuGetFramework.vb) - 采用"等级"模型: 每个 TFM 映射为一个整数等级, 只有当资产 TFM 的等级 不高于目标框架等级时才认为兼容, 并在全部兼容资产中取等级最高者。 <list type="bullet">
-- Class NuGetDependency (VBProject\NuGet\NuGetPackage.vb) - 一条 nuget 依赖声明(来自目标包的 <c>.nuspec</c>)。
-- Class NuGetDependencyGroup (VBProject\NuGet\NuGetPackage.vb) - 一个 nuspec 的依赖组(<c>&lt;group targetFramework="..."&gt;</c>)。
-- Class NuGetPackage (VBProject\NuGet\NuGetPackage.vb) - 一个已经落到本地缓存目录的 nuget 包: 包含解析出的依赖与资产(托管 dll / 原生资产目录)。
-- Class NuGetResolveResult (VBProject\NuGet\NuGetPackage.vb) - 一次 nuget 依赖解析的完整结果: 根包 + 全部传递依赖。
-- Class NuGetException (VBProject\NuGet\NuGetPackage.vb) - nuget 包解析过程中出现的可预期错误(包不存在、版本不存在、网络不可达等)。
-- ... and 37 more
+- ... and 47 more
 
 ## Notable public members
+- Public Property Severity As BuildDiagnosticSeverity = BuildDiagnosticSeverity.Unknown
+- Public Property Code As String
+- Public Property File As String
+- Public Property Line As Integer
+- Public Property Column As Integer
+- Public Property Message As String
+- Public Property Project As String
+- Public Property RawLine As String
+- Public Property Stream As String
+- Public Sub New()
+- Public Sub New(severity As BuildDiagnosticSeverity,
+- Public Overrides Function ToString() As String
+- Public Property Target As String
+- Public Property TargetKind As BuildTargetKind = BuildTargetKind.Unknown
+- Public Property CommandLine As String
+- Public Property Outcome As BuildOutcome = BuildOutcome.FailedToStart
+- Public Property Succeeded As Boolean
+- Public Property ExitCode As Integer = -1
+- Public Property StandardOutput As String = ""
+- Public Property StandardError As String = ""
+- Public Property Diagnostics As BuildDiagnostic() = Array.Empty(Of BuildDiagnostic)()
+- Public Property ErrorCount As Integer
+- Public Property WarningCount As Integer
+- Public Property Elapsed As TimeSpan
+- Public Property ErrorMessage As String
+- Public ReadOnly Property Errors As BuildDiagnostic()
+- Public ReadOnly Property Warnings As BuildDiagnostic()
+- Public Overrides Function ToString() As String
+- Public Property Configuration As String = "Debug"
+- Public Property Platform As String
+- Public Property NoRestore As Boolean
+- Public Property Rebuild As Boolean
+- Public Property Verbosity As String = "minimal"
+- Public Property AdditionalArguments As String
+- Public Overrides Function ToString() As String
+- Public Property Diagnostics As List(Of BuildDiagnostic) = New List(Of BuildDiagnostic)()
+- Public Property ErrorCount As Integer
+- Public Property WarningCount As Integer
+- Public Property BuildSucceeded As Boolean? = Nothing
+- Public Function Parse(standardOutput As String, standardError As String) As ParsedBuildOutput
+- Public Function Build(target As String,
+- Public Function BuildProject(projectPath As String,
+- Public Function BuildSolution(solutionPath As String,
+- Public Function IsDotNetAvailable() As Boolean
 - Public Function SignCode(code$, key As AES, Optional lang As Languages = Languages.VisualBasic) As String
 - Public Function ParseHeaderRegion(code$, lang As Languages) As String
 - Public Property totalLines As Integer
@@ -164,51 +209,7 @@
 - Public Property Copyright As String
 - Public Property Brief As String
 - Public Overrides Function ToString() As String
-- Public ReadOnly Property Template As LicenseInfo
-- Public Property Ignores As String() = {".+\.Designer\.vb", "AssemblyInfo\.vb"}
-- Public Function Insert(src As String, info As LicenseInfo, rootDir$, Optional ByRef stat As CodeStatics = Nothing) As Boolean
-- Public Function RemoveRegion(src As String) As String
-- Public Function AddRegion(src As String, info As LicenseInfo, file As String, Optional ByRef stat As CodeStatics = Nothing) As String
-- Public Function Inserts(info As LicenseInfo, rootDir$) As String()
-- Public Function RemoveAttributes(line As String) As String
-- Public Function SummaryModules(vb As String, stat As CodeStatics) As String
-- Public Property StepLimit As Integer = 50_000_000
-- Public Sub New(syntax As MethodSyntax)
-- Public Function Invoke(ParamArray args As Object()) As Object
-- Public Property Id As Integer
-- Public Property Offset As Integer
-- Public Property Instructions As New List(Of ILInstruction)
-- Public Property Predecessors As New List(Of Integer)
-- Public Property Successors As New List(Of Integer)
-- Public Property ImmediateDominator As Integer = -1
-- Public Property DominatorChildren As New List(Of Integer)
-- Public Property DominanceFrontier As New HashSet(Of Integer)
-- Public Property PostOrder As Integer = -1
-- Public Property ReversePostOrder As Integer = -1
-- Public Property ImmediatePostDominator As Integer = -1
-- Public Property IsLoopHeader As Boolean
-- Public Property LoopLatch As Integer = -1
-- Public Property LoopFollow As Integer = -1
-- Public Property LoopBody As New HashSet(Of Integer)
-- Public Property Statements As New List(Of Statement)
-- Public Property Condition As Expression
-- Public Property TrueSuccessor As Integer = -1
-- Public Property FalseSuccessor As Integer = -1
-- Public Property ExitStack As New List(Of Expression)
-- Public ReadOnly Property FirstOffset As Integer
-- Public ReadOnly Property LastInstruction As ILInstruction
-- Public ReadOnly Property Terminates As Boolean
-- Public Overrides Function ToString() As String
-- Public Const VirtualExit As Integer = -1
-- Public ReadOnly Property Blocks As IReadOnlyList(Of BasicBlock)
-- Public ReadOnly Property EntryBlock As BasicBlock
-- Public Function BlockIdAtOffset(offset As Integer) As Integer
-- Public Function ReachableBlocks() As List(Of BasicBlock)
-- Public Shared Function Build(reader As MethodBodyReader) As ControlFlowGraph
-- Public Function ReversePostOrderIds() As List(Of Integer)
-- Public Sub ComputeDominators()
-- Public Sub ComputePostDominators()
-- ... and 588 more
+- ... and 632 more
 
 ## Imports
 - ASCII = Microsoft.VisualBasic.Text.ASCII
@@ -238,6 +239,10 @@
 - Microsoft.VisualBasic.Scripting.Expressions
 
 ## File tree
+- Build\BuildModels.vb
+- Build\BuildOutputParser.vb
+- Build\DotNetCLI.vb
+- Build\NamespaceDoc.vb
 - CodeSign\CodeSign.vb
 - CodeSign\CodeStatistics.vb
 - CodeSign\LicenseInfo.vb

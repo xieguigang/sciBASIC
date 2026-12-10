@@ -1,11 +1,9 @@
 Option Strict On
-
-Imports System
 Imports System.IO
-Imports Microsoft.VisualBasic.ApplicationServices.Debugging
-Imports Lua.Runtime
-Imports Lua.Runtime.Interop
 Imports Lua.TestAssembly
+Imports Microsoft.VisualBasic.ApplicationServices.Debugging
+Imports Microsoft.VisualBasic.ApplicationServices.VM.Lua.Runtime
+Imports Microsoft.VisualBasic.ApplicationServices.VM.Lua.Runtime.Interop
 
 Module Program
 

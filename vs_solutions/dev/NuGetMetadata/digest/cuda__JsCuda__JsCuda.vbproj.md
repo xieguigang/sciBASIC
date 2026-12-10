@@ -4,9 +4,9 @@
 - AssemblyName  : Microsoft.VisualBasic.Computing.JSCuda
 - TargetFramework: net10.0
 - Source files  : 6
-- Existing Title: 
-- Existing Desc : 
-- Existing Tags : 
+- Existing Title: JavaScript-to-CUDA Kernel Translator and GPU Host Runtime
+- Existing Desc : Bridges the sciBASIC# JavaScript VM and ILCuda runtime: decompiles a script function into a typed intermediate AST, translates it into CUDA C through the IL-to-CUDA emitter, and exposes a script-callable host wrapper for argument marshalling and kernel launch.
+- Existing Tags : scibasic;javascript;cuda;gpu-kernel;il-to-cuda;jit-compilation
 
 ## Namespaces
 - Global.Microsoft.VisualBasic.Computing.JSCuda  [files: 6]

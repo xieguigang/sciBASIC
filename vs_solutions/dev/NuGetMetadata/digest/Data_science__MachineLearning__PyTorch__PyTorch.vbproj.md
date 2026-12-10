@@ -1,0 +1,180 @@
+# Data_science/MachineLearning/PyTorch/PyTorch.vbproj
+
+- RootNamespace : Microsoft.VisualBasic.MachineLearning.PyTorch
+- AssemblyName  : Microsoft.VisualBasic.MachineLearning.PyTorch
+- TargetFramework: net10.0
+- Source files  : 31
+- Existing Title: 
+- Existing Desc : 
+- Existing Tags : 
+
+## Namespaces
+- autograd  [files: 5]
+- nn  [files: 12]
+- optim  [files: 3]
+- PT  [files: 9]
+
+## Public types
+- Module Broadcast (autograd\Broadcast.vb) - 形状与广播工具。 <para> 计算后端（<c>TensorComputeBase.MapBinary</c>）要求两个操作数<b>形状完全相同</b>，
+- Module Functions (autograd\Functions.vb) - <c>Tensor.computeKernel</c> 的既有算子。 <para> 与 <c>Tensor</c> 上的同名运算符相比，这里显式处理两件 <c>Tensor</c> 不管的事：
+- Class NamespaceDoc (autograd\NamespaceDoc.vb) - </para> <code> Dim x = New Variable(data, {3, 4}, requiresGrad:=True)
+- Class TapeNode (autograd\Tape.vb) - 计算图中的一个算子节点：记录输入、输出，以及"给定上游梯度后如何写回各输入梯度"。
+- Module Tape (autograd\Tape.vb) - 记录计算图并在 <see cref="Variable.Backward"/> 时按拓扑逆序执行反向闭包。 <para> 采用"闭包式反向"而不是"每个算子一个 Function 子类"：每个算子的反向逻辑就在它的前向
+- Class Variable (autograd\Variable.vb) - <para> 本类型<b>不</b>重新实现数值存储，所有数值与运算都落在 <see cref="Microsoft.VisualBasic.MachineLearning.TensorFlow.Tensor"/> 与
+- Class Parameter (autograd\Variable.vb) - 可训练参数：带名字与落盘元素类型的 <see cref="Variable"/>。
+- Class NamespaceDoc (NamespaceDoc.vb) - Call optimizer.ZeroGrad() Dim loss = criterion.Compute(model.Forward(x), labels) Call loss.Backward()
+- Class ReLU (nn\Activations.vb)
+- Class LeakyReLU (nn\Activations.vb)
+- Class ELU (nn\Activations.vb)
+- Class GELU (nn\Activations.vb)
+- Class Sigmoid (nn\Activations.vb)
+- Class Tanh (nn\Activations.vb)
+- Class Sequential (nn\Container.vb) - 子模块的注册名是 <c>"0"</c>、<c>"1"</c>……，因此参数名与 PyTorch 完全一致 （<c>0.weight</c>、<c>2.bias</c>）。
+- Class ModuleList (nn\Container.vb)
+- Class Identity (nn\Container.vb)
+- Class Conv2d (nn\Conv.vb) - 二维卷积层。权重形状与 PyTorch 一致：<c>[out_channels, in_channels, kH, kW]</c>。 <para> 输入 / 输出采用后端的 <b>channel-last</b> 布局 <c>[N, H, W, C]</c>（与 <c>CNN.DataBlock</c> 同构），
+- Class MaxPool2d (nn\Conv.vb)
+- Class Embedding (nn\Embedding.vb) - 嵌入查表层（对应 <c>nn.Embedding</c>）：权重形状 <c>[num_embeddings, embedding_dim]</c>。 输入是一个只承载<b>整数下标</b>的 <see cref="Variable"/>（数值会被四舍五入取整）， 因为框架的张量统一存放双精度，没有独立的整数张量类型。
+- Module functional (nn\functional.vb) - 无状态的函数式接口（对应 <c>torch.nn.functional</c>）：直接作用于 <see cref="Variable"/>， 不持有参数。
+- Class Linear (nn\Linear.vb) - 全连接层 <c>y = x · Wᵀ + b</c>，权重布局与 PyTorch 一致：<c>W [out, in]</c>。 初始化采用与 <c>nn.Linear</c> 默认值相同的均匀分布 <c>U(-1/√fan_in, 1/√fan_in)</c>，因此从 <c>torch.save</c> 载入权重之前的行为也可复现。
+- Class CrossEntropyLoss (nn\Loss.vb) - 交叉熵损失（对应 <c>nn.CrossEntropyLoss</c>）：输入为 logits，标签为类别下标。 既可以先设置 <see cref="Target"/> 再调用单参数的 <see cref="Forward"/>（便于放进统一的训练循环）， 也可以直接调用 <see cref="Compute"/>。
+- Class MSELoss (nn\Loss.vb)
+- Class NamedParameter (nn\Module.vb)
+- Class NamespaceDoc (nn\NamespaceDoc.vb) - Linear(8, 2) ' 2.weight [2,8], 2.bias [2] ) </code>
+- Class LayerNorm (nn\Normalization.vb) - 层归一化（对应 <c>nn.LayerNorm</c>）：对最后若干维做标准化，再做仿射变换。 <c>weight</c> / <c>bias</c> 的形状是 <see cref="NormalizedShape"/>，与 PyTorch 一致； 内部按行主序把它展开成一维使用，因此多维 normalized shape 也能正确对应。
+- Class Dropout (nn\Regularization.vb) - Dropout 层（inverted dropout：训练期按 <c>1/(1-p)</c> 放大保留的元素）。
+- Class FlattenLayer (nn\Regularization.vb)
+- Class Softmax (nn\Softmax.vb)
+- Class LogSoftmax (nn\Softmax.vb)
+- Class Adam (optim\Adam.vb)
+- Class AdamW (optim\Adam.vb)
+- Class NamespaceDoc (optim\NamespaceDoc.vb) - Dim optimizer As New Adam(model.Parameters(), learningRate:=0.01) For epoch As Integer = 1 To 200 Call optimizer.ZeroGrad()
+- Class SGD (optim\Optimizer.vb)
+- Class NamespaceDoc (PT\NamespaceDoc.vb) - <item> 张量数值在内存中统一为双精度，因此 int64 中超过 2^53 的整数会丢失精度 （这与框架 <see cref="Tensor"/> 只支持双精度有关，而非归档格式的问题）。
+- Enum PtElementType (PT\PtDataType.vb) - PyTorch 张量存储块（storage）的元素类型。 <para> 框架内部的张量一律以双精度 <see cref="Double"/> 存放，因此本枚举只用于**描述落盘格式**：
+- Module PtDataType (PT\PtDataType.vb) - <see cref="PtElementType"/> 的元数据与字节编解码。 PyTorch 的归档文件只在小端序平台上产生（<see cref="BitConverter.IsLittleEndian"/> 为 False 的平台 需要做一次字节翻转），本模块对两种平台都做了处理。
+- Class PtArchiveInfo (PT\PtFile.vb) - PyTorch 归档（<c>.pt</c>，新式 zip 序列化格式）的结构信息，用于诊断与测试断言。
+- Class PtFile (PT\PtFile.vb) - <list type="bullet"> <item><c>&lt;prefix&gt;/data.pkl</c>：pickle 流，描述对象结构（名称 → 张量）；</item> <item><c>&lt;prefix&gt;/data/&lt;key&gt;</c>：存储块的原始字节；</item>
+- Enum PtContainerFormat (PT\PtLegacyFile.vb) - 归档格式。
+- Class PtLegacyFile (PT\PtLegacyFile.vb) - PyTorch legacy 归档（torch &lt; 1.6 的 <c>torch.save</c> 默认格式）读取器。
+- Class PtLoadReport (PT\PtLoadReport.vb) - <para> 语义与 PyTorch 的 <c>load_state_dict(strict=...)</c> 一致： </para>
+- Class PtPickleFactory (PT\PtPickleFactory.vb) - 压回栈上，因此这个元组会作为第一个参数进入本工厂。 </para> <para>
+- Class PtPickler (PT\PtPickler.vb) - ("storage", torch.float32, "0", "cpu", numel), storage_offset, size, stride, requires_grad, collections.OrderedDict() )
+- Class PtTensorEntry (PT\PtStateDict.vb) - 权重字典中的一项：名称、张量，以及落盘时使用的元素类型与是否需要梯度。
+- Class PtStateDict (PT\PtStateDict.vb) - PyTorch <c>state_dict</c> 的对象视图：名称 → <see cref="Tensor"/>，并保留每个张量的 元素类型与 <c>requires_grad</c> 标记，便于"读出 → 修改 → 原样写回"。 <para>
+- Class PtStorage (PT\PtStorage.vb) - <para> 存储块是 `.pt` 归档里真正存放数值的地方（zip 条目 <c>data/&lt;key&gt;</c>）。 pickle 流中的张量只保存"引用 + 偏移 + 形状 + 步长"，多个张量可以共享同一块存储
+- Module Torch (Torch.vb) - <c>torch</c> 风格的门面：张量构造、随机数、<c>no_grad</c> 作用域，以及 <c>save</c> / <c>load</c> 的转发。 <para>
+
+## Notable public members
+- Friend Function SizeOf(shape As Integer()) As Integer
+- Friend Function StridesOf(shape As Integer()) As Integer()
+- Friend Function NormalizeAxis(axis As Integer, rank As Integer) As Integer
+- Friend Function BroadcastShape(a As Integer(), b As Integer()) As Integer()
+- Friend Function BroadcastTo(t As Tensor, shape As Integer()) As Tensor
+- Friend Function SumToShape(gradient As Tensor, shape As Integer()) As Tensor
+- Friend Function ExpandAxis(gradient As Tensor, axis As Integer, shape As Integer()) As Tensor
+- Friend Function SignOf(t As Tensor) As Tensor
+- Friend ReadOnly Property Kernel As TensorKernel
+- Friend Sub AddGrad(input As Variable, gradient As Tensor)
+- Public Function Add(a As Variable, b As Variable) As Variable
+- Public Function Subtract(a As Variable, b As Variable) As Variable
+- Public Function Multiply(a As Variable, b As Variable) As Variable
+- Public Function Divide(a As Variable, b As Variable) As Variable
+- Public Function Negate(x As Variable) As Variable
+- Public Function Abs(x As Variable) As Variable
+- Public Function Power(x As Variable, exponent As Double) As Variable
+- Public Function MatMul(a As Variable, b As Variable) As Variable
+- Public Function Transpose(x As Variable) As Variable
+- Public Function Sum(x As Variable, Optional axis As Integer? = Nothing,
+- Public Function Mean(x As Variable, Optional axis As Integer? = Nothing,
+- Public Function Reshape(x As Variable, shape As Integer()) As Variable
+- Public Function Exp(x As Variable) As Variable
+- Public Function Log(x As Variable) As Variable
+- Public Function Sqrt(x As Variable) As Variable
+- Public Function Tanh(x As Variable) As Variable
+- Public Function Sigmoid(x As Variable) As Variable
+- Public Function Relu(x As Variable) As Variable
+- Public Function LeakyRelu(x As Variable, Optional negativeSlope As Double = 0.01) As Variable
+- Public Function Elu(x As Variable, Optional alpha As Double = 1.0) As Variable
+- Public Function Gelu(x As Variable) As Variable
+- Public Function Softmax(x As Variable, Optional axis As Integer = -1) As Variable
+- Public Function LogSoftmax(x As Variable, Optional axis As Integer = -1) As Variable
+- Public Function Conv2D(x As Variable, weight As Variable, Optional bias As Variable = Nothing,
+- Public Function MaxPool2D(x As Variable, size As Integer, Optional stride As Integer = 0,
+- Friend Function ToKernelLayout(weight As Tensor) As Tensor
+- Friend Function ToWeightLayout(filter As Tensor) As Tensor
+- Public Function Embedding(weight As Variable, indices As Integer()) As Variable
+- Public Function LayerNorm(x As Variable, gamma As Variable, beta As Variable,
+- Public Function CrossEntropy(logits As Variable, labels As Integer(),
+- Public Function MseLoss(prediction As Variable, target As Variable,
+- Friend Property Op As String
+- Friend Property Inputs As Variable()
+- Friend Property Output As Variable
+- Friend Property Backward As Action(Of Tensor)
+- Friend Property Order As Long
+- Public Overrides Function ToString() As String
+- Friend ReadOnly Property Recording As Boolean
+- Friend Sub SetRecording(value As Boolean)
+- Friend Function NextOrder() As Long
+- Friend Function Attach(result As Variable, inputs As Variable(), op As String,
+- Friend Sub ExecuteBackward(root As Variable)
+- Public Sub New(data As Tensor, Optional requiresGrad As Boolean = False)
+- Public Sub New(data As Double(), shape As Integer(), Optional requiresGrad As Boolean = False)
+- Public ReadOnly Property Data As Tensor
+- Public ReadOnly Property Shape As Integer()
+- Public ReadOnly Property Rank As Integer
+- Public ReadOnly Property Length As Integer
+- Public Property RequiresGrad As Boolean
+- Public Property Gradient As Tensor
+- ... and 272 more
+
+## Imports
+- IOPath = System.IO.Path
+- Microsoft.VisualBasic.MachineLearning.PyTorch.autograd
+- Microsoft.VisualBasic.MachineLearning.PyTorch.PT
+- Microsoft.VisualBasic.MachineLearning.TensorFlow
+- PyPickle = Microsoft.VisualBasic.Data.IO.Pickle
+- std = System.Math
+- System.Collections.Specialized
+- System.Globalization
+- System.IO
+- System.IO.Compression
+- System.Linq
+- System.Numerics
+- System.Text
+- System.Threading
+- TensorKernel = Microsoft.VisualBasic.MachineLearning.TensorFlow.Compute.ITensorCompute
+
+## File tree
+- autograd\Broadcast.vb
+- autograd\Functions.vb
+- autograd\NamespaceDoc.vb
+- autograd\Tape.vb
+- autograd\Variable.vb
+- NamespaceDoc.vb
+- nn\Activations.vb
+- nn\Container.vb
+- nn\Conv.vb
+- nn\Embedding.vb
+- nn\functional.vb
+- nn\Linear.vb
+- nn\Loss.vb
+- nn\Module.vb
+- nn\NamespaceDoc.vb
+- nn\Normalization.vb
+- nn\Regularization.vb
+- nn\Softmax.vb
+- optim\Adam.vb
+- optim\NamespaceDoc.vb
+- optim\Optimizer.vb
+- PT\NamespaceDoc.vb
+- PT\PtDataType.vb
+- PT\PtFile.vb
+- PT\PtLegacyFile.vb
+- PT\PtLoadReport.vb
+- PT\PtPickleFactory.vb
+- PT\PtPickler.vb
+- PT\PtStateDict.vb
+- PT\PtStorage.vb
+- Torch.vb
+

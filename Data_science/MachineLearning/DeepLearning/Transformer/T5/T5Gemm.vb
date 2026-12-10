@@ -37,6 +37,25 @@ Namespace Transformer.T5
             Return y
         End Function
 
+        ''' <summary><c>[B, S, K] × [K, N] → [B, S, N]</c>（权重为 <c>[in, out]</c>，用于 Q/K/V）。</summary>
+        Friend Function ProjectForward(x As Tensor, w As Tensor) As Tensor
+            Dim B As Integer = x.Shape(0)
+            Dim S As Integer = x.Shape(1)
+            Dim K As Integer = x.Shape(2)
+            Dim N As Integer = w.Shape(1)
+
+            If w.Shape(0) <> K Then
+                Throw New ArgumentException($"T5 投影维度不匹配：输入 {K}，权重 {w.Shape(0)}")
+            End If
+
+            Dim y As New Tensor(B, S, N)
+
+            Call FlatGemm.MatMul(x.Data, K, w.Data, N, y.Data, N, B * S, N, K)
+            Call y.MarkHostModified()
+
+            Return y
+        End Function
+
         ''' <summary><c>[B, S, D] × [B, S, D]ᵀ → [B, S, S]</c>（逐头）。</summary>
         Friend Function Scores(q As Tensor, k As Tensor) As Tensor
             Dim B As Integer = q.Shape(0)

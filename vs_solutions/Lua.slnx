@@ -19,7 +19,7 @@
   <Project Path="Lua/Lua.vbproj">
     <Platform Solution="*|x64" Project="x64" />
   </Project>
-  <Project Path="Lua.Cli/Lua.Cli.vbproj">
+  <Project Path="LuaShell/LuaShell.vbproj">
     <Platform Solution="*|x64" Project="x64" />
   </Project>
 </Solution>

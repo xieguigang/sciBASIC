@@ -1,0 +1,157 @@
+# Data_science/MachineLearning/ONNX/ONNX.vbproj
+
+- RootNamespace : Microsoft.VisualBasic.MachineLearning.DataStorage.ONNX
+- AssemblyName  : Microsoft.VisualBasic.MachineLearning.DataStorage.ONNX
+- TargetFramework: net10.0
+- Source files  : 19
+- Existing Title: 
+- Existing Desc : 
+- Existing Tags : 
+
+## Namespaces
+- DirectML  [files: 5]
+- Proto  [files: 4]
+
+## Public types
+- Class OnnxDmlUnsupportedOperatorException (DirectML\DmlOnnxCapabilities.vb) - 当 DirectML 后端无法执行某个算子时抛出。
+- Class DmlOnnxOptions (DirectML\DmlOnnxOptions.vb) - DirectML 推理后端的选项。
+- Enum BackendKind (DirectML\DmlOnnxSession.vb)
+- Class NamespaceDoc (DirectML\NamespaceDoc.vb) - <para> 这一层是"ONNX 语义"与"DirectML 算子"之间的桥梁： </para>
+- Class NamespaceDoc (NamespaceDoc.vb) - <description>不依赖外部推理引擎的最小前向求值器，用于没有对应层的模型（例如强化学习策略网）。</description> </item> </list>
+- Class OnnxExportOptions (OnnxExport.vb) - ONNX 导出选项。
+- Module OnnxExport (OnnxExport.vb) - 把 <see cref="ConvolutionalNN"/> 导出为 ONNX 计算图。 <para> 导出的是**前向推理图**：损失层里 <see cref="SoftMaxLayer"/> 会变成标准的 <c>Softmax</c> 节点，
+- Module OnnxExtensions (OnnxExtensions.vb) - ONNX 读写的便捷入口，覆盖最常见的三类用法：网络存盘、网络加载、模型结构查看。 这一层只是对 <see cref="OnnxExport"/> / <see cref="OnnxImport"/> / <see cref="OnnxModel"/> 的薄封装， 目的是让调用方不必记住三种不同的入口函数。
+- Class OnnxGraphEvaluator (OnnxGraphEvaluator.vb) - 一个轻量的 ONNX 计算图前向求值器：按节点顺序执行，不需要任何第三方推理引擎。 <para> 求值环境是一个"张量名称 → 张量"的字典，初始内容由模型的初始化器（常量权重）与调用方提供的输入组成；
+- Module NodeAttributes (OnnxGraphEvaluator.vb) - 读取节点属性的辅助函数（提供默认值并统一转换到 VB 侧的标量类型）。
+- Class OnnxImportOptions (OnnxImport.vb) - ONNX 导入选项。
+- Module OnnxImport (OnnxImport.vb) - <para> 支持的节点：<c>Conv</c>、<c>ConvTranspose</c>、<c>MaxPool</c>、<c>Gemm</c>、<c>Softmax</c>、 <c>Relu</c>、<c>LeakyRelu</c>、<c>Elu</c>、<c>Sigmoid</c>、<c>Tanh</c>、<c>LRN</c>、
+- Module OnnxMlpExport (OnnxMlpExport.vb) - 把多层感知机导出为标准的 ONNX 前向推理图。 每个全连接层写出一个 <c>Gemm</c> 节点（权重初始化器形状为 [输出维度, 输入维度]， <c>transB = 1</c>），其后跟随与隐藏层激活函数对应的标准算子。
+- Module OnnxMlpImport (OnnxMlpImport.vb) - 从 ONNX 前向图还原多层感知机。支持 Gemm 全连接层以及 Relu / Sigmoid / Tanh / Softplus / Softmax / Identity 等标准激活算子。
+- Class OnnxModel (OnnxModel.vb) - 一个 ONNX 模型文件的对象视图：负责文件读写、初始化器解析、形状查询与结构摘要。 <para> 本类型只关心"模型里有什么"，不负责推理（见 <see cref="OnnxGraphEvaluator"/>）也不负责与
+- Class OnnxUnsupportedOperatorException (OnnxOperators.vb) - 当模型里出现本实现尚未覆盖的算子时抛出。 异常文本里带上算子名、节点名与输入/输出名称，方便定位是模型中哪一段计算不受支持。
+- Module OnnxOperators (OnnxOperators.vb) - ONNX 标准算子的纯函数实现，全部以 <see cref="OnnxTensor"/>（double 数值视图）为操作数。 <para> 这里刻意**只**实现前向计算：模型推理不需要梯度，实现面越小，出错的概率越低。
+- Class OnnxTensor (OnnxTensor.vb) - 运行时的稠密张量：形状 + 行主序（row-major）的 <see cref="Double"/> 数值。 <para> 框架内部（<c>DataBlock</c> / <c>Tensor</c>）的数值一律是双精度，因此 ONNX 侧的所有数据类型在读取时
+- Enum TensorDataType (Proto\OnnxEnums.vb) - ONNX <c>TensorProto.DataType</c>。 枚举的**数值**是 ONNX 规范的一部分（与 <c>onnx.proto</c> 完全一致）， 成员名只是为了在 VB 中避免与保留字冲突而做了轻微调整（例如 ONNX 的 <c>STRING</c> 在此处命名为
+- Enum AttributeType (Proto\OnnxEnums.vb) - ONNX <c>AttributeProto.AttributeType</c>：算子属性的取值类型。
+- Enum DataLocation (Proto\OnnxEnums.vb) - ONNX <c>TensorProto.DataLocation</c>：张量数据的存放位置。
+- Module TensorDataTypeHelper (Proto\OnnxEnums.vb) - <see cref="TensorDataType"/> 的辅助函数。
+- Class NodeProto (Proto\OnnxGraphProto.vb)
+- Class GraphProto (Proto\OnnxGraphProto.vb)
+- Class ModelProto (Proto\OnnxGraphProto.vb)
+- Class TensorProto (Proto\OnnxTensorProto.vb)
+- Class AttributeProto (Proto\OnnxTensorProto.vb)
+- Class OperatorSetIdProto (Proto\OnnxValueInfo.vb)
+- Class StringStringEntryProto (Proto\OnnxValueInfo.vb)
+- Class TensorShapeDimension (Proto\OnnxValueInfo.vb)
+- Class TensorShapeProto (Proto\OnnxValueInfo.vb)
+- Class TensorTypeInfo (Proto\OnnxValueInfo.vb)
+- Class TypeProto (Proto\OnnxValueInfo.vb)
+- Class ValueInfoProto (Proto\OnnxValueInfo.vb)
+
+## Notable public members
+- Public ReadOnly Property Node As String
+- Public ReadOnly Property FeatureLevel As String
+- Public Sub New(node As NodeProto, featureLevel As String, reason As String)
+- Public Overrides Function ToString() As String
+- Friend Sub New(device As DmlDevice)
+- Public ReadOnly Property FeatureLevel As String
+- Public ReadOnly Property SupportsFloat16 As Boolean
+- Public ReadOnly Property SupportsInt8 As Boolean
+- Public ReadOnly Property SupportsInt32 As Boolean
+- Public Function IsSupported(opType As String) As Boolean
+- Public Shared Function FindUnsupported(model As OnnxModel) As String()
+- Public Function Report() As String
+- Public Overrides Function ToString() As String
+- Public Sub New(model As OnnxModel, graph As DmlGraph)
+- Public ReadOnly Property Inputs As IReadOnlyList(Of DmlGraphTensor)
+- Public ReadOnly Property Outputs As IReadOnlyList(Of DmlGraphTensor)
+- Public Function GetLogicalShape(name As String) As Integer()
+- Public Sub Build()
+- Public Property AdapterIndex As Integer = 0
+- Public Property DirectMLDirectory As String
+- Public Property EnableDebugLayer As Boolean = False
+- Public Property AllowHalfPrecision As Boolean = False
+- Public Property AllowCpuFallback As Boolean = False
+- Public Property ErrorMessage As String
+- Public Property Trace As Action(Of String)
+- Public ReadOnly Property Model As OnnxModel
+- Public ReadOnly Property Backend As BackendKind
+- Public ReadOnly Property Capabilities As DmlOnnxCapabilities
+- Public ReadOnly Property Engine As DmlEngine
+- Public ReadOnly Property Graph As DmlGraph
+- Public ReadOnly Property InputNames As String()
+- Public ReadOnly Property OutputNames As String()
+- Public Shared Function Create(model As OnnxModel, Optional options As DmlOnnxOptions = Nothing) As DmlOnnxSession
+- Public Shared Function TryCreate(model As OnnxModel, Optional options As DmlOnnxOptions = Nothing) As DmlOnnxSession
+- Public Function Run(inputs As IDictionary(Of String, OnnxTensor)) As Dictionary(Of String, OnnxTensor)
+- Public Function RunSingle(input As Double()) As Double()
+- Public Function Summary() As String
+- Public Sub Dispose() Implements IDisposable.Dispose
+- Public Overrides Function ToString() As String
+- Public Property Opset As Long = 13
+- Public Property IrVersion As Long = 7
+- Public Property WeightPrecision As TensorDataType = TensorDataType.Float
+- Public Property ProducerName As String = "sciBASIC.DeepLearning"
+- Public Property ProducerVersion As String = "1.0"
+- Public Property ModelName As String = "cnn"
+- Public Property ChannelLastFlatten As Boolean = True
+- Public Function ToModel(cnn As ConvolutionalNN, Optional options As OnnxExportOptions = Nothing) As OnnxModel
+- Public Sub Save(cnn As ConvolutionalNN, path As String, Optional options As OnnxExportOptions = Nothing)
+- Public Sub Write(cnn As ConvolutionalNN, stream As Stream, Optional options As OnnxExportOptions = Nothing, Optional leaveOpen As Boolean = True)
+- Public Sub SaveOnnx(cnn As ConvolutionalNN, path As String, Optional options As OnnxExportOptions = Nothing)
+- Public Function ToOnnx(cnn As ConvolutionalNN, Optional options As OnnxExportOptions = Nothing) As OnnxModel
+- Public Function ReadCNN(path As String, Optional options As OnnxImportOptions = Nothing) As ConvolutionalNN
+- Public Function ReadModel(path As String) As OnnxModel
+- Public Sub SaveOnnx(mlp As MlpModel, path As String, Optional options As OnnxExportOptions = Nothing)
+- Public Function ToOnnx(mlp As MlpModel, Optional options As OnnxExportOptions = Nothing) As OnnxModel
+- Public Function ReadMLP(path As String, Optional options As OnnxImportOptions = Nothing) As MlpModel
+- Public Function EvaluateOnnx(model As OnnxModel, input As Double()) As Double()
+- Public ReadOnly Property Model As OnnxModel
+- Public Sub New(model As OnnxModel)
+- Public Function Run(inputs As IDictionary(Of String, OnnxTensor)) As Dictionary(Of String, OnnxTensor)
+- ... and 197 more
+
+## Imports
+- Microsoft.VisualBasic.Computing.DirectML.Interop
+- Microsoft.VisualBasic.Computing.DirectML.Operators
+- Microsoft.VisualBasic.Computing.DirectML.Runtime
+- Microsoft.VisualBasic.Data.IO.Protobuf
+- Microsoft.VisualBasic.Data.IO.Protobuf.Serialization
+- Microsoft.VisualBasic.MachineLearning.CNN
+- Microsoft.VisualBasic.MachineLearning.CNN.data
+- Microsoft.VisualBasic.MachineLearning.CNN.layers
+- Microsoft.VisualBasic.MachineLearning.CNN.losslayers
+- Microsoft.VisualBasic.MachineLearning.ComponentModel.Activations
+- Microsoft.VisualBasic.MachineLearning.DataStorage.ONNX.Proto
+- MlpDenseLayer = Microsoft.VisualBasic.MachineLearning.MultilayerPerceptron.DenseLayer
+- MlpModel = Microsoft.VisualBasic.MachineLearning.MultilayerPerceptron.MultilayerPerceptron
+- MlpTask = Microsoft.VisualBasic.MachineLearning.MultilayerPerceptron.MlpTask
+- std = System.Math
+- System
+- System.Collections.Generic
+- System.IO
+- System.Linq
+- System.Runtime.CompilerServices
+- System.Text
+
+## File tree
+- DirectML\DmlOnnxCapabilities.vb
+- DirectML\DmlOnnxGraphCompiler.vb
+- DirectML\DmlOnnxOptions.vb
+- DirectML\DmlOnnxSession.vb
+- DirectML\NamespaceDoc.vb
+- NamespaceDoc.vb
+- OnnxExport.vb
+- OnnxExtensions.vb
+- OnnxGraphEvaluator.vb
+- OnnxImport.vb
+- OnnxMlpExport.vb
+- OnnxMlpImport.vb
+- OnnxModel.vb
+- OnnxOperators.vb
+- OnnxTensor.vb
+- Proto\OnnxEnums.vb
+- Proto\OnnxGraphProto.vb
+- Proto\OnnxTensorProto.vb
+- Proto\OnnxValueInfo.vb
+

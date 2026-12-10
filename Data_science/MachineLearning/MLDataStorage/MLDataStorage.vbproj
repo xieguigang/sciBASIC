@@ -9,16 +9,16 @@
     <PackageProjectUrl>http://scibasic.net/</PackageProjectUrl>
     <RepositoryUrl>https://github.com/xieguigang/sciBASIC</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
-    <Version>10.8.9818.14504</Version>
-    <AssemblyVersion>1.0.9818.14504</AssemblyVersion>
+    <Version>10.8.9840.27444</Version>
+    <AssemblyVersion>1.0.9840.27444</AssemblyVersion>
     <Title>Machine Learning Dataset Storage: DataPack, MNIST and DataFrame Import</Title>
-    <Description>Dataset persistence layer for sciBASIC# machine learning: imports a data frame into a normalised sample dataset, reads MNIST IDX image and label files, and packs large sample collections into streamable HDSPack archives.</Description>
+    <Description>Dataset persistence layer for sciBASIC# machine learning: imports a data frame into a normalised sample dataset, reads MNIST IDX image and label files, and packs large sample collections into streamable HDSPack archives. Model interchange formats are shipped separately by the ONNX and PyTorch packages.</Description>
     <AssemblyTitle>Microsoft.VisualBasic.MachineLearning.DataStorage</AssemblyTitle>
     <Authors>xieguigang &lt;I@xieguigang.me&gt;</Authors>
     <Company>sciBASIC.NET Foundation</Company>
     <Copyright>Copyright (c) sciBASIC.NET Foundation</Copyright>
-    <PackageTags>scibasic;machine-learning;dataset;mnist;data-storage</PackageTags>
-    <PackageReleaseNotes>This cycle: Implemented the MLP in base ML project; Improved handling of the shap mapping in directml; Implemented the direct ml.</PackageReleaseNotes>
+    <PackageTags>scibasic;machine-learning;dataset;mnist;data-storage;sample-store</PackageTags>
+    <PackageReleaseNotes>This cycle: Split the ONNX implementation and the PyTorch .pt file support out into the dedicated ONNX and PyTorch packages; Fixed the namespace reference errors left by the move.</PackageReleaseNotes>
     <PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>
     <PackageIcon>logo-knot.png</PackageIcon>
     <PackageReadmeFile>README.md</PackageReadmeFile>

@@ -4,9 +4,9 @@
 - AssemblyName  : Microsoft.VisualBasic.Data.IO.Protobuf
 - TargetFramework: net10.0
 - Source files  : 34
-- Existing Title: 
-- Existing Desc : 
-- Existing Tags : 
+- Existing Title: Pure-Managed Protocol Buffers Toolkit with .proto Parser and Code Generator
+- Existing Desc : A managed protobuf toolchain for sciBASIC# covering the wire format, a proto2/proto3 .proto parser, attribute-driven CLR object serialization with a cached reflection model, unknown-field preservation, and entity class generation in both Visual Basic .NET and C#.
+- Existing Tags : scibasic;protobuf;protocol-buffers;serialization;proto-parser;code-generation
 
 ## Namespaces
 - CodeGen  [files: 9]

@@ -3,7 +3,7 @@
 - RootNamespace : Microsoft.VisualBasic.Computing.ILCuda
 - AssemblyName  : Microsoft.VisualBasic.Computing.ILCuda
 - TargetFramework: net10.0
-- Source files  : 54
+- Source files  : 58
 - Existing Title: Pure-Interop CUDA Compute Framework with IL-to-CUDA Kernel Emitter
 - Existing Desc : A CUDA compute framework for sciBASIC#: zero-dependency Driver API and NVRTC interop for device, context, stream and memory management, JIT compilation of embedded .cu kernels, plus an IL emitter that translates marked .NET methods into CUDA C source.
 - Existing Tags : scibasic;cuda;nvrtc;gpu;cuda-driver-api;jit-compilation;il-to-cuda
@@ -11,7 +11,7 @@
 ## Namespaces
 - IL2Cuda  [files: 5]
 - Kernels  [files: 3]
-- Math  [files: 5]
+- Math  [files: 9]
 - Runtime  [files: 28]
 
 ## Public types
@@ -92,9 +92,14 @@
 - Module GpuBlas (Math\GpuBlas.vb)
 - Module GpuElementwise (Math\GpuElementwise.vb)
 - Enum UnaryOp (Math\GpuElementwise.vb)
+- Module GpuLinalg (Math\GpuLinalg.vb)
+- Structure Pcg64 (Math\GpuRandom.vb) - PCG64（XSL RR 128/64）的计数器式实现，与 rng.cu 逐位一致。
+- Module GpuRandom (Math\GpuRandom.vb)
 - Enum ReduceOp (Math\GpuReduce.vb)
 - Module GpuReduce (Math\GpuReduce.vb)
 - Class VectorSummary (Math\GpuReduce.vb)
+- Module GpuSolve (Math\GpuSolve.vb)
+- Module GpuSort (Math\GpuSort.vb)
 - Module NamespaceDoc (Math\NamespaceDoc.vb) - CUDA math kernels exposed as managed wrappers: element-wise unary and binary operations, generic reductions and a BLAS subset (GEMM/GEMV) running on the GPU.
 - Class NamespaceDoc (NamespaceDoc.vb) - Low level CUDA interop layer: P/Invoke bindings to the CUDA Driver API and NVRTC, the native NVRTC library loader, and the CUresult/nvrtcResult status enums plus the CudaException type.
 - Module CubinInspector (Runtime\CubinInspector.vb)
@@ -190,12 +195,13 @@
 - Friend Function cuMemcpyHtoD_v2(dstDevice As ULong, srcHost As IntPtr, byteCount As ULong) As CUresult
 - Friend Function cuMemcpyDtoH_v2(dstHost As IntPtr, srcDevice As ULong, byteCount As ULong) As CUresult
 - Friend Function cuMemsetD8_v2(dstDevice As ULong, value As Byte, count As ULong) As CUresult
-- ... and 553 more
+- ... and 641 more
 
 ## Imports
 - Microsoft.VisualBasic.ApplicationServices.Development.VisualStudio.IL
 - Microsoft.VisualBasic.Computing.ILCuda.Kernels
 - Microsoft.VisualBasic.Computing.ILCuda.Runtime
+- std = System.Math
 - System.Collections.Generic
 - System.Globalization
 - System.IO
@@ -230,7 +236,11 @@
 - Math\GpuBasicMath.vb
 - Math\GpuBlas.vb
 - Math\GpuElementwise.vb
+- Math\GpuLinalg.vb
+- Math\GpuRandom.vb
 - Math\GpuReduce.vb
+- Math\GpuSolve.vb
+- Math\GpuSort.vb
 - Math\NamespaceDoc.vb
 - NamespaceDoc.vb
 - Runtime\CubinInspector.vb

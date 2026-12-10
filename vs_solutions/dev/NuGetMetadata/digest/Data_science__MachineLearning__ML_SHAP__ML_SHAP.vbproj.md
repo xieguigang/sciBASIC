@@ -5,7 +5,7 @@
 - TargetFramework: net10.0
 - Source files  : 9
 - Existing Title: SHAP Model Interpretation and Feature Importance Analysis
-- Existing Desc : A SHAP (SHapley Additive exPlanations) analysis facade for sciBASIC# machine learning: runs linear, random forest, XGBoost and glmnet (gaussian / binomial / poisson / multinomial / mgaussian / cox) explainers over sample datasets to produce per-sample contribution matrices, global feature importance rankings and CSV report export.
+- Existing Desc : A SHAP (SHapley Additive exPlanations) analysis facade for sciBASIC# machine learning: runs linear, random forest and XGBoost explainers over sample datasets to produce per-sample contribution matrices, global feature importance rankings and CSV report export.
 - Existing Tags : scibasic;shap;shapley-value;model-interpretation;explainable-ai;feature-importance
 
 ## Namespaces

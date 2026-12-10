@@ -3,13 +3,13 @@
     <OptionInfer>On</OptionInfer>
     <TargetFrameworks>net10.0</TargetFrameworks>
     <AllowUnsafeBlocks>False</AllowUnsafeBlocks>
-    <Version>10.8.9818.14504</Version>
+    <Version>10.8.9840.27444</Version>
     <Authors>xieguigang &lt;I@xieguigang.me&gt;</Authors>
     <Company>sciBASIC.NET Foundation</Company>
     <Product>FeatherDotNet</Product>
     <Description>A VB.NET port of the Feather columnar file format, built on an embedded FlatBuffers runtime. Reads and writes typed and untyped data frames with row/column access, null handling, and categorical or timestamp metadata.</Description>
     <PackageTags>scibasic;feather;arrow;columnar;dataframe;flatbuffers</PackageTags>
-    <PackageReleaseNotes>This cycle: Enable optimization; Upgrade of the nuget package version number.</PackageReleaseNotes>
+    <PackageReleaseNotes>Package maintenance release: build and packaging configuration updates only, no functional changes in this cycle.</PackageReleaseNotes>
     <Platforms>AnyCPU;x64</Platforms>
     <DefaultItemExcludes>$(DefaultItemExcludes);$(ProjectDir)**\*.cs</DefaultItemExcludes>
     <RootNamespace>Microsoft.VisualBasic.DataStorage.FeatherFormat</RootNamespace>
@@ -20,7 +20,7 @@
     <GeneratePackageOnBuild>True</GeneratePackageOnBuild>
     <AutoGenerateBindingRedirects>True</AutoGenerateBindingRedirects>
     <Configurations>Debug;Release;Rsharp_app_release;nuget_release;CellaLAB-Desktop</Configurations>
-    <AssemblyVersion>1.0.9818.14504</AssemblyVersion>
+    <AssemblyVersion>1.0.9840.27444</AssemblyVersion>
     <Title>Feather Columnar Data Frame File Format Reader and Writer</Title>
     <AssemblyTitle>Microsoft.VisualBasic.DataStorage.FeatherFormat</AssemblyTitle>
     <Copyright>Copyright (c) sciBASIC.NET Foundation</Copyright>

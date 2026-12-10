@@ -17,6 +17,13 @@ Namespace Runtime
         ''' <summary>Host callback used by package.loadlib and CLR assembly resolution.</summary>
         Public Property ResolveAssembly As Func(Of String, Object)
 
+        ''' <summary>
+        ''' The shared metatable of every string value (<c>__index = string</c>), installed by the
+        ''' string library. Lua keeps the same slot in its registry, which is what makes the
+        ''' <c>s:upper()</c> method syntax work.
+        ''' </summary>
+        Public Property StringMetatable As LuaTable
+
         Public Sub New(Optional io As LuaIO = Nothing)
             Me.Globals = New LuaTable()
             Me.Registry = New LuaTable()

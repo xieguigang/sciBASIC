@@ -12,13 +12,13 @@
     <Configurations>Debug;Release;Rsharp_app_release;nuget_release</Configurations>
     <OutputPath>../../.nuget</OutputPath>
    
-    <Version>10.8.9818.14504</Version>
-    <AssemblyVersion>1.0.9818.14504</AssemblyVersion>
+    <Version>10.8.9840.27444</Version>
+    <AssemblyVersion>1.0.9840.27444</AssemblyVersion>
 
     <Title>GPU Tensor Types and CUDA Kernels for the ILCuda Runtime</Title>
-    <Description>A GPU tensor extension for sciBASIC#: device-resident dense and CSR sparse tensor storage with host/device caches, hand-written single and double precision CUDA kernels for GEMM, softmax, convolution, pooling and sparse SpMM, plus a CUDA backend for the machine learning tensor compute interface.</Description>
-    <PackageTags>scibasic;cuda;gpu-tensor;fp32;csr;deep-learning;gpgpu;matmul</PackageTags>
-    <PackageReleaseNotes>Package maintenance release: build and packaging configuration updates only, no functional changes in this cycle.</PackageReleaseNotes>
+    <Description>A GPU tensor extension for sciBASIC#: device-resident dense and CSR sparse tensor storage with host/device caches, hand-written single and double precision CUDA kernels for GEMM, softmax, convolution, pooling, cell synthesis and sparse SpMM, plus a CUDA backend for the machine learning tensor compute interface.</Description>
+    <PackageTags>scibasic;cuda;gpu-tensor;fp32;csr;deep-learning;gpgpu;matmul;pooling</PackageTags>
+    <PackageReleaseNotes>This cycle: Added the cell synthesis network and the cell pooling GPU tensor operators with their CUDA kernels and audit programs.</PackageReleaseNotes>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <AssemblyTitle>Microsoft.VisualBasic.Computing.ILCuda.GPUTensor</AssemblyTitle>
     <Authors>xieguigang &lt;I@xieguigang.me&gt;</Authors>

@@ -41,7 +41,9 @@ Public Module cluster
     ''' 
     <Extension>
     Public Function distanceMatrix(source As NumericTable) As NumericTable
-        Return source.distanceMatrix()
+        ' 这里必须显式调用框架里的同名扩展方法：本函数自身也带 <Extension> 标记，
+        ' 所以 source.distanceMatrix() 会绑定到本函数，造成无限递归
+        Return HierarchicalClusteringTableExtensions.distanceMatrix(source)
     End Function
 
     ''' <summary>对距离矩阵做层次聚类，返回树门面对象。</summary>

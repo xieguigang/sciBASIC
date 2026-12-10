@@ -15,15 +15,15 @@
     <RepositoryUrl>https://github.com/xieguigang/sciBASIC</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageIcon>logo-knot.png</PackageIcon>
-    <Version>10.8.9818.14504</Version>
-    <AssemblyVersion>1.0.9818.14504</AssemblyVersion>
+    <Version>10.8.9840.27444</Version>
+    <AssemblyVersion>1.0.9840.27444</AssemblyVersion>
     <Title>Data Mining Toolkit: Clustering, Association Rules and Evaluation</Title>
-    <Description>A data mining library for sciBASIC#: K-means, DBSCAN, HDBSCAN, fuzzy C-means, spectral and Hamming distance clustering with k-modes, a bitmap indexed Apriori engine for closed and maximal association rules, ID3 decision trees, self-organizing maps, plus a unified evaluation framework with ROC/AUC curves and clustering quality indices.</Description>
+    <Description>A data mining library for sciBASIC#: K-means, DBSCAN, HDBSCAN, fuzzy C-means, spectral and Hamming distance clustering with k-modes, a bitmap indexed Apriori engine for closed and maximal association rules, ID3 decision trees, self-organizing maps, an anomaly detection framework with isolation forest, stochastic outlier selection and neighbourhood based detectors, plus a unified evaluation framework with ROC/AUC curves and clustering quality indices.</Description>
     <AssemblyTitle>Microsoft.VisualBasic.DataMining</AssemblyTitle>
     <Company>sciBASIC.NET Foundation</Company>
     <Copyright>Copyright (c) sciBASIC.NET Foundation</Copyright>
-    <PackageTags>scibasic;data-mining;clustering;kmeans;dbscan;hdbscan;apriori;hamming;kmodes</PackageTags>
-    <PackageReleaseNotes>This cycle: Fixed the model file persists i/o; Added bayes regression test successs; Added regression model based on the gauss native bayesian.</PackageReleaseNotes>
+    <PackageTags>scibasic;data-mining;clustering;kmeans;dbscan;hdbscan;apriori;hamming;kmodes;anomaly-detection;isolation-forest</PackageTags>
+    <PackageReleaseNotes>This cycle: Added the anomaly detection framework with isolation forest, stochastic outlier selection and neighbourhood based detectors, plus the shared options and a self test program.</PackageReleaseNotes>
     <PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <IncludeSymbols>True</IncludeSymbols>

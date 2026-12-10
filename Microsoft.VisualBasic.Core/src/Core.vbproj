@@ -6,8 +6,8 @@
 		<AssemblyName>Microsoft.VisualBasic.Runtime</AssemblyName>
 		<Authors>xieguigang &lt;I@xieguigang.me&gt;</Authors>
 		<Company>sciBASIC.NET Foundation</Company>
-		<Version>10.8.9818.14504</Version>    
-		<AssemblyVersion>5.33.9818.14504</AssemblyVersion>
+		<Version>10.8.9840.27444</Version>    
+		<AssemblyVersion>5.33.9840.27444</AssemblyVersion>
 		<Deterministic>false</Deterministic>
 		<RuntimeIdentifiers>win-x64;linux-x64;linux-arm64;osx-x64</RuntimeIdentifiers>
 		<Copyright>Copyright (c) sciBASIC.NET Foundation</Copyright>
@@ -20,7 +20,7 @@
 		<GeneratePackageOnBuild>true</GeneratePackageOnBuild>
 		<GenerateRuntimeConfigurationFiles>true</GenerateRuntimeConfigurationFiles>
 		<PackageRequireLicenseAcceptance>true</PackageRequireLicenseAcceptance>
-		<Description>Runtime core of sciBASIC#: LINQ and collection extensions, reflection and dynamic native interop, text and tabular data handling, XML and JSON serialization with a pretty-print formatter, a report and document block model with HTML, plain-text, markdown and JSON renderers, command line parsing, parallel helpers, application services, terminal IO and logging.</Description>
+		<Description>Runtime core of sciBASIC#: LINQ and collection extensions, glob and path pattern matching, reflection and dynamic native interop, text and tabular data handling, XML and JSON serialization with a pretty-print formatter, a report and document block model with HTML, plain-text, markdown and JSON renderers including MathML formula output, a JPEG decoder, SIMD intrinsics, command line parsing, parallel helpers, application services, terminal IO and logging.</Description>
 		<AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
     <RemoveIntegerChecks>true</RemoveIntegerChecks>
     <UseApplicationFramework>True</UseApplicationFramework>
@@ -37,8 +37,8 @@
     <ApplicationIcon>sciBASIC#.ico</ApplicationIcon>
     <Title>Visual Basic Runtime Core Library For Scientific Computing</Title>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-		<PackageTags>scibasic;runtime;collections;serialization;json;report-render;terminal;reflection</PackageTags>
-    <PackageReleaseNotes>This cycle: Fixed the condition test error; Improved the network byte order buffer module for create data without allocates memory; Removed the warning echo in debug mode.</PackageReleaseNotes>
+		<PackageTags>scibasic;runtime;collections;glob;serialization;json;report-render;mathml;jpeg-decoder;simd;terminal;reflection</PackageTags>
+    <PackageReleaseNotes>This cycle: Added the Glob pattern matcher and reworked the path extension helpers; Added the ProfileMatrix container and the SIMD intrinsics; Fixed the internal JPEG decoder and the parallel debug echo; Added MathML formula rendering for markdown documents and the R# debug tooling.</PackageReleaseNotes>
 		<PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>
 	</PropertyGroup>
 

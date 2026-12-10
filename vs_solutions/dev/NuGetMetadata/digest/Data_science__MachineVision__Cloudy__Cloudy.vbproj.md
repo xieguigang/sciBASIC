@@ -4,9 +4,9 @@
 - AssemblyName  : Microsoft.VisualBasic.MachineVision.Cloudy
 - TargetFramework: net10.0
 - Source files  : 61
-- Existing Title: 
-- Existing Desc : 
-- Existing Tags : 
+- Existing Title: 3D Point Cloud Registration, Reconstruction and Inspection Library
+- Existing Desc : A managed point-cloud processing library for sciBASIC#: SoA buffers and spatial queries, outlier filtering and feature extraction, RANSAC / ICP / NDT / pose-graph registration, Poisson and TSDF surface reconstruction, semantic segmentation, and industrial applications such as 6-DoF pose estimation, hand-eye calibration, grasp planning, CAD deviation analysis and geometric tolerances.
+- Existing Tags : scibasic;point-cloud;3d-vision;icp;registration;reconstruction;segmentation
 
 ## Namespaces
 - Applications  [files: 5]

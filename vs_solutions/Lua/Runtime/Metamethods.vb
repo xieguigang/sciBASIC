@@ -1,9 +1,6 @@
 Option Strict On
-
-Imports System
-Imports System.Collections.Generic
 Imports System.Runtime.CompilerServices
-Imports Lua.Language
+Imports Microsoft.VisualBasic.ApplicationServices.VM.Lua.Language
 
 Namespace Runtime
 
@@ -56,6 +53,16 @@ Namespace Runtime
             Dim handled As Boolean
             Dim raw = RawField(target, key, handled)
             If handled AndAlso Not raw.IsNil Then Return raw
+
+            ' strings share one metatable (__index = string), which is what gives the
+            ' `s:upper()` / `s:sub(1, 3)` method syntax of standard Lua
+            If target.Kind = LuaValueKind.Str AndAlso state IsNot Nothing AndAlso state.StringMetatable IsNot Nothing Then
+                Dim stringIndex = state.StringMetatable.RawGet(LuaValue.FromString("__index"))
+
+                If stringIndex.Kind = LuaValueKind.TableValue AndAlso visited.Add(stringIndex.AsTable) Then
+                    Return GetFieldCore(state, stringIndex, key, visited, position)
+                End If
+            End If
 
             Dim metatable = GetMetatable(target)
             If metatable IsNot Nothing Then

@@ -98,6 +98,7 @@
 - Public Function ReadRleBitPackedHybrid(reader As ByteReader, count As Integer, bitWidth As Integer) As Integer()
 - Public Function ReadBitPackedLegacy(reader As ByteReader, count As Integer, bitWidth As Integer) As Integer()
 - Public Function UnpackValue(buffer As Byte(), bitOffset As Integer, bitWidth As Integer) As Long
+- Public Function UnpackValue(buffer As Byte(), bufferLength As Integer,
 - Public Sub New(data As Byte(), Optional position As Integer = 0)
 - Public ReadOnly Property Data As Byte()
 - Public Property Position As Integer
@@ -113,23 +114,24 @@
 - Public Function ReadSingle() As Single
 - Public Function ReadDouble() As Double
 - Public Function ReadBytes(count As Integer) As Byte()
+- Public Sub ReadBytes(count As Integer, buffer As Byte(), offset As Integer)
 - Public Function ReadVarint() As ULong
 - Public Function ReadZigZag() As Long
+- Friend Function ScratchOf(minimumLength As Integer) As Byte()
 - Public Sub WriteInt32LE(stream As Stream, value As Integer)
 - Public Sub WriteInt64LE(stream As Stream, value As Long)
 - Public Sub WriteSingleLE(stream As Stream, value As Single)
 - Public Sub WriteDoubleLE(stream As Stream, value As Double)
 - Public Sub WriteVarint(stream As Stream, value As ULong)
 - Public Sub WriteZigZag(stream As Stream, value As Long)
-- Public Function ReadSingles(reader As ByteReader, count As Integer) As Single()
-- Public Function ReadDoubles(reader As ByteReader, count As Integer) As Double()
-- Public Function ReadFixedLen(reader As ByteReader, count As Integer, typeLength As Integer) As Byte()()
-- ... and 282 more
+- ... and 285 more
 
 ## Imports
+- BufferPool = Microsoft.VisualBasic.Data.IO.BufferPool
 - DataFrameModel = Microsoft.VisualBasic.Data.Framework.DataFrame
 - FeatureVectorModel = Microsoft.VisualBasic.Data.Framework.FeatureVector
 - SnappyCodec = Microsoft.VisualBasic.Data.IO.Snappy.Snappy
+- System.Buffers.Binary
 - System.IO
 - System.IO.Compression
 - System.Linq

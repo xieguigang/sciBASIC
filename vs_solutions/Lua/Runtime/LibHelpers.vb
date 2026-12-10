@@ -1,8 +1,5 @@
 Option Strict On
 
-Imports System
-Imports System.Collections.Generic
-
 Namespace Runtime
 
     ''' <summary>Small helpers shared by the standard library modules.</summary>

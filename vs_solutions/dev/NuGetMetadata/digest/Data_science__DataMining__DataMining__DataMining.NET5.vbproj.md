@@ -3,12 +3,14 @@
 - RootNamespace : Microsoft.VisualBasic.DataMining
 - AssemblyName  : Microsoft.VisualBasic.DataMining.Framework
 - TargetFramework: net10.0
-- Source files  : 165
+- Source files  : 182
 - Existing Title: Data Mining Toolkit: Clustering, Association Rules and Evaluation
 - Existing Desc : A data mining library for sciBASIC#: K-means, DBSCAN, HDBSCAN, fuzzy C-means, spectral and Hamming distance clustering with k-modes, a bitmap indexed Apriori engine for closed and maximal association rules, ID3 decision trees, self-organizing maps, plus a unified evaluation framework with ROC/AUC curves and clustering quality indices.
 - Existing Tags : scibasic;data-mining;clustering;kmeans;dbscan;hdbscan;apriori;hamming;kmodes
 
 ## Namespaces
+- AnomalyDetection  [files: 8]
+- AnomalyDetection.Algorithms  [files: 9]
 - AprioriRules  [files: 5]
 - AprioriRules.Engine  [files: 4]
 - AprioriRules.Entities  [files: 5]
@@ -37,6 +39,23 @@
 - Lloyds  [files: 4]
 
 ## Public types
+- Class COFDetector (AnomalyDetection\Algorithms\COFDetector.vb) - Connectivity-Based Outlier Factor：沿「链式邻域」累计可达距离， 以自身链长与邻居平均链长之比作为异常分数。
+- Class IsolationForestDetector (AnomalyDetection\Algorithms\IsolationForestDetector.vb) - Isolation Forest：用随机特征与随机切分点构造孤立树， 以平均路径长度相对 c(ψ) 的指数衰减 2^(-E(h)/c(ψ)) 作为异常分数。 随机数由固定 seed 的 <see cref="Random"/> 生成，保证结果可重复。
+- Class KNNDetector (AnomalyDetection\Algorithms\KNNDetector.vb) - KNN 异常检测：以样本到第 k 个近邻的距离（或其 k 近邻平均距离）为异常分数， 离群点周围密度低，因此距离更大。阈值由期望异常比例的分位数给出。
+- Class LOFDetector (AnomalyDetection\Algorithms\LOFDetector.vb) - Local Outlier Factor：基于 k 近邻的可达距离计算局部可达密度 lrd， 以邻域平均密度比作为异常分数；LOF 明显大于 1 的点即为局部离群点。
+- Class PCADetector (AnomalyDetection\Algorithms\PCADetector.vb) - PCA 异常检测：把标准化后的样本投影到前 r 个主成分再重构， 以重构误差的平方和作为异常分数；主成分数量可按固定个数或累计解释方差选择。 分解复用 Math 项目已有的 <see cref="SingularValueDecomposition"/>。
+- Class SOSDetector (AnomalyDetection\Algorithms\SOSDetector.vb) - Stochastic Outlier Selection：按高斯亲和矩阵做行归一化， 用 ∏(1 - p_ij) 作为样本与数据集的亲和度，亲和度越小越异常。 这里实现其随机子空间版本：每轮抽取部分特征重复计算并取平均。
+- Class ThreeSigmaDetector (AnomalyDetection\Algorithms\ThreeSigmaDetector.vb) - 3σ 分布检测：先把每个样本的多维标准化偏差压缩为一个标量， 再对该标量序列求 μ、σ，以 (s - μ) / σ 为异常分数，超过 Sigma 倍标准差判为异常。 与逐特征阈值的 z-score 检测形成互补。
+- Class ZScoreDetector (AnomalyDetection\Algorithms\ZScoreDetector.vb) - z-score 异常检测：复用 <see cref="Standardizer"/> 做逐特征标准化， 每维偏差取绝对值后按 <see cref="AnomalyOptions.ScoreAggregation"/> 聚合为异常分数， 超过 <see cref="AnomalyOptions.ZThreshold"/>（默认 3）判为异常。
+- Module AnomalyMath (AnomalyDetection\AnomalyMath.vb) - 算法共享的小工具：标准化与多维偏差聚合。
+- Enum AnomalyMethod (AnomalyDetection\AnomalyOptions.vb) - 异常检测算法枚举。
+- Enum ScoreAggregation (AnomalyDetection\AnomalyOptions.vb) - z-score 聚合方式：把每个样本的多维标准化偏差压缩成一个标量分数。
+- Class AnomalyOptions (AnomalyDetection\AnomalyOptions.vb) - 8 类异常检测算法共享的参数对象。风格参照 <c>HdbscanParameters(Of T)</c>： 每个算法只读取自己关心的字段，其余字段保持默认值即可。
+- Module AnomalyValidation (AnomalyDetection\AnomalyOptions.vb) - 算法公共参数校验与阈值工具。
+- Class AnomalyResult (AnomalyDetection\AnomalyResult.vb) - 8 类异常检测算法共享的结果对象： <list type="bullet"> <item><see cref="Scores"/>：分数越大越异常，长度等于样本数；</item>
+- Module Extensions (AnomalyDetection\Extensions.vb)
+- Interface IAnomalyDetector (AnomalyDetection\IAnomalyDetector.vb) - 异常检测器公共契约。所有实现都接受行主序的样本矩阵或 <see cref="Microsoft.VisualBasic.Data.NumericTable"/>，并返回 <see cref="AnomalyResult"/>。
+- Class NamespaceDoc (AnomalyDetection\NamespaceDoc.vb) - 统一的异常数据检测框架：3σ、z-score、KNN、LOF、COF、SOS、Isolation Forest 与 PCA。 所有算法接受纯数值矩阵或 <see cref="Microsoft.VisualBasic.Data.NumericTable"/>， 并返回同一种 <see cref="AnomalyResult"/>（分数越大表示越异常）。
 - Class AprioriEngine (AprioriRules\Algorithm\Engine\AprioriEngine.vb) - Apriori 高性能引擎：分层候选生成 + 位图支持度计数 + 反查式闭/极大项集 与原实现的结果完全一致（频繁项集及其支持度、闭项集、极大项集、强规则四个集合）， 差别只在于把每一处「逐事务线性 Contains」都换成了位运算或者归并联查。
 - Class IntSetComparer (AprioriRules\Algorithm\Engine\ItemSetKeys.vb) - 引擎内部的项集一律表示为「内部 id 升序排列的 <see cref="Integer"/> 数组」， 因此放进字典或者哈希集合的时候必须配套使用这个结构化比较器， 否则会退化成引用比较（同一个项集的两份副本会被当成两个不同的键）。
 - Module IntSetKeys (AprioriRules\Algorithm\Engine\ItemSetKeys.vb) - 内部项集容器的构造器助手
@@ -140,87 +159,70 @@
 - Class NormalRangeDiscretizer (ComponentModel\Discretizer\NormalRangeDiscretizer.vb) - 对原始数据进行区间离散化 这种离散化处理方法比较适用于人工神经网络, 如果你的数据在归一化之后任然无法收敛 可以使用区间离散化来进行归一化, 通过减少数据特征来消除无法收敛的问题
 - Class ClassEncoder (ComponentModel\Encoder\ClassEncoder.vb)
 - Module Extensions (ComponentModel\Encoder\Extensions.vb)
-- Module NamespaceDoc (ComponentModel\Encoder\NamespaceDoc.vb) - Feature encoding models that convert categorical and numeric data into feature vectors.
-- Class Binary (ComponentModel\Encoder\Variable\Binary.vb)
-- Class Categorical (ComponentModel\Encoder\Variable\Categorical.vb)
-- Class CategoricalEncoder (ComponentModel\Encoder\Variable\CategoricalEncoder.vb)
-- Module NamespaceDoc (ComponentModel\Encoder\Variable\NamespaceDoc.vb) - Variable (value range) definitions used by the feature encoders.
-- Class ClusterEntity (ComponentModel\EntityModels\ClusterEntity.vb)
-- Class DataSetConvertor (ComponentModel\EntityModels\DataSetConvertor.vb)
-- Class EntityClusterModel (ComponentModel\EntityModels\EntityClusterModel.vb)
-- Class Metric (ComponentModel\EntityModels\Metric.vb) - 按指定的属性名列表把 <see cref="EntityClusterModel"/> 投影为数值向量， 并在其之上计算距离。 旧实现每次调用 <see cref="DistanceTo"/> 都执行两次
-- Module NamespaceDoc (ComponentModel\EntityModels\NamespaceDoc.vb) - Entity model interfaces for the data mining components.
-- Interface IClusterPoint (ComponentModel\IClusterPoint.vb)
-- Class IntegerEntity (ComponentModel\IntegerEntity.vb)
-- Module NamespaceDoc (ComponentModel\NamespaceDoc.vb) - The component model of the data mining framework: the shared data mining component interfaces and their containers.
-- Enum Methods (ComponentModel\Normalizer\Methods.vb)
-- Module NamespaceDoc (ComponentModel\Normalizer\NamespaceDoc.vb) - Data normalization used when preparing machine learning features.
-- Module Normalizations (ComponentModel\Normalizer\Normalizations.vb)
-- Class Standardizer (ComponentModel\Normalizer\Standardizer.vb) - 每维度特征的 z-score 标准化器。 训练阶段按特征维计算均值/标准差，推理阶段复用同一套参数， 解决各维度特征量纲差异大导致的梯度不稳定问题。
-- ... and 68 more
+- ... and 85 more
 
 ## Notable public members
-- Public Shared Function Create(items As IEnumerable(Of Item),
-- Friend Function Run() As Output
-- Public Overloads Function GetHashCode(a As Integer()) As Integer Implements IEqualityComparer(Of Integer()).GetHashCode
-- Public Overloads Function Equals(a As Integer(), b As Integer()) As Boolean Implements IEqualityComparer(Of Integer()).Equals
-- Public Function NewSupportTable() As Dictionary(Of Integer(), Integer)
-- Public Function NewSetTable(Of T)() As Dictionary(Of Integer(), T)
-- Public Function NewSetHash() As HashSet(Of Integer())
-- Public Function NewArray(Of T)(n As Integer) As T()
-- Friend Function Mine(levels As List(Of Integer()()), levelSupports As List(Of Integer())) As List(Of Rule)
-- Friend ReadOnly Property TransactionCount As Integer
-- Friend ReadOnly Property MaxLevel As Integer
-- Friend ReadOnly Property UsesBitIndex As Boolean
-- Friend Function ItemOf(id As Integer) As Item
-- Friend Function L1Support(id As Integer) As Integer
-- Friend Function WordsForLevel(level As Integer) As Integer
-- Friend Function GetL1() As Integer()
-- Friend Function BuildBitIndex(frequentIds As Integer(), budgetMB As Integer) As Boolean
-- Friend Sub BuildPrefixMask(buf As ULong(), prefixIds As Integer(), words As Integer)
-- Friend Function CountWithPrefix(prefix As ULong(), a As Integer, b As Integer, words As Integer) As Integer
-- Friend Function CountPair(baseId As Integer, otherId As Integer, words As Integer) As Integer
-- Friend Function CountHorizontal(cand As Integer(), level As Integer) As Integer
-- Public Function GetAssociateRules(<Parameter("Support.Min")> minSupport#,
-- Public Function GetAssociateRulesReference(<Parameter("Support.Min")> minSupport#,
-- Public Function GetL1FrequentItems(transactions As ItemSet(), minSupport#, items As ItemSet()) As IEnumerable(Of TransactionTokensItem)
-- Public Function GetSupport(generatedCandidate As ItemSet, transactionsList As IEnumerable(Of ItemSet)) As Double
-- Public Function CheckIsSubset(child As ItemSet, parent As ItemSet) As Boolean
-- Public Function GenerateCandidates(frequentItems As IList(Of TransactionTokensItem), transactions As IEnumerable(Of ItemSet)) As Dictionary(Of ItemSet…
-- Public Function GetCandidate(frequentItems As IList(Of TransactionTokensItem),
-- Public Function GenerateCandidate(firstItem As ItemSet, secondItem As ItemSet) As ItemSet
-- Public Function GetFrequentItems(candidates As IDictionary(Of ItemSet, Double), minSupport#, transactionsCount#) As List(Of TransactionTokensItem)
-- Public Function GetClosedItemSets(allFrequentItems As Dictionary(Of ItemSet, TransactionTokensItem)) As Dictionary(Of ItemSet, Dictionary(Of ItemSet, …
-- Public Function GetItemParents(child As ItemSet, index%, allFrequentItems As Dictionary(Of ItemSet, TransactionTokensItem)) As Dictionary(Of ItemSet, …
-- Public Function CheckIsClosed(child As ItemSet, parents As Dictionary(Of ItemSet, Double), allFrequentItems As Dictionary(Of ItemSet, TransactionToken…
-- Public Function GenerateRules(allFrequentItems As Dictionary(Of ItemSet, TransactionTokensItem)) As HashSet(Of Rule)
-- Public Function GenerateSubsets(item As ItemSet) As IEnumerable(Of ItemSet)
-- Public Sub GenerateSubsetsRecursive(item As ItemSet, subsetLength%, temp As Item(), subsets As IList(Of ItemSet), Optional q% = 0, Optional r% = 0)
-- Public Function GetStrongRules(minConfidence#, rules As HashSet(Of Rule), allFrequentItems As Dictionary(Of ItemSet, TransactionTokensItem)) As IList(…
-- Public Iterator Function AddStrongRule(rule As Rule, XY As ItemSet, minConfidence#, allFrequentItems As Dictionary(Of ItemSet, TransactionTokensItem))…
-- Public Function GetConfidence(allFrequentItems As Dictionary(Of ItemSet, TransactionTokensItem), X As ItemSet, XY As ItemSet) As (support As (XY#, X#)…
-- Public Function GetMaximalItemSets(closedItemSets As Dictionary(Of ItemSet, Dictionary(Of ItemSet, Double))) As IList(Of ItemSet)
-- Public ReadOnly Property Length As Integer
-- Public ReadOnly Property HashCode As Integer
-- Public Overrides Function GetHashCode() As Integer
-- Public Function IsNullOrEmpty() As Boolean
-- Public Function SorterSortTokens() As ItemSet
-- Public Overrides Function ToString() As String
-- Public Function Contains(i As Item) As Boolean
-- Public Function PopLast() As ItemSet
-- Public Shared Function Empty() As ItemSet
-- Public Function Remove(child As ItemSet) As ItemSet
-- Public Function Slice(start As Integer, count As Integer) As ItemSet
-- Public Overrides Function Equals(obj As Object) As Boolean
-- Public Function CompareTo(other As ItemSet) As Integer Implements IComparable(Of ItemSet).CompareTo
-- Public Property StrongRules() As List(Of Rule)
-- Public Property MaximalItemSets() As List(Of ItemSet)
-- Public Property ClosedItemSets() As Dictionary(Of ItemSet, Dictionary(Of ItemSet, Double))
-- Public Property FrequentItems() As Dictionary(Of ItemSet, TransactionTokensItem)
-- Public Property TransactionSize As Integer
-- Public Overrides Function ToString() As String
-- Public ReadOnly Property SupportXY As Double
-- ... and 861 more
+- Public MustOverride ReadOnly Property Name As String Implements IAnomalyDetector.Name
+- Protected MustOverride Function DetectCore(data As Double()(), options As AnomalyOptions) As AnomalyResult
+- Public Function Detect(data As Double()(), Optional options As AnomalyOptions = Nothing) As AnomalyResult Implements IAnomalyDetector.Detect
+- Public Function Detect(table As Microsoft.VisualBasic.Data.NumericTable,
+- Public Overrides ReadOnly Property Name As String
+- Protected Overrides Function DetectCore(data As Double()(), options As AnomalyOptions) As AnomalyResult
+- Public Property Feature As Integer = -1
+- Public Property Split As Double
+- Public Property Left As IsolationNode
+- Public Property Right As IsolationNode
+- Public Property Size As Integer
+- Public ReadOnly Property IsLeaf As Boolean
+- Public Overrides ReadOnly Property Name As String
+- Protected Overrides Function DetectCore(data As Double()(), options As AnomalyOptions) As AnomalyResult
+- Public Overrides ReadOnly Property Name As String
+- Protected Overrides Function DetectCore(data As Double()(), options As AnomalyOptions) As AnomalyResult
+- Public Overrides ReadOnly Property Name As String
+- Protected Overrides Function DetectCore(data As Double()(), options As AnomalyOptions) As AnomalyResult
+- Public Overrides ReadOnly Property Name As String
+- Protected Overrides Function DetectCore(data As Double()(), options As AnomalyOptions) As AnomalyResult
+- Public Overrides ReadOnly Property Name As String
+- Protected Overrides Function DetectCore(data As Double()(), options As AnomalyOptions) As AnomalyResult
+- Public Overrides ReadOnly Property Name As String
+- Protected Overrides Function DetectCore(data As Double()(), options As AnomalyOptions) As AnomalyResult
+- Public Overrides ReadOnly Property Name As String
+- Protected Overrides Function DetectCore(data As Double()(), options As AnomalyOptions) As AnomalyResult
+- Public Shared Function Detect(data As Double()(), method As AnomalyMethod,
+- Public Shared Function Detect(table As Microsoft.VisualBasic.Data.NumericTable, method As AnomalyMethod,
+- Public Shared Function GetDetector(method As AnomalyMethod) As IAnomalyDetector
+- Public Shared Function Parse(name As String) As AnomalyMethod
+- Public Shared Iterator Function Methods() As IEnumerable(Of AnomalyMethod)
+- Friend Function Standardize(data As Double()(), enabled As Boolean) As Double()()
+- Friend Function Aggregate(z As Double(), mode As ScoreAggregation) As Double
+- Friend Function Harmonic(number As Integer) As Double
+- Friend Function ExpectedPathLength(number As Integer) As Double
+- Public Property K As Integer = 5
+- Public Property Sigma As Double = 3.0R
+- Public Property ZThreshold As Double = 3.0R
+- Public Property Contamination As Double = 0.05R
+- Public Property DistanceFunction As IDistanceCalculator(Of Double()) = New EuclideanDistance()
+- Public Property CacheDistances As Boolean = False
+- Public Property MaxCachedPoints As Integer = 8000
+- Public Property Seed As Integer = 12345
+- Public Property NumberOfTrees As Integer = 100
+- Public Property SubSampleSize As Integer = 256
+- Public Property Trials As Integer = 10
+- Public Property PCAComponents As Integer = 0
+- Public Property ExplainedVariance As Double = 0.95R
+- Public Property ScoreAggregation As ScoreAggregation = ScoreAggregation.MaxAbsolute
+- Public Property UseMeanKNNDistance As Boolean = False
+- Public Property Standardize As Boolean = True
+- Public Property MaxDegreeOfParallelism As Integer = 1
+- Friend Sub Validate(data As Double()(), options As AnomalyOptions,
+- Friend Function Quantile(scores As Double(), upperProbability As Double) As Double
+- Friend Function ContaminationCutoff(scores As Double(), contamination As Double) As Double
+- Friend Function ToTable(data As Double()()) As Microsoft.VisualBasic.Data.NumericTable
+- Friend Function Labels(scores As Double(), cutoff As Double) As Integer()
+- Friend Function StdDev(values As Double()) As Double
+- Public Property Algorithm As String
+- Public Property Scores As Double()
+- ... and 942 more
 
 ## Imports
 - ASCII = Microsoft.VisualBasic.Text.ASCII
@@ -241,15 +243,32 @@
 - Microsoft.VisualBasic.ComponentModel.DataSourceModel.SchemaMaps
 - Microsoft.VisualBasic.ComponentModel.Ranges.Model
 - Microsoft.VisualBasic.Data
+- Microsoft.VisualBasic.DataMining.AnomalyDetection.Algorithms
 - Microsoft.VisualBasic.DataMining.AprioriRules.Engine
 - Microsoft.VisualBasic.DataMining.AprioriRules.Entities
 - Microsoft.VisualBasic.DataMining.AprioriRules.Impl
 - Microsoft.VisualBasic.DataMining.Clustering
 - Microsoft.VisualBasic.DataMining.ComponentModel
 - Microsoft.VisualBasic.DataMining.ComponentModel.Discretion
-- Microsoft.VisualBasic.DataMining.ComponentModel.EntityModels
 
 ## File tree
+- AnomalyDetection\Algorithms\AnomalyDetectorBase.vb
+- AnomalyDetection\Algorithms\COFDetector.vb
+- AnomalyDetection\Algorithms\IsolationForestDetector.vb
+- AnomalyDetection\Algorithms\KNNDetector.vb
+- AnomalyDetection\Algorithms\LOFDetector.vb
+- AnomalyDetection\Algorithms\PCADetector.vb
+- AnomalyDetection\Algorithms\SOSDetector.vb
+- AnomalyDetection\Algorithms\ThreeSigmaDetector.vb
+- AnomalyDetection\Algorithms\ZScoreDetector.vb
+- AnomalyDetection\AnomalyDetector.vb
+- AnomalyDetection\AnomalyMath.vb
+- AnomalyDetection\AnomalyOptions.vb
+- AnomalyDetection\AnomalyResult.vb
+- AnomalyDetection\Extensions.vb
+- AnomalyDetection\IAnomalyDetector.vb
+- AnomalyDetection\NamespaceDoc.vb
+- AnomalyDetection\Neighborhood.vb
 - AprioriRules\Algorithm\Engine\AprioriEngine.vb
 - AprioriRules\Algorithm\Engine\ItemSetKeys.vb
 - AprioriRules\Algorithm\Engine\RuleMiner.vb
@@ -383,22 +402,5 @@
 - Evaluation\ModelEvaluation.vb
 - Evaluation\NamespaceDoc.vb
 - Evaluation\RegressionClassify.vb
-- Evaluation\RegressionROC.vb
-- Evaluation\Results\ClassificationResult.vb
-- Evaluation\Results\ClusteringResult.vb
-- Evaluation\Results\RegressionResult.vb
-- Evaluation\ROC.vb
-- Evaluation\Roc\Auc.vb
-- Evaluation\Roc\RocBuilder.vb
-- Evaluation\Roc\RocCurve.vb
-- Evaluation\Validate.vb
-- Evaluation\Validation.vb
-- Kernel\Bayesian.vb
-- Kernel\BayesianBeliefNetwork\BeliefNetwork.vb
-- Kernel\BayesianBeliefNetwork\BNInfer.vb
-- Kernel\BayesianBeliefNetwork\ExpectationMaximization.vb
-- Kernel\BayesianBeliefNetwork\Factor.vb
-- Kernel\BayesianBeliefNetwork\JunctionTree.vb
-- Kernel\BayesianBeliefNetwork\LoopyBeliefPropagation.vb
-- ... and 15 more files
+- ... and 32 more files
 

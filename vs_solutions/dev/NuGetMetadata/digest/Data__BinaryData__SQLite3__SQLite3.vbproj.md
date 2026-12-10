@@ -132,7 +132,7 @@
 - Protected MustOverride Sub ParseInternal()
 - Public ReadOnly Property type As SqliteDataType
 - Public ReadOnly Property name As String
-- ... and 173 more
+- ... and 174 more
 
 ## Imports
 - Microsoft.VisualBasic.ComponentModel.Collection
