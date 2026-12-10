@@ -1,5 +1,4 @@
-Imports System.Collections.Generic
-Imports Lua.Language
+Imports Microsoft.VisualBasic.ApplicationServices.VM.Lua.Language
 
 Namespace AST
 

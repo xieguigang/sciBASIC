@@ -1,10 +1,8 @@
 Option Strict On
-
-Imports System
 Imports System.IO
-Imports Lua.Language
-Imports Lua.Runtime.Interop
-Imports Lua.Runtime.Libs
+Imports Microsoft.VisualBasic.ApplicationServices.VM.Lua.Language
+Imports Microsoft.VisualBasic.ApplicationServices.VM.Lua.Runtime.Interop
+Imports Microsoft.VisualBasic.ApplicationServices.VM.Lua.Runtime.Libs
 
 Namespace Runtime
 

@@ -161,21 +161,21 @@ Namespace Runtime.Libs
                 End Function)
 
             LibHelpers.AddFunction(library, "debug",
-                Function(host As LuaState, args As LuaValue()) As LuaValue()
-                    host.IO.Output.WriteLine("lua debug (enter Lua chunks, 'cont' to continue)")
-                    While True
-                        host.IO.Output.Write("> ")
-                        Dim line = host.IO.Input.ReadLine()
-                        If line Is Nothing OrElse line.Trim() = "cont" Then Exit While
-                        Try
-                            Dim chunk = Parser.Parse(line, "=(debug)")
-                            Evaluator.RunChunk(chunk, host, host.Globals, Array.Empty(Of LuaValue)(), "=(debug)")
-                        Catch ex As Exception
-                            host.IO.ErrorOutput.WriteLine(ex.Message)
-                        End Try
-                    End While
-                    Return Array.Empty(Of LuaValue)()
-                End Function)
+               handler:=Function(host As LuaState, args As LuaValue()) As LuaValue()
+                            host.IO.Output.WriteLine("lua debug (enter Lua chunks, 'cont' to continue)")
+                            While True
+                                host.IO.Output.Write("> ")
+                                Dim line = host.IO.Input.ReadLine()
+                                If line Is Nothing OrElse line.Trim() = "cont" Then Exit While
+                                Try
+                                    Dim chunk = Parser.Parse(line, "=(debug)")
+                                    Evaluator.RunChunk(chunk, host, host.Globals, Array.Empty(Of LuaValue)(), "=(debug)")
+                                Catch ex As Exception
+                                    host.IO.ErrorOutput.WriteLine(ex.Message)
+                                End Try
+                            End While
+                            Return Array.Empty(Of LuaValue)()
+                        End Function)
 
             LibHelpers.AddFunction(library, "upvalueid",
                 Function(host As LuaState, args As LuaValue()) As LuaValue()

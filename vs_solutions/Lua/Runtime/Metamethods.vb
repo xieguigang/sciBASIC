@@ -1,9 +1,6 @@
 Option Strict On
-
-Imports System
-Imports System.Collections.Generic
 Imports System.Runtime.CompilerServices
-Imports Lua.Language
+Imports Microsoft.VisualBasic.ApplicationServices.VM.Lua.Language
 
 Namespace Runtime
 
