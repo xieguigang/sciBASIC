@@ -402,6 +402,12 @@
       <BuildType Solution="Yilia-Release_x64|*" Project="Release" />
       <Platform Solution="*|x64" Project="x64" />
     </Project>
+    <Project Path="Data/BinaryData/Parquet/Parquet.vbproj">
+      <Platform Solution="*|x64" Project="x64" />
+    </Project>
+    <Project Path="Data/BinaryData/Protobuf/Protobuf.vbproj">
+      <Platform Solution="*|x64" Project="x64" />
+    </Project>
     <Project Path="Data/BinaryData/SQLite3/SQLite3.vbproj">
       <BuildType Solution="Biodeep|Any CPU" Project="Debug" />
       <BuildType Solution="Biodeep|ARM32" Project="Rsharp_app_release" />
@@ -440,12 +446,6 @@
       <BuildType Solution="Publish|*" Project="nuget_release" />
       <BuildType Solution="RsharpDev|*" Project="Rsharp_app_release" />
       <BuildType Solution="Yilia-Release_x64|*" Project="Release" />
-      <Platform Solution="*|x64" Project="x64" />
-    </Project>
-    <Project Path="Data/BinaryData/Parquet/Parquet.vbproj">
-      <Platform Solution="*|x64" Project="x64" />
-    </Project>
-    <Project Path="Data/BinaryData/Protobuf/Protobuf.vbproj">
       <Platform Solution="*|x64" Project="x64" />
     </Project>
     <Project Path="Data/DataFrame.Extensions/DataFramework.Extensions-netcore5.vbproj">
@@ -1066,6 +1066,9 @@
       <Platform Solution="Rsharp_app_release|x64" Project="x64" />
       <Platform Solution="Yilia-Release_x64|x64" Project="x64" />
     </Project>
+    <Project Path="Data_science/DirectML/DirectML.vbproj">
+      <Platform Solution="*|x64" Project="x64" />
+    </Project>
     <Project Path="Data_science/MachineLearning/DeepLearning/DeepLearning.NET6.vbproj">
       <BuildType Solution="Biodeep|Any CPU" Project="Debug" />
       <BuildType Solution="Biodeep|ARM32" Project="Rsharp_app_release" />
@@ -1100,6 +1103,9 @@
       <BuildType Solution="Publish|*" Project="nuget_release" />
       <BuildType Solution="RsharpDev|*" Project="Rsharp_app_release" />
       <BuildType Solution="Yilia-Release_x64|*" Project="Release" />
+      <Platform Solution="*|x64" Project="x64" />
+    </Project>
+    <Project Path="Data_science/MachineLearning/HuggingFace/HuggingFace.vbproj">
       <Platform Solution="*|x64" Project="x64" />
     </Project>
     <Project Path="Data_science/MachineLearning/MachineLearning.Data.Extensions/MachineLearning.Data.Extensions.vbproj">
@@ -1251,19 +1257,13 @@
     <Project Path="Data_science/MachineLearning/ML_SHAP/ML_SHAP.vbproj">
       <Platform Solution="*|x64" Project="x64" />
     </Project>
-    <Project Path="Data_science/MachineLearning/SNN/SNN.vbproj">
-      <Platform Solution="*|x64" Project="x64" />
-    </Project>
-    <Project Path="Data_science/MachineLearning/HuggingFace/HuggingFace.vbproj">
-      <Platform Solution="*|x64" Project="x64" />
-    </Project>
     <Project Path="Data_science/MachineLearning/ONNX/ONNX.vbproj">
       <Platform Solution="*|x64" Project="x64" />
     </Project>
     <Project Path="Data_science/MachineLearning/PyTorch/PyTorch.vbproj">
       <Platform Solution="*|x64" Project="x64" />
     </Project>
-    <Project Path="Data_science/DirectML/DirectML.vbproj">
+    <Project Path="Data_science/MachineLearning/SNN/SNN.vbproj">
       <Platform Solution="*|x64" Project="x64" />
     </Project>
     <Project Path="Data_science/MachineLearning/TensorFlow/TensorFlow.vbproj">
@@ -1524,7 +1524,9 @@
       <BuildType Solution="mzkit_win32|*" Project="Release" />
       <BuildType Solution="mzkit|*" Project="Debug" />
       <BuildType Solution="NPSearch|*" Project="Debug" />
-      <BuildType Solution="nuget_release|*" Project="Release" />
+      <BuildType Solution="nuget_release|Any CPU" Project="Release" />
+      <BuildType Solution="nuget_release|ARM32" Project="Release" />
+      <BuildType Solution="nuget_release|x86" Project="Release" />
       <BuildType Solution="PlantMAT|*" Project="Release" />
       <BuildType Solution="Publish|*" Project="Release" />
       <BuildType Solution="RsharpDev|*" Project="Debug" />
@@ -1601,13 +1603,13 @@
     <Project Path="Data_science/MachineLearning/CellularAutomaton/CellularAutomaton.vbproj">
       <Platform Solution="*|x64" Project="x64" />
     </Project>
-    <Project Path="Data_science/MachineLearning/GNN/GNN.vbproj">
-      <Platform Solution="*|x64" Project="x64" />
-    </Project>
     <Project Path="Data_science/MachineLearning/GCN/GCN.vbproj">
       <Platform Solution="*|x64" Project="x64" />
     </Project>
     <Project Path="Data_science/MachineLearning/GLMNet/GLMNet.vbproj">
+      <Platform Solution="*|x64" Project="x64" />
+    </Project>
+    <Project Path="Data_science/MachineLearning/GNN/GNN.vbproj">
       <Platform Solution="*|x64" Project="x64" />
     </Project>
     <Project Path="Data_science/MachineLearning/LNN/LNN.vbproj">
@@ -1997,7 +1999,9 @@
       <BuildType Solution="mzkit_win32|*" Project="Release" />
       <BuildType Solution="mzkit|*" Project="Debug" />
       <BuildType Solution="NPSearch|*" Project="Debug" />
-      <BuildType Solution="nuget_release|*" Project="Release" />
+      <BuildType Solution="nuget_release|Any CPU" Project="Release" />
+      <BuildType Solution="nuget_release|ARM32" Project="Release" />
+      <BuildType Solution="nuget_release|x86" Project="Release" />
       <BuildType Solution="PlantMAT|*" Project="Release" />
       <BuildType Solution="Publish|*" Project="Release" />
       <BuildType Solution="RsharpDev|*" Project="Debug" />
@@ -2918,7 +2922,9 @@
       <BuildType Solution="mzkit_win32|*" Project="Release" />
       <BuildType Solution="mzkit|*" Project="Debug" />
       <BuildType Solution="NPSearch|*" Project="Debug" />
-      <BuildType Solution="nuget_release|*" Project="Release" />
+      <BuildType Solution="nuget_release|Any CPU" Project="Release" />
+      <BuildType Solution="nuget_release|ARM32" Project="Release" />
+      <BuildType Solution="nuget_release|x86" Project="Release" />
       <BuildType Solution="PlantMAT|*" Project="Release" />
       <BuildType Solution="Publish|*" Project="Release" />
       <BuildType Solution="RsharpDev|*" Project="Debug" />
