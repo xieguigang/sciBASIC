@@ -1,12 +1,10 @@
 Option Strict On
-
-Imports System
-Imports System.Collections.Generic
 Imports System.IO
 Imports System.Text
-Imports Lua.Language
-Imports Lua.Runtime
-Imports Lua.Runtime.Interop
+Imports Microsoft.VisualBasic.ApplicationServices.VM.Lua
+Imports Microsoft.VisualBasic.ApplicationServices.VM.Lua.Language
+Imports Microsoft.VisualBasic.ApplicationServices.VM.Lua.Runtime
+Imports Microsoft.VisualBasic.ApplicationServices.VM.Lua.Runtime.Interop
 
 Module Program
 
@@ -314,7 +312,7 @@ Module Program
     End Function
 
     Private Function TryParseChunk(source As String, chunkName As String,
-                                   ByRef errorMessage As String) As Lua.AST.Chunk
+                                   ByRef errorMessage As String) As AST.Chunk
         errorMessage = Nothing
         Try
             Return Parser.Parse(source, chunkName)

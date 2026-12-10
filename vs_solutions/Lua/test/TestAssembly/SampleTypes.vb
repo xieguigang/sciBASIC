@@ -1,9 +1,5 @@
 Option Strict On
-
-Imports System
-Imports System.Collections.Generic
-Imports System.Threading.Tasks
-Imports Lua.Runtime.Interop
+Imports Microsoft.VisualBasic.ApplicationServices.VM.Lua.Runtime.Interop
 
 ''' <summary>Sample CLR types used by the Lua interop self-test.</summary>
 Public Enum Color
