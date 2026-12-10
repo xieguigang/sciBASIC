@@ -1,6 +1,8 @@
+Imports System.Collections
 Imports System.Diagnostics
 Imports System.IO
 Imports System.Linq
+Imports System.Reflection
 Imports Microsoft.VisualBasic.Data
 Imports Microsoft.VisualBasic.MachineLearning.PyTorch.autograd
 Imports Microsoft.VisualBasic.MachineLearning.PyTorch.nn
@@ -146,12 +148,17 @@ Public Module torch
     End Function
 
     ''' <summary>按顺序把若干层组装成一个模型。</summary>
-    Public Function sequential(ParamArray layers As TorchLayer()) As TorchModel
-        If layers Is Nothing OrElse layers.Length = 0 Then
+    ''' <param name="layers">层对象；也接受一个层数组（脚本宿主通常以数组形式传入）</param>
+    Public Function sequential(ParamArray layers As Object()) As TorchModel
+        Dim list As New List(Of TorchLayer)
+
+        Call CollectLayers(list, layers)
+
+        If list.Count = 0 Then
             Throw New ArgumentException("the layer list can not be empty!", NameOf(layers))
         End If
 
-        Dim network As New Sequential(layers.Select(Function(l) l.inner).ToArray)
+        Dim network As New Sequential(list.Select(Function(l) l.inner).ToArray)
         Dim model As New TorchModel(network)
 
         ' 首层是全连接层时自动推断输入维度，用于训练前的维度校验
@@ -196,8 +203,37 @@ Public Module torch
                           Optional seed As Integer = 42,
                           Optional weightDecay As Double = 0.0R) As TorchReport
 
+        Dim labelName As String = RequireLabelName(table, label)
+
+        Return trainMatrix(model, table.features, table.GetLabel(labelName),
+                           epochs, batchSize, learningRate, optimizer, seed, weightDecay)
+    End Function
+
+    ''' <summary>
+    ''' 训练的矩阵入口：直接给出特征矩阵与标签向量。
+    ''' <para>
+    ''' Lua 宿主会把 <see cref="NumericTable"/> 转换成普通表，此时请使用本入口
+    ''' （``stdlib.table.matrix(t)`` 与 ``stdlib.table.label(t, "class")`` 得到两个参数）。
+    ''' </para>
+    ''' </summary>
+    Public Function trainMatrix(model As TorchModel,
+                                x As Double()(),
+                                truth As Double(),
+                                Optional epochs As Integer = 200,
+                                Optional batchSize As Integer = 32,
+                                Optional learningRate As Double = 0.01R,
+                                Optional optimizer As String = "adam",
+                                Optional seed As Integer = 42,
+                                Optional weightDecay As Double = 0.0R) As TorchReport
+
         If model Is Nothing Then
             Throw New ArgumentNullException(NameOf(model))
+        End If
+        If x Is Nothing OrElse x.Length = 0 Then
+            Throw New ArgumentException("the feature matrix is empty", NameOf(x))
+        End If
+        If truth Is Nothing OrElse truth.Length <> x.Length Then
+            Throw New ArgumentException("the label vector length must match the sample count", NameOf(truth))
         End If
         If epochs < 1 Then
             Throw New ArgumentOutOfRangeException(NameOf(epochs), "epochs must be at least one")
@@ -206,10 +242,7 @@ Public Module torch
             Throw New ArgumentOutOfRangeException(NameOf(batchSize), "batchSize must be at least one")
         End If
 
-        Dim labelName As String = RequireLabelName(table, label)
-        Dim truth As Double() = table.GetLabel(labelName)
-        Dim x As Double()() = table.features
-        Dim width As Integer = table.nfeatures
+        Dim width As Integer = x(0).Length
 
         If model.inputSize > 0 AndAlso model.inputSize <> width Then
             Throw New ArgumentException(
@@ -285,7 +318,7 @@ Public Module torch
             .seconds = watch.Elapsed.TotalSeconds
         }
 
-        report.accuracy = accuracy(model, table, labelName)
+        report.accuracy = accuracyMatrix(model, x, truth)
 
         Return report
     End Function
@@ -343,10 +376,14 @@ Public Module torch
 
     ''' <summary>分类准确率（在给定表格上重新前向计算）。</summary>
     Public Function accuracy(model As TorchModel, table As NumericTable, Optional label As String = Nothing) As Double
-        Dim truth As Double() = table.GetLabel(RequireLabelName(table, label))
-        Dim prediction As Double() = predictTable(model, table)
+        Return accuracyMatrix(model, table.features, table.GetLabel(RequireLabelName(table, label)))
+    End Function
 
-        If truth.Length = 0 OrElse prediction.Length <> truth.Length Then
+    ''' <summary>分类准确率的矩阵入口。</summary>
+    Public Function accuracyMatrix(model As TorchModel, x As Double()(), truth As Double()) As Double
+        Dim prediction As Double() = predictBatch(model, x)
+
+        If truth Is Nothing OrElse truth.Length = 0 OrElse prediction.Length <> truth.Length Then
             Return Double.NaN
         End If
 
@@ -404,6 +441,63 @@ Public Module torch
 #End Region
 
 #Region "内部工具"
+
+    ''' <summary>
+    ''' 收集层参数：脚本宿主可能把数组形式的层列表整体作为「一个」参数传进来
+    ''' （JS 数组 → <c>List</c>），因此这里对可枚举参数做一次展开。
+    ''' </summary>
+    Private Sub CollectLayers(list As List(Of TorchLayer), items As IEnumerable)
+        If items Is Nothing Then
+            Return
+        End If
+
+        For Each item As Object In items
+            If item Is Nothing Then
+                Continue For
+            End If
+
+            Dim layer As TorchLayer = UnwrapLayer(item)
+
+            If layer IsNot Nothing Then
+                Call list.Add(layer)
+                Continue For
+            End If
+
+            Dim nested As IEnumerable = If(TypeOf item Is String, Nothing, TryCast(item, IEnumerable))
+
+            If nested IsNot Nothing Then
+                Call CollectLayers(list, nested)
+            Else
+                Throw New ArgumentException(
+                    $"层列表中存在无效的元素（期望 torch.linear / torch.relu 等构造出来的层，实际为 {item.GetType.Name}）")
+            End If
+        Next
+    End Sub
+
+    ''' <summary>
+    ''' 取出真正的层对象：脚本宿主（LiteJs 等）会把 .NET 对象包在代理里，代理上带有 ``Target`` 属性。
+    ''' </summary>
+    Private Function UnwrapLayer(item As Object) As TorchLayer
+        Dim layer As TorchLayer = TryCast(item, TorchLayer)
+
+        If layer IsNot Nothing Then
+            Return layer
+        End If
+
+        Dim target As PropertyInfo = item.GetType().GetProperty("Target", BindingFlags.Public Or BindingFlags.Instance)
+
+        If target IsNot Nothing AndAlso target.CanRead Then
+            Return TryCast(target.GetValue(item), TorchLayer)
+        End If
+
+        Dim field As FieldInfo = item.GetType().GetField("Target", BindingFlags.Public Or BindingFlags.Instance)
+
+        If field IsNot Nothing Then
+            Return TryCast(field.GetValue(item), TorchLayer)
+        End If
+
+        Return Nothing
+    End Function
 
     ''' <summary>不带计算图的前向传播，返回 ``[rows][classes]`` 的原始 logits。</summary>
     Private Function Forward(model As TorchModel, features As Double()()) As Double()()
