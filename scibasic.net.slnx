@@ -1254,6 +1254,15 @@
     <Project Path="Data_science/MachineLearning/SNN/SNN.vbproj">
       <Platform Solution="*|x64" Project="x64" />
     </Project>
+    <Project Path="Data_science/MachineLearning/HuggingFace/HuggingFace.vbproj">
+      <Platform Solution="*|x64" Project="x64" />
+    </Project>
+    <Project Path="Data_science/MachineLearning/ONNX/ONNX.vbproj">
+      <Platform Solution="*|x64" Project="x64" />
+    </Project>
+    <Project Path="Data_science/MachineLearning/PyTorch/PyTorch.vbproj">
+      <Platform Solution="*|x64" Project="x64" />
+    </Project>
     <Project Path="Data_science/DirectML/DirectML.vbproj">
       <Platform Solution="*|x64" Project="x64" />
     </Project>
@@ -1525,6 +1534,9 @@
       <Platform Solution="nuget_release|x64" Project="x64" />
     </Project>
     <Project Path="Data_science/MachineVision/GaussianSplatting3D/GaussianSplatting/GaussianSplatting.vbproj">
+      <Platform Solution="*|x64" Project="x64" />
+    </Project>
+    <Project Path="Data_science/MachineVision/RasterGene/RasterGene.vbproj">
       <Platform Solution="*|x64" Project="x64" />
     </Project>
     <Project Path="Data_science/MachineVision/UNet/UNet.vbproj">
@@ -2230,6 +2242,9 @@
       <Platform Solution="*|x64" Project="x64" />
     </Project>
     <Project Path="mime/application%rtf/RTF.vbproj">
+      <Platform Solution="*|x64" Project="x64" />
+    </Project>
+    <Project Path="mime/application%vnd.openxmlformats-officedocument.presentationml.presentation/PPTX/PPTX.vbproj">
       <Platform Solution="*|x64" Project="x64" />
     </Project>
     <Project Path="mime/application%vnd.openxmlformats-officedocument.spreadsheetml.sheet/Excel/xlsx-netcore5.vbproj">
