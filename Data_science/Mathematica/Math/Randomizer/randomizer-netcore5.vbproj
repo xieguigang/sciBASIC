@@ -16,13 +16,13 @@
     <Version>10.8.9840.27444</Version>
     <AssemblyVersion>1.0.9840.27444</AssemblyVersion>
     <Title>Random Number Generators and Seeded Samplers Library</Title>
-    <Description>Random number generation for sciBASIC#: Mersenne Twister, a fast xorshift-style generator, a thread-safe wrapper, a table-driven RAND randomizer for normal deviates and Monte Carlo simulation, plus TrueRandom - a hybrid true random generator driven by OS environment noise (PDH performance counters, process/GC/timing) and a CSPRNG, and a pure environmental entropy collector.</Description>
+    <Description>Random number generation for sciBASIC#: a pluggable random source abstraction with Mersenne Twister and a fast xorshift-style generator, seed management, a thread-safe wrapper, a table-driven RAND randomizer for normal deviates and Monte Carlo simulation, plus TrueRandom - a hybrid true random generator driven by OS environment noise (PDH performance counters, process/GC/timing) and a CSPRNG, and a pure environmental entropy collector.</Description>
     <AssemblyTitle>Microsoft.VisualBasic.Math.Randomizer</AssemblyTitle>
     <Authors>xieguigang &lt;I@xieguigang.me&gt;</Authors>
     <Company>sciBASIC.NET Foundation</Company>
     <Copyright>Copyright (c) sciBASIC.NET Foundation</Copyright>
-    <PackageTags>scibasic;random;mersenne-twister;monte-carlo;pseudorandom;sampling;true-random;entropy;environment-noise;pdh;csprng</PackageTags>
-    <PackageReleaseNotes>This cycle: Enable optimization.</PackageReleaseNotes>
+    <PackageTags>scibasic;random;mersenne-twister;monte-carlo;pseudorandom;sampling;true-random;entropy;csprng</PackageTags>
+    <PackageReleaseNotes>This cycle: Added the pluggable random source abstraction with a Mersenne Twister source and the seed management helpers.</PackageReleaseNotes>
     <PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>
     <PackageIcon>logo-knot.png</PackageIcon>
     <PackageReadmeFile>README.md</PackageReadmeFile>

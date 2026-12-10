@@ -3,15 +3,21 @@
 - RootNamespace : Microsoft.VisualBasic.Computing.ILCuda
 - AssemblyName  : Microsoft.VisualBasic.Computing.ILCuda.GPUTensor
 - TargetFramework: net10.0
-- Source files  : 12
+- Source files  : 14
 - Existing Title: GPU Tensor Types and CUDA Kernels for the ILCuda Runtime
 - Existing Desc : A GPU tensor extension for sciBASIC#: device-resident dense and CSR sparse tensor storage with host/device caches, hand-written single and double precision CUDA kernels for GEMM, softmax, convolution, pooling and sparse SpMM, plus a CUDA backend for the machine learning tensor compute interface.
 - Existing Tags : scibasic;cuda;gpu-tensor;fp32;csr;deep-learning;gpgpu;matmul
 
 ## Namespaces
-- GPUTensor  [files: 11]
+- GPUTensor  [files: 13]
 
 ## Public types
+- Class PoolFactors (GPUTensor\CellPooling.vb)
+- Class PooledStats (GPUTensor\CellPooling.vb)
+- Module CellPooling (GPUTensor\CellPooling.vb)
+- Class CopulaResult (GPUTensor\CellSynthesis.vb)
+- Class BisectResult (GPUTensor\CellSynthesis.vb)
+- Module CellSynthesis (GPUTensor\CellSynthesis.vb)
 - Enum Precision (GPUTensor\CudaTensor.vb)
 - Class CudaTensor (GPUTensor\CudaTensor.vb) - <see cref="tfCompute.ITensorCompute"/> 的 CUDA GPU 实现（全 double 精度）。
 - Class CudaTensorF (GPUTensor\CudaTensorF.vb) - <see cref="tfCompute.ITensorComputeF"/> 的 CUDA GPU 实现（单精度 float32）。
@@ -24,6 +30,48 @@
 - Class NamespaceDoc (NamespaceDoc.vb) - ILCudaTensor extends the ILCuda compute framework with device resident tensor types and ready to use CUDA tensor kernels for dense and sparse tensors.
 
 ## Notable public members
+- Public Property Row As Double()
+- Public Property Col As Double()
+- Public Property Mat As Double()
+- Public Shared Function Identity(t As Integer, g As Integer, p As Integer) As PoolFactors
+- Friend Sub Validate(name As String, t As Integer, g As Integer, p As Integer)
+- Public Property S0 As Double()
+- Public Property S1 As Double()
+- Public Property S2 As Double()
+- Public Property SQ As Double()
+- Public Property Measured As Integer()
+- Public Property L2 As Double()
+- Public Property Z As Double()
+- Public Property NumZ As Double()
+- Public Property SqwZ As Double()
+- Public Function EffectiveRows() As Double()
+- Public Const DefaultBlockSize As Integer = 256
+- Public Const MinGpuElements As Long = 65536
+- Public Function Pool(engine As ILCudaRuntime.CudaEngine,
+- Public Function Profile(engine As ILCudaRuntime.CudaEngine,
+- Public Function PoolCpu(effect As Double(), z As Double(),
+- Public Function ProfileCpu(input As Double(), center As Double(), scale As Double()) As Double()
+- Friend Function CanUseGpu(engine As ILCudaRuntime.CudaEngine, elements As Long, kernelName As String) As Boolean
+- Public Property Quantiles As Double()
+- Public Property Ordering As Integer()
+- Public Property Counts As Integer()
+- Public Property Shift As Double()
+- Public Property Z As Double()
+- Public Const DefaultBlockSize As Integer = 256
+- Public Const MinGpuElements As Long = 1024
+- Public Function CopulaQuantiles(engine As ILCudaRuntime.CudaEngine,
+- Public Function QuantileMass(engine As ILCudaRuntime.CudaEngine,
+- Public Function WilcoxonZ(engine As ILCudaRuntime.CudaEngine,
+- Public Function ShiftBisect(engine As ILCudaRuntime.CudaEngine,
+- Public Function Burst(engine As ILCudaRuntime.CudaEngine,
+- Public Function CopulaQuantilesCpu(e0 As Double(), zl As Double(),
+- Public Function QuantileMassCpu(ctrl As Single(), q As Double(), ordq As Integer(),
+- Public Function WilcoxonZCpu(counts As Integer(), libs As Double(), ctrl As Single(),
+- Public Function ShiftBisectCpu(ctrl As Single(), tieSum As Double(), q As Double(),
+- Public Function BurstCpu(totals As Long(), libs As Double(),
+- Public Function CanUseGpu(engine As ILCudaRuntime.CudaEngine, elements As Long, kernelName As String) As Boolean
+- Public Sub New(keys As Double())
+- Public Function Compare(a As Integer, b As Integer) As Integer Implements IComparer(Of Integer).Compare
 - Public Const DefaultCacheBytes As Long = 1024L * 1024L * 1024L
 - Public Const RowBlockSize As Integer = 256
 - Public Const StageBlockSize As Integer = 256
@@ -42,52 +90,11 @@
 - Public Const MaxCacheBytes As Long = 4L * 1024L * 1024L * 1024L
 - Public Const MinCacheBytes As Long = 256L * 1024L * 1024L
 - Public ReadOnly Property Resident As DeviceResidentStore
-- Public Overrides ReadOnly Property Name As String = "CUDA"
-- Public ReadOnly Property Engine As ILCudaRuntime.CudaEngine
-- Public Shared ReadOnly Property KernelFailures As IReadOnlyDictionary(Of String, String)
-- Public Shared Function Register(Optional options As ILCudaRuntime.EngineOptions = Nothing,
-- Public Shared Sub Unregister()
-- Public Overrides Function Add(a As tf.Tensor, b As tf.Tensor) As tf.Tensor
-- Public Overrides Function Subtract(a As tf.Tensor, b As tf.Tensor) As tf.Tensor
-- Public Overrides Function Multiply(a As tf.Tensor, b As tf.Tensor) As tf.Tensor
-- Public Overrides Function Divide(a As tf.Tensor, b As tf.Tensor) As tf.Tensor
-- Public Overrides Function Exp(t As tf.Tensor) As tf.Tensor
-- Public Overrides Function Log(t As tf.Tensor) As tf.Tensor
-- Public Overrides Function Sqrt(t As tf.Tensor) As tf.Tensor
-- Public Overrides Function Abs(t As tf.Tensor) As tf.Tensor
-- Public Overrides Function Negate(t As tf.Tensor) As tf.Tensor
-- Public Overrides Function Reciprocal(t As tf.Tensor) As tf.Tensor
-- Public Overrides Function Square(t As tf.Tensor) As tf.Tensor
-- Public Overrides Function Tanh(t As tf.Tensor) As tf.Tensor
-- Public Overrides Function Sigmoid(t As tf.Tensor) As tf.Tensor
-- Public Overrides Function Sin(t As tf.Tensor) As tf.Tensor
-- Public Overrides Function Cos(t As tf.Tensor) As tf.Tensor
-- Public Overrides Function Relu(t As tf.Tensor) As tf.Tensor
-- Public Overrides Function Heaviside(t As tf.Tensor) As tf.Tensor
-- Public Overrides Function Gelu(t As tf.Tensor) As tf.Tensor
-- Public Overrides Function Swish(t As tf.Tensor) As tf.Tensor
-- Public Overrides Function LeakyRelu(t As tf.Tensor, alpha As Double) As tf.Tensor
-- Public Overrides Function Elu(t As tf.Tensor, alpha As Double) As tf.Tensor
-- Public Overrides Function AddScalar(t As tf.Tensor, scalar As Double) As tf.Tensor
-- Public Overrides Function MultiplyScalar(t As tf.Tensor, scalar As Double) As tf.Tensor
-- Public Overrides Function DivideScalar(t As tf.Tensor, scalar As Double) As tf.Tensor
-- Public Overrides Function Pow(t As tf.Tensor, exponent As Double) As tf.Tensor
-- Public Overrides Function Clip(t As tf.Tensor, low As Double, high As Double) As tf.Tensor
-- Public Overrides Function MatMul(a As tf.Tensor, b As tf.Tensor) As tf.Tensor
-- Public Overrides Function SpMM(csr As tfCompute.SparseCsr, dense As tf.Tensor) As tf.Tensor
-- Public Overrides Function LifStep(synapses As tfCompute.SparseCsr,
-- Public ReadOnly Property LifWorkspaceCount As Integer
-- Public Overrides Function Transpose(t As tf.Tensor) As tf.Tensor
-- Public Overrides Function LtcRk4Batch(state As tf.Tensor, input As tf.Tensor,
-- Public Overrides Function GraphLayerBatch(x As tf.Tensor, wSelf As tf.Tensor, wRel As tf.Tensor,
-- Public Overrides Function GraphFeatureBatch(xNorm As tf.Tensor, flag As tf.Tensor, embed As tf.Tensor,
-- Public Overrides Function FluxHeadBatch(h As tf.Tensor, u As tf.Tensor, wFlux As tf.Tensor,
-- Public Overrides Function SystemTauBatch(h As tf.Tensor, u As tf.Tensor, weightGate As tf.Tensor,
-- Public Overrides Function Conv2D(x As tf.Tensor, filters As tf.Tensor, bias As tf.Tensor,
-- ... and 322 more
+- ... and 372 more
 
 ## Imports
 - ILCudaKernels = Microsoft.VisualBasic.Computing.ILCuda.Kernels
+- ILCudaMath = Microsoft.VisualBasic.Computing.ILCuda.Math
 - ILCudaRuntime = Microsoft.VisualBasic.Computing.ILCuda.Runtime
 - Microsoft.VisualBasic.Computing.ILCuda.IL2Cuda
 - Microsoft.VisualBasic.Computing.ILCuda.Runtime
@@ -99,6 +106,8 @@
 - tfCompute = Microsoft.VisualBasic.MachineLearning.TensorFlow.Compute
 
 ## File tree
+- GPUTensor\CellPooling.vb
+- GPUTensor\CellSynthesis.vb
 - GPUTensor\CudaTensor.vb
 - GPUTensor\CudaTensorF.vb
 - GPUTensor\DeviceCache.vb

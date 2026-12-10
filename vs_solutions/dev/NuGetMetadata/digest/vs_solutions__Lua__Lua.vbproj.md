@@ -1,0 +1,160 @@
+# vs_solutions/Lua/Lua.vbproj
+
+- RootNamespace : Microsoft.VisualBasic.ApplicationServices.VM.Lua
+- AssemblyName  : Microsoft.VisualBasic.ApplicationServices.VM.Lua
+- TargetFramework: net10.0
+- Source files  : 45
+- Existing Title: 
+- Existing Desc : 
+- Existing Tags : 
+
+## Namespaces
+- AST  [files: 1]
+- Language  [files: 6]
+- Runtime  [files: 18]
+- Runtime.Interop  [files: 6]
+- Runtime.Libs  [files: 14]
+
+## Public types
+- Enum TableFieldKind (AST\Ast.vb)
+- Class ParseException (Language\ParseException.vb)
+- Enum TokenType (Language\TokenType.vb)
+- Interface ILuaCallable (Runtime\ILuaCallable.vb)
+- Module AssemblyResolver (Runtime\Interop\AssemblyResolver.vb) - Assembly resolution for <c>require("x.dll")</c>, <c>clr.load</c> and <c>import ... from "x.dll"</c>. Explicit paths, already loaded assemblies, Assembly.Load, script/base/libs probe roots and the host callback are all tried.
+- Module LuaMembers (Runtime\Interop\ClrMemberCache.vb)
+- Module LuaReflect (Runtime\Interop\ClrObject.vb)
+- Module LuaHelpers (Runtime\Interop\ClrObject.vb)
+- Module LuaConvert (Runtime\Interop\LuaConvert.vb) - Value conversion at the Lua/CLR boundary. Lua values carry their own type tag, so every conversion is driven by the CLR target type (especially for overloads).
+- Module LuaInterop (Runtime\Interop\LuaInterop.vb) - Public CLR bridge used by the interpreter, import statements, require and host code.
+- Enum LuaValueKind (Runtime\LuaValue.vb)
+- Structure LuaValue (Runtime\LuaValue.vb)
+
+## Notable public members
+- Public Property Position As SourcePosition
+- Protected Sub New(Optional position As SourcePosition = Nothing)
+- Protected Sub New(Optional position As SourcePosition = Nothing)
+- Protected Sub New(Optional position As SourcePosition = Nothing)
+- Public Property Body As List(Of Statement)
+- Public Property IsMainChunk As Boolean
+- Public Sub New(body As List(Of Statement), Optional isMainChunk As Boolean = True,
+- Public Property Statements As List(Of Statement)
+- Public Sub New(Optional statements As List(Of Statement) = Nothing, Optional position As SourcePosition = Nothing)
+- Public Sub New(Optional position As SourcePosition = Nothing)
+- Public Property Value As Boolean
+- Public Sub New(value As Boolean, Optional position As SourcePosition = Nothing)
+- Public Property Value As Long
+- Public Sub New(value As Long, Optional position As SourcePosition = Nothing)
+- Public Property Value As Double
+- Public Sub New(value As Double, Optional position As SourcePosition = Nothing)
+- Public Property Value As Byte()
+- Public Sub New(value As Byte(), Optional position As SourcePosition = Nothing)
+- Public Sub New(Optional position As SourcePosition = Nothing)
+- Public Property Name As String
+- Public Sub New(name As String, Optional position As SourcePosition = Nothing)
+- Public Property Kind As TableFieldKind
+- Public Property Key As Expression
+- Public Property Value As Expression
+- Public Sub New(kind As TableFieldKind, value As Expression, Optional key As Expression = Nothing)
+- Public Property Fields As List(Of TableField)
+- Public Sub New(fields As List(Of TableField), Optional position As SourcePosition = Nothing)
+- Public Property Parameters As List(Of String)
+- Public Property IsVararg As Boolean
+- Public Property Body As Block
+- Public Sub New(parameters As List(Of String), isVararg As Boolean, body As Block,
+- Public Property Op As String
+- Public Property Left As Expression
+- Public Property Right As Expression
+- Public Sub New(operatorText As String, left As Expression, right As Expression,
+- Public Property Op As String
+- Public Property Operand As Expression
+- Public Sub New(operatorText As String, operand As Expression, Optional position As SourcePosition = Nothing)
+- Public Property Target As Expression
+- Public Property Name As String
+- Public Property Separator As String
+- Public Sub New(target As Expression, name As String, separator As String,
+- Public Property Target As Expression
+- Public Property Key As Expression
+- Public Sub New(target As Expression, key As Expression, Optional position As SourcePosition = Nothing)
+- Public Property Callee As Expression
+- Public Property Arguments As List(Of Expression)
+- Public Property MethodName As String
+- Public Sub New(callee As Expression, arguments As List(Of Expression),
+- Public Property Value As Expression
+- Public Sub New(value As Expression, Optional position As SourcePosition = Nothing)
+- Public Property Targets As List(Of Expression)
+- Public Property Values As List(Of Expression)
+- Public Sub New(targets As List(Of Expression), values As List(Of Expression),
+- Public Property Names As List(Of String)
+- Public Property Attributes As List(Of String)
+- Public Property Values As List(Of Expression)
+- Public Sub New(names As List(Of String), values As List(Of Expression),
+- Public Property Expression As CallExpression
+- Public Sub New(callExpression As CallExpression, Optional position As SourcePosition = Nothing)
+- ... and 460 more
+
+## Imports
+- Microsoft.VisualBasic.ApplicationServices.VM.Lua.AST
+- Microsoft.VisualBasic.ApplicationServices.VM.Lua.Language
+- Microsoft.VisualBasic.ApplicationServices.VM.Lua.Runtime.Interop
+- Microsoft.VisualBasic.ApplicationServices.VM.Lua.Runtime.Libs
+- System
+- System.Collections.Generic
+- System.Diagnostics
+- System.Globalization
+- System.IO
+- System.Linq.Expressions
+- System.Numerics
+- System.Reflection
+- System.Runtime.CompilerServices
+- System.Runtime.InteropServices
+- System.Runtime.Loader
+- System.Text
+- System.Threading
+
+## File tree
+- AST\Ast.vb
+- Language\Lexer.vb
+- Language\ParseException.vb
+- Language\Parser.vb
+- Language\SourcePosition.vb
+- Language\Token.vb
+- Language\TokenType.vb
+- Runtime\Evaluator.vb
+- Runtime\ILuaCallable.vb
+- Runtime\Interop\AssemblyResolver.vb
+- Runtime\Interop\ClrMemberCache.vb
+- Runtime\Interop\ClrObject.vb
+- Runtime\Interop\LuaAttributes.vb
+- Runtime\Interop\LuaConvert.vb
+- Runtime\Interop\LuaInterop.vb
+- Runtime\Interpreter.vb
+- Runtime\LibHelpers.vb
+- Runtime\Libs\BaseLib.vb
+- Runtime\Libs\ClrLib.vb
+- Runtime\Libs\CoroutineLib.vb
+- Runtime\Libs\DebugLib.vb
+- Runtime\Libs\IOLib.vb
+- Runtime\Libs\MathLib.vb
+- Runtime\Libs\OSLib.vb
+- Runtime\Libs\PackageLib.vb
+- Runtime\Libs\StringFormat.vb
+- Runtime\Libs\StringLib.vb
+- Runtime\Libs\StringPack.vb
+- Runtime\Libs\StringPattern.vb
+- Runtime\Libs\TableLib.vb
+- Runtime\Libs\Utf8Lib.vb
+- Runtime\LuaCallFrame.vb
+- Runtime\LuaClosure.vb
+- Runtime\LuaError.vb
+- Runtime\LuaFileHandle.vb
+- Runtime\LuaIO.vb
+- Runtime\LuaState.vb
+- Runtime\LuaString.vb
+- Runtime\LuaTable.vb
+- Runtime\LuaThread.vb
+- Runtime\LuaUpvalue.vb
+- Runtime\LuaUserData.vb
+- Runtime\LuaValue.vb
+- Runtime\Metamethods.vb
+- Runtime\RuntimeHelpers.vb
+

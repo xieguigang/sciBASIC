@@ -23,7 +23,7 @@
     <Company>sciBASIC.NET Foundation</Company>
     <Copyright>Copyright (c) sciBASIC.NET Foundation</Copyright>
     <PackageTags>scibasic;hdf5;scientific-data;dataset;binary-format;reader</PackageTags>
-    <PackageReleaseNotes>This cycle: Enable optimization.</PackageReleaseNotes>
+    <PackageReleaseNotes>This cycle: Improved the dataset reader and the chunked v3 dataset layout handling.</PackageReleaseNotes>
     <PackageIcon>logo-knot.png</PackageIcon>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <IncludeSymbols>True</IncludeSymbols>

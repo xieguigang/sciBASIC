@@ -3,7 +3,7 @@
 - RootNamespace : Microsoft.VisualBasic.MachineLearning
 - AssemblyName  : Microsoft.VisualBasic.MachineLearning
 - TargetFramework: net10.0
-- Source files  : 116
+- Source files  : 129
 - Existing Title: Classical Machine Learning: Random Forest, SVM, GA and Q-Learning
 - Existing Desc : A classical machine learning library for sciBASIC#: random forests, a LibSVM support vector machine port with grid parameter selection, genetic algorithm and differential evolution engines, tabular Q-learning, activation functions and normalized sample training datasets.
 - Existing Tags : scibasic;machine-learning;random-forest;svm;genetic-algorithm;q-learning;activation-functions
@@ -19,11 +19,13 @@
 - Darwinism.GAF.Population  [files: 6]
 - Darwinism.GAF.Population.SubstitutionStrategy  [files: 4]
 - Darwinism.Models  [files: 4]
+- Darwinism.NSGA2  [files: 11]
+- Features  [files: 1]
 - MultilayerPerceptron  [files: 6]
 - QLearning  [files: 5]
 - QLearning.DataModel  [files: 2]
 - RandomForests  [files: 5]
-- SVM  [files: 37]
+- SVM  [files: 38]
 - SVM.StorageProcedure  [files: 4]
 
 ## Public types
@@ -82,6 +84,23 @@
 - Class GeneralFitnessPool (Darwinism\Models\GeneralFitnessPool.vb) - Compute fitness and cache the result data in this pool. <typeparam name="Individual"></typeparam> works for genetic algorithm and <see cref="DifferentialEvolution"/>
 - Module NamespaceDoc (Darwinism\Models\NamespaceDoc.vb) - Model definitions of the Darwinism framework.
 - Module NamespaceDoc (Darwinism\NamespaceDoc.vb) - The Darwinism genetic algorithm framework root.
+- Class SelectionResult (Darwinism\NSGA-II\EnvironmentalSelection.vb) - The result of one environmental selection operation. <typeparam name="Chr">The chromosome type of the genetic algorithm.</typeparam>
+- Module EnvironmentalSelection (Darwinism\NSGA-II\EnvironmentalSelection.vb) - The environmental selection (elitism) operation of the NSGA-II: the parent and the offspring populations are merged together, and the best ``N`` chromosomes are selected from the merged population by the
+- Interface IMultiObjective (Darwinism\NSGA-II\MultiObjective.vb) - <typeparam name="Chr"> The chromosome type of the genetic algorithm. This interface does not apply the <see cref="Chromosome(Of Chr)"/> constraint, so that it can be
+- Class DelegateObjective (Darwinism\NSGA-II\MultiObjective.vb) - A <see cref="IMultiObjective(Of Chr)"/> adapter which creates the objective vector from a delegate function. <typeparam name="Chr">The chromosome type of the genetic algorithm.</typeparam>
+- Class SingleObjectiveAdapter (Darwinism\NSGA-II\MultiObjective.vb) - Adapts the single objective <c>Fitness(Of Chr)</c> model of the classic genetic algorithm into the multi-objective evaluation model, so that the NSGA-II engine is able to optimize the existing fitness
+- Module NamespaceDoc (Darwinism\NSGA-II\NamespaceDoc.vb) - The NSGA-II (Non-dominated Sorting Genetic Algorithm II) multi-objective optimization framework which is built on top of the classic genetic algorithm framework of the <c>Darwinism.GAF</c> namespace.
+- Class NSGA2Engine (Darwinism\NSGA-II\NSGA2.vb) - <typeparam name="Chr">The chromosome type of the genetic algorithm.</typeparam> + All of the objectives are treated as the minimization problems. + The crossover and the mutation operators are delegated to the
+- Class NSGA2Driver (Darwinism\NSGA-II\NSGA2Driver.vb) - The evolution loop driver of the NSGA-II engine. <typeparam name="Chr">The chromosome type of the genetic algorithm.</typeparam> The ``error`` value which is reported by the
+- Structure NSGA2Report (Darwinism\NSGA-II\NSGA2Driver.vb) - One iteration report record of the NSGA-II evolution process.
+- Class ObjectivePool (Darwinism\NSGA-II\ObjectivePool.vb) - again during the evolution iterations. <typeparam name="Chr"> The chromosome type which has an unique <see cref="IReadOnlyId.Identity"/>
+- Interface IRealVector (Darwinism\NSGA-II\Operators\IRealVector.vb) - A real valued chromosome which exposes its genes as a indexable real valued vector, so that the real coded genetic operators such as the SBX crossover and the polynomial mutation can be applied on it.
+- Module RealCodedOperators (Darwinism\NSGA-II\Operators\PolynomialMutation.vb)
+- Module RealCodedOperators (Darwinism\NSGA-II\Operators\SBXCrossover.vb) - The real coded genetic operators which are recommended by the NSGA-II: the simulated binary crossover (SBX) and the polynomial mutation. The gene level functions work on the raw <see cref="Double"/> vectors
+- Class ParetoSolution (Darwinism\NSGA-II\ParetoSolution.vb) - A chromosome together with its objective vector, the non-dominated rank and the crowding distance inside the same rank. <typeparam name="Chr">The chromosome type of the genetic algorithm.</typeparam>
+- Module ParetoSorting (Darwinism\NSGA-II\ParetoSorting.vb) - The Pareto dominance related algorithms of the NSGA-II: the fast non-dominated sorting and the crowding distance calculation. All of the functions in this module work on the raw objective matrix,
+- Interface IFeatureProvider (Features\FeatureProvider.vb) - 把一条原始记录（蛋白序列、SMILES、文本等）编码为定长向量的可插拔提供器。 <typeparam name="T">原始记录类型</typeparam>
+- Module FeatureMatrix (Features\FeatureProvider.vb)
 - Module DataSetAdapter (MultilayerPerceptron\DataSetAdapter.vb) - 多层感知机与项目现有归一化数据集抽象之间的适配层。
 - Class DenseLayer (MultilayerPerceptron\DenseLayer.vb) - 多层感知机中的一个全连接层。权重矩阵的形状为 [输入维度, 输出维度]， 偏置向量的长度为输出维度；这种布局使前向计算可以直接调用 <c>NumericMatrix.DotProduct</c> 完成批量矩阵乘法。
 - Module LossFunctions (MultilayerPerceptron\LossFunctions.vb)
@@ -130,24 +149,7 @@
 - Module Scaling (SVM\Scaling.vb) - Deals with the scaling of Problems so they have uniform ranges across all dimensions in order to result in better SVM performance.
 - Class ONE_CLASS_Q (SVM\Solver\ONE_CLASS_Q.vb) - The one-class SVM formulation of the kernel matrix.
 - Class SolutionInfo (SVM\Solver\SolutionInfo.vb) - The solution information of the support vector machine solver, which contains everything of the solution except the alpha coefficients.
-- Class Solver (SVM\Solver\Solver.vb) - 0 &lt;= alpha_i &lt;= Cp for y_i = 1 0 &lt;= alpha_i &lt;= Cn for y_i = -1 ```
-- Class SVC_Q (SVM\Solver\SVC_Q.vb) - Q matrices for various formulations
-- Class SVR_Q (SVM\Solver\SVR_Q.vb) - The epsilon-SVR / nu-SVR formulation of the kernel matrix: the kernel matrix is expanded to twice of the sample size so that the two slack variables of each sample can be handled at the same time.
-- Class RangeTransformModel (SVM\StorageProcedure\Models\Model.vb) - The JSON serializable data model of a <see cref="RangeTransform"/> object.
-- Class GaussianTransformModel (SVM\StorageProcedure\Models\Model.vb) - The JSON serializable data model of a <see cref="GaussianTransform"/> object.
-- Module NamespaceDoc (SVM\StorageProcedure\Models\NamespaceDoc.vb) - Storage procedures of the support vector machine model.
-- Class SupportVector (SVM\StorageProcedure\Models\ProblemTable.vb) - data -> labels
-- Class ProblemTable (SVM\StorageProcedure\Models\ProblemTable.vb) - A tabular training data model: each <see cref="SupportVector"/> row contains the feature values and the class labels of multiple topics.
-- Class supportNodeVector (SVM\StorageProcedure\Models\SvmModelJSON.vb) - The JSON serializable data model of a support vector: the sparse <see cref="Node"/> array is stored as two separated index/value arrays.
-- Class Model (SVM\StorageProcedure\Models\SvmModelJSON.vb) - The JSON serializable data model of a trained LibSVM model.
-- Class SvmModelJSON (SVM\StorageProcedure\Models\SvmModelJSON.vb) - The JSON serializable storage model of a complete <see cref="SVMModel"/> object, which contains the inner model, the range transform and the class label factors.
-- Class SVMMultipleSetJSON (SVM\StorageProcedure\Models\SvmModelJSON.vb) - The JSON serializable storage model of a <see cref="SVMMultipleSet"/> object.
-- Module GaussianTransformText (SVM\StorageProcedure\TextWriter\GaussianTransformText.vb)
-- Module ModelText (SVM\StorageProcedure\TextWriter\ModelText.vb)
-- Module ProblemText (SVM\StorageProcedure\TextWriter\ProblemText.vb)
-- Module TransformText (SVM\StorageProcedure\TextWriter\TransformText.vb)
-- Module SVMExtensions (SVM\SVMExtensions.vb)
-- ... and 5 more
+- ... and 23 more
 
 ## Notable public members
 - Public Const DefaultPredictionColumn As String = "bayes_prediction"
@@ -210,7 +212,7 @@
 - Public Sub New(alpha As Double)
 - Protected Overrides Function Derivative(x As Double) As Double
 - Public Overrides Function ToString() As String
-- ... and 567 more
+- ... and 628 more
 
 ## Imports
 - ASCII = Microsoft.VisualBasic.Text.ASCII
@@ -291,7 +293,19 @@
 - Darwinism\Models\GeneralFitnessPool.vb
 - Darwinism\Models\NamespaceDoc.vb
 - Darwinism\NamespaceDoc.vb
+- Darwinism\NSGA-II\EnvironmentalSelection.vb
+- Darwinism\NSGA-II\MultiObjective.vb
+- Darwinism\NSGA-II\NamespaceDoc.vb
+- Darwinism\NSGA-II\NSGA2.vb
+- Darwinism\NSGA-II\NSGA2Driver.vb
+- Darwinism\NSGA-II\ObjectivePool.vb
+- Darwinism\NSGA-II\Operators\IRealVector.vb
+- Darwinism\NSGA-II\Operators\PolynomialMutation.vb
+- Darwinism\NSGA-II\Operators\SBXCrossover.vb
+- Darwinism\NSGA-II\ParetoSolution.vb
+- Darwinism\NSGA-II\ParetoSorting.vb
 - Extensions.vb
+- Features\FeatureProvider.vb
 - IterationReporter.vb
 - MultilayerPerceptron\DataSetAdapter.vb
 - MultilayerPerceptron\DenseLayer.vb
@@ -347,6 +361,7 @@
 - SVM\StorageProcedure\Models\NamespaceDoc.vb
 - SVM\StorageProcedure\Models\ProblemTable.vb
 - SVM\StorageProcedure\Models\SvmModelJSON.vb
+- SVM\StorageProcedure\Script.vb
 - SVM\StorageProcedure\TextWriter\GaussianTransformText.vb
 - SVM\StorageProcedure\TextWriter\ModelText.vb
 - SVM\StorageProcedure\TextWriter\ProblemText.vb

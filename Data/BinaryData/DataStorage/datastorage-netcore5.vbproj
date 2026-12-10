@@ -27,7 +27,7 @@
     <Company>sciBASIC.NET Foundation</Company>
     <Copyright>Copyright (c) sciBASIC.NET Foundation</Copyright>
     <PackageTags>scibasic;data-storage;sas-xport;asn1;dataframe;binary-serialization</PackageTags>
-    <PackageReleaseNotes>This cycle: Fixed the namespace sort; Enable optimization; Upgrade of the nuget package version number.</PackageReleaseNotes>
+    <PackageReleaseNotes>This cycle: Reworked the NumPy .npy reader and added an array pool regression test; Fixed the XPT reader utilities.</PackageReleaseNotes>
     <PackageIcon>logo-knot.png</PackageIcon>
     <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>

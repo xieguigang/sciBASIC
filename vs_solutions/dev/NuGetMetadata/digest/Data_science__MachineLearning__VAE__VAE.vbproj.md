@@ -3,98 +3,175 @@
 - RootNamespace : Microsoft.VisualBasic.MachineLearning.VariationalAutoencoder
 - AssemblyName  : Microsoft.VisualBasic.MachineLearning.VAE
 - TargetFramework: net10.0
-- Source files  : 5
+- Source files  : 31
 - Existing Title: Variational Autoencoders: Graph VAE, Gaussian Mixture VAE and GMM
 - Existing Desc : Generative modelling library for sciBASIC#: a graph variational autoencoder with GCN encoder and inner-product decoder, a Gaussian mixture VAE with categorical latents, and an EM-trained Gaussian mixture model.
 - Existing Tags : scibasic;variational-autoencoder;gmm;generative-model;clustering
 
 ## Namespaces
-- (no explicit Namespace statement; every type lives directly under the RootNamespace Microsoft.VisualBasic.MachineLearning.VariationalAutoencoder)
+- Core  [files: 6]
+- Core.Layers  [files: 3]
+- Core.Numerics  [files: 5]
+- Imaging  [files: 2]
+- VariationalBayes  [files: 7]
 
 ## Public types
+- Class ConvVaeParameters (ConvVAE\ConvVAE.Parameters.vb) - <see cref="ConvVAE"/> 的超参数与权重快照。 <see cref="Tensors"/> 里存放的是**模型内部的张量引用**（不复制数据）， 因此既可以直接读出权重，也可以把外部张量写回模型。
+- Interface IGenerativeModel (Core\IGenerativeModel.vb) - 生成式模型的最小契约：编码重构 + 先验采样。
+- Interface IProbabilisticClusterer (Core\IGenerativeModel.vb) - 概率聚类模型的契约：软分配 + 硬标签。
+- Interface IPriorSampler (Core\IGenerativeModel.vb) - 可以从学到的先验分布中采样的模型。 与 <see cref="IGenerativeModel"/> 的区别在于不要求具备编码重构能力 （例如 GMM 只能聚类与采样，没有解码器）。
+- Interface IModelScore (Core\IGenerativeModel.vb) - 可供模型选择（BIC/AIC）使用的评分契约。
+- Interface IModelPersistable (Core\IModelPersistable.vb) - 可持久化模型的契约。
+- Class Adam (Core\Layers\Adam.vb) - Adam 优化器，一个实例对应一个参数张量。
+- Class Dense (Core\Layers\Dense.vb) - 全连接层：y = activation(x · W + b)。
+- Interface IModule (Core\Layers\IModule.vb) - 带可训练参数的前馈层契约：单输入前向、反向梯度、参数更新。
+- Class ModelParameters (Core\ModelParameters.vb) - 命名张量 / 标量 / 文本的参数容器，负责模型的磁盘往返。
+- Class ModelSelectionResult (Core\ModelSelection.vb)
+- Module ModelSelection (Core\ModelSelection.vb) - 模型选择：BIC / AIC 计算与候选网格搜索。
+- Module BoxMuller (Core\Numerics\BoxMuller.vb) - Box-Muller 正态采样。
+- Module GradientCheck (Core\Numerics\GradientCheck.vb) - 中心差分梯度校验。
+- Module LinearAlgebraOps (Core\Numerics\LinearAlgebraOps.vb) - 模型层使用的线性代数算子：对数行列式、Cholesky 分解、马氏距离、协方差采样。
+- Module LogSumExpOps (Core\Numerics\LogSumExp.vb) - 稳定的对数域运算工具。 模块名刻意使用 <c>LogSumExpOps</c>，避免与 <c>VariationalBayes.VBMath.LogSumExp</c> 的同名函数在调用点产生歧义解析。
+- Class RandomGaussian (Core\Numerics\RandomGaussian.vb) - 可复现的随机数服务：种子隔离派生、正态 / 均匀 / 类别采样。
+- Interface ITrainingObserver (Core\TrainingLog.vb) - 训练过程观察者。
+- Class NullTrainingObserver (Core\TrainingLog.vb)
+- Class ConsoleTrainingObserver (Core\TrainingLog.vb) - 控制台观察者。输出格式由 <see cref="Formatter"/> 决定， 通过 <see cref="ForGmvae"/> / <see cref="ForGraphVae"/> 复用重构前既有文案。
+- Class TrainingOptions (Core\TrainingOptions.vb) - 训练超参数与调度策略。
 - Class GaussianMixtureModel (GMM\GMM.vb) - 高斯混合模型 (Gaussian Mixture Model) 使用 EM 算法对数据进行聚类 / 密度估计 / 信号分解 模型形式: p(x) = Σ_k π_k · N(x | μ_k, Σ_k)
 - Enum InitMethod (GMM\GMM.vb)
+- Enum GmmCovarianceType (GMM\GmmOptions.vb) - 高斯混合模型的协方差结构类型。
+- Class GmmOptions (GMM\GmmOptions.vb) - 高斯混合模型的扩展选项。
 - Class GMVAE (GMVAE\GMVAE.vb) - 高斯混合变分自编码器 (Gaussian Mixture VAE) 通过引入类别隐变量 y 和连续隐变量 z, 实现对数据的多模态建模 适合于聚类 + 生成任务
-- Module GraphUtils (GraphVAE.vb)
-- Class LinearLayer (GraphVAE.vb)
-- Class GCNLayer (GraphVAE.vb)
-- Structure GraphVAEConfig (GraphVAE.vb)
-- Class GraphVAE (GraphVAE.vb)
+- Enum GmvaePriorMode (GMVAE\GmvaeOptions.vb)
+- Enum GmvaeLikelihood (GMVAE\GmvaeOptions.vb)
+- Enum GmvaeReconstructionScale (GMVAE\GmvaeOptions.vb)
+- Enum GmvaeOptimizer (GMVAE\GmvaeOptions.vb)
+- Class GraphForwardCache (GraphVAE\GraphBatch.vb) - GraphVAE 单次前向的中间量缓存。 之前这些量以字段形式挂在 <see cref="GraphVAE"/> 上，导致同一个模型实例不可重入、 无法并行评估，且 <c>Evaluate</c> 会顺带改写模型状态。
+- Class GraphVAEOptions (GraphVAE\GraphBatch.vb) - GraphVAE 的扩展选项（变长图 / 有向图 / 种子）。
+- Class SparseAdjacency (GraphVAE\GraphBatch.vb) - CSR（压缩稀疏行）格式的邻接矩阵。 GraphVAE 的内积解码器输出的是稠密 N×N 邻接，这一部分无法避免 O(N²)； 但编码器的图传播 <c>Â @ X</c> 完全可以在稀疏结构上完成。
+- Module GraphUtils (GraphVAE\GraphVAE.vb)
+- Class LinearLayer (GraphVAE\GraphVAE.vb)
+- Class GCNLayer (GraphVAE\GraphVAE.vb)
+- Structure GraphVAEConfig (GraphVAE\GraphVAE.vb)
+- Class GraphVAE (GraphVAE\GraphVAE.vb)
 - Module MathUtils (MathUtils.vb) - 数学辅助函数库
-- Class NamespaceDoc (NamespaceDoc.vb) - Variational autoencoders: the graph VAE model and its math utilities.
+- Class NamespaceDoc (NamespaceDoc.vb) - <item><description><c>Core</c>：统一模型契约（生成 / 聚类 / 评分 / 持久化）、 训练选项、训练观察者、模型选择。</description></item> <item><description><c>Core.Numerics</c>：稳定的对数域运算、成对 Box-Muller、
+- Module MatrixBridge (VB\MatrixBridge.vb) - <see cref="Tensor"/> 与 <see cref="NumericMatrix"/> 之间的无状态转换与线性代数辅助。
+- Class NamespaceDoc (VB\NamespaceDoc.vb) - 这一命名空间提供了基于坐标上升（coordinate ascent）的变分推断框架， 以及建立在同一个框架之上的三个具体模型： </para>
+- Class VariationalIterationEventArgs (VB\VariationalInference.vb) - 单次变分迭代完成之后的事件参数。
+- Class VariationalGaussianMixture (VB\VBGMM\VariationalGaussianMixture.vb) - 变分贝叶斯高斯混合模型（Variational Bayesian Gaussian Mixture Model）。 <para> 与项目内基于 EM 的 <c>GaussianMixtureModel</c> 相比，这里对混合权重与各成分的
+- Class VariationalLinearRegression (VB\VBLinearRegression\VariationalLinearRegression.vb) - 变分贝叶斯线性回归（Variational Bayesian Linear Regression）。 <para> 对权重 w、权重精度 α 以及噪声精度 β 同时做均值场近似，
+- Module VBMath (VB\VBMath.vb) - 变分贝叶斯模型族共享的数学函数库。 所有函数都是无状态的，可以直接在迭代循环的热路径上面调用。 当输入非法（NaN / 非正数 / 维度不匹配）的时候直接抛出异常，
+- Class VariationalPCA (VB\VBPCA\VariationalPCA.vb) - 带自动相关性判定（ARD）的变分贝叶斯主成分分析。 <para> 载荷矩阵 W 的每一列带有一个独立的 Gamma 精度先验，多余潜在维度的精度会
 
 ## Notable public members
-- Public Property Weights As Tensor
-- Public Property Means As Tensor
-- Public Property Covariances As Tensor
-- Public Property Converged As Boolean = False
-- Public Property NIter As Integer = 0
-- Public Property LogLikelihood As Double = Double.NegativeInfinity
-- Public Property LogLikelihoodHistory As New List(Of Double)
-- Public Sub New(Optional nComponents As Integer = 3,
-- Public Sub Fit(X As Tensor)
-- Public Function ComputeLogGaussianPDF(X As Tensor) As Tensor
-- Public Function PredictProba(X As Tensor) As Tensor
-- Public Function Predict(X As Tensor) As Integer()
-- Public Function Score(X As Tensor) As Double
-- Public Function ScoreSamples(X As Tensor) As Tensor
-- Public Function Sample(n As Integer, Optional seed As Integer? = Nothing) As Tensor
-- Public Shared Function MatrixInverse(mat As Tensor, n As Integer) As Tensor
-- Public Shared Function LogDeterminant(mat As Tensor, n As Integer) As Double
-- Public Function GetComponentMean(k As Integer) As Tensor
-- Public Function GetComponentVariance(k As Integer) As Tensor
-- Public Function GetComponentStdDev(k As Integer) As Tensor
+- Public Const KeyEncFilter1 As String = "encF1"
+- Public Const KeyEncBias1 As String = "encB1"
+- Public Const KeyEncFilter2 As String = "encF2"
+- Public Const KeyEncBias2 As String = "encB2"
+- Public Const KeyMidFilter As String = "midF"
+- Public Const KeyMidBias As String = "midB"
+- Public Const KeyOutFilter As String = "outF"
+- Public Const KeyOutBias As String = "outB"
+- Public Const KeyMeanWeight As String = "mean_W"
+- Public Const KeyMeanBias As String = "mean_b"
+- Public Const KeyLogVarWeight As String = "lv_W"
+- Public Const KeyLogVarBias As String = "lv_b"
+- Public Const KeyExpandWeight As String = "expand_W"
+- Public Const KeyExpandBias As String = "expand_b"
+- Public Property Height As Integer
+- Public Property Width As Integer
+- Public Property Channels As Integer = 1
+- Public Property LatentDim As Integer
+- Public Property Filter1 As Integer = 16
+- Public Property Filter2 As Integer = 32
+- Public Property Tensors As New Dictionary(Of String, Tensor)(StringComparer.Ordinal)
+- Public ReadOnly Property FlattenedSize As Integer
+- Public Function GetTensor(name As String) As Tensor
+- Public Function RequireTensor(name As String, expectedShape As Integer()) As Tensor
+- Public Shared Function ShapeEquals(actual As Integer(), expected As Integer()) As Boolean
 - Public Overrides Function ToString() As String
-- Public Shared Function Predicts(rowdatas() As ClusterEntity, components As Integer, threshold As Double, strict As Boolean) As GaussianMixtureModel
-- Public Shared Function Predicts(samples() As Double, components As Integer, threshold As Double, verbose As Boolean) As GaussianMixtureModel
-- Public ReadOnly Property InputDim As Integer
+- Public ReadOnly Property Filter1 As Integer
+- Public ReadOnly Property Filter2 As Integer
+- Public ReadOnly Property ReducedHeight As Integer
+- Public ReadOnly Property ReducedWidth As Integer
+- Public ReadOnly Property FlattenedSize As Integer
+- Public Function ExportParameters() As ConvVaeParameters
+- Public Sub ImportParameters(parameters As ConvVaeParameters)
+- Public Const ModelFileSchemaVersion As Integer = 1
+- Public Sub New(height As Integer, width As Integer,
+- Public ReadOnly Property Height As Integer
+- Public ReadOnly Property Width As Integer
+- Public ReadOnly Property Channels As Integer
 - Public ReadOnly Property LatentDim As Integer
-- Public ReadOnly Property NComponents As Integer
-- Public ReadOnly Property LossHistory As List(Of Double)
-- Public Sub New(inputDim As Integer,
-- Public Sub Forward(x As Tensor, rng As Random,
-- Public Sub Fit(X As Tensor,
-- Public Sub Encode(x As Tensor,
-- Public Function Reconstruct(x As Tensor, Optional useMean As Boolean = True) As Tensor
-- Public Function Generate(n As Integer, Optional componentIdx As Integer = -1, Optional seed As Integer? = Nothing) As Tensor
-- Public Function PredictClusters(X As Tensor) As Integer()
+- Public ReadOnly Property IsFitted As Boolean
+- Public ReadOnly Property Loss As List(Of Double)
+- Public Function Fit(images As Tensor,
+- Public Function Fit(images As Tensor, options As TrainingOptions) As ConvVAE
+- Public Function Reconstruct(images As Tensor) As Tensor
+- Public Function Generate(count As Integer, Optional seed As Integer? = Nothing) As Tensor
+- Public Function Evaluate(images As Tensor) As Tuple(Of Double, Double, Double)
+- Public Sub Save(path As String) Implements IModelPersistable.Save
+- Public Function TryLoad(path As String, ByRef errorMessage As String) As Boolean Implements IModelPersistable.TryLoad
 - Public Overrides Function ToString() As String
-- Public Function NormalizeAdjacency(adj As Tensor) As Tensor
-- Public Function Sigmoid(x As Double) As Double
-- Public Function ApplySigmoid(t As Tensor) As Tensor
-- Public Function ApplyReLU(t As Tensor) As Tensor
-- Public Function ReLUDerivFromInput(preActivation As Tensor, gradOutput As Tensor) As Tensor
-- Public Function BCELossSum(pred As Tensor, target As Tensor) As Double
-- Public Function KLDivergence(mu As Tensor, logVar As Tensor) As Double
-- Public Function AddBias(mat As Tensor, bias As Tensor) As Tensor
-- Public Function BroadcastRow(t As Tensor, m As Integer) As Tensor
-- Public Function Threshold(t As Tensor, thresholdVal As Double) As Tensor
-- Public Function BinaryAccuracy(pred As Tensor, target As Tensor, thresholdVal As Double) As Double
-- Public Sub New(inDim As Integer, outDim As Integer, Optional seed As Integer? = Nothing)
-- Public Function Forward(input As Tensor) As Tensor
-- Public Function Backward(gradOutput As Tensor) As Tensor
-- Public Sub Update(lr As Single, beta1 As Single, beta2 As Single, eps As Single)
-- Public Sub New(inDim As Integer, outDim As Integer, Optional seed As Integer? = Nothing)
-- Public Function Forward(normAdj As Tensor, input As Tensor) As Tensor
-- Public Function Backward(gradOutput As Tensor) As Tensor
-- Public Sub Update(lr As Single, beta1 As Single, beta2 As Single, eps As Single)
-- Public Sub New(config As GraphVAEConfig, Optional seed As Integer? = Nothing)
-- Public Function Forward(adj As Tensor, features As Tensor) As Tuple(Of Tensor, Tensor, Tensor, Tensor, Tensor)
-- Public Function ComputeLoss(reconAdj As Tensor, adj As Tensor,
-- Public Sub Backward(adj As Tensor, features As Tensor,
-- Public Sub Update(lr As Single, Optional beta1 As Single = 0.9F, Optional beta2 As Single = 0.999F, Optional eps As Single = 0.00000001F)
-- Public Function Train(graphs As List(Of Tuple(Of Tensor, Tensor)),
-- ... and 7 more
+- Public Property Beta1 As Double = 0.9
+- Public Property Beta2 As Double = 0.999
+- Public Property Epsilon As Double = 0.00000001
+- Public Sub New(shape As Integer(), Optional learningRate As Double = 0.001)
+- Public ReadOnly Property LearningRate As Double
+- Public ReadOnly Property StepCount As Integer
+- Public Sub Update(param As Tensor, grad As Tensor, Optional learningRate As Double = -1)
+- Public Sub Reset()
+- Public Overrides Function ToString() As String
+- Public Sub New(fanIn As Integer, fanOut As Integer,
+- Public ReadOnly Property FanIn As Integer
+- ... and 391 more
 
 ## Imports
 - Microsoft.VisualBasic.DataMining.ComponentModel.EntityModels
 - Microsoft.VisualBasic.MachineLearning.TensorFlow
+- Microsoft.VisualBasic.MachineLearning.TensorFlow.Compute
+- Microsoft.VisualBasic.MachineLearning.VariationalAutoencoder.Core
+- Microsoft.VisualBasic.MachineLearning.VariationalAutoencoder.Core.Layers
+- Microsoft.VisualBasic.MachineLearning.VariationalAutoencoder.Core.Numerics
+- Microsoft.VisualBasic.MachineLearning.VariationalAutoencoder.VariationalBayes
+- Microsoft.VisualBasic.Math.LinearAlgebra.Matrix
+- Microsoft.VisualBasic.Math.Statistics
 - std = System.Math
+- System.Globalization
+- System.IO
+- System.Text
 
 ## File tree
+- ConvVAE\ConvVAE.Parameters.vb
+- ConvVAE\ConvVAE.vb
+- Core\IGenerativeModel.vb
+- Core\IModelPersistable.vb
+- Core\Layers\Adam.vb
+- Core\Layers\Dense.vb
+- Core\Layers\IModule.vb
+- Core\ModelParameters.vb
+- Core\ModelSelection.vb
+- Core\Numerics\BoxMuller.vb
+- Core\Numerics\GradientCheck.vb
+- Core\Numerics\LinearAlgebraOps.vb
+- Core\Numerics\LogSumExp.vb
+- Core\Numerics\RandomGaussian.vb
+- Core\TrainingLog.vb
+- Core\TrainingOptions.vb
 - GMM\GMM.vb
+- GMM\GmmOptions.vb
 - GMVAE\GMVAE.vb
-- GraphVAE.vb
+- GMVAE\GmvaeOptions.vb
+- GraphVAE\GraphBatch.vb
+- GraphVAE\GraphVAE.vb
 - MathUtils.vb
 - NamespaceDoc.vb
+- VB\MatrixBridge.vb
+- VB\NamespaceDoc.vb
+- VB\VariationalInference.vb
+- VB\VBGMM\VariationalGaussianMixture.vb
+- VB\VBLinearRegression\VariationalLinearRegression.vb
+- VB\VBMath.vb
+- VB\VBPCA\VariationalPCA.vb
 

@@ -23,7 +23,7 @@
     <Company>sciBASIC.NET Foundation</Company>
     <Copyright>Copyright (c) sciBASIC.NET Foundation</Copyright>
     <PackageTags>scibasic;sqlite3;database;btree;sql-parser;managed</PackageTags>
-    <PackageReleaseNotes>This cycle: Enable optimization.</PackageReleaseNotes>
+    <PackageReleaseNotes>This cycle: Improved the page buffer and the SQLite file serializer for large pages.</PackageReleaseNotes>
     <PackageIcon>logo-knot.png</PackageIcon>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <IncludeSymbols>True</IncludeSymbols>

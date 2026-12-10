@@ -3,13 +3,26 @@
   <PropertyGroup>
     <RootNamespace>Microsoft.VisualBasic.MachineVision.RasterGenerative</RootNamespace>
     <TargetFramework>net10.0</TargetFramework>
-    <AssemblyTitle>Raster Image Generative Model</AssemblyTitle>
+    <AssemblyTitle>Microsoft.VisualBasic.MachineVision.RasterGene</AssemblyTitle>
     <AssemblyName>Microsoft.VisualBasic.MachineVision.RasterGene</AssemblyName>
     <UseSystemDrawing>true</UseSystemDrawing>
     <Version>10.8.9840.27444</Version>
     <AssemblyVersion>1.0.9840.27444</AssemblyVersion>
     <Configurations>Debug;Release;nuget_release</Configurations>
     <Platforms>AnyCPU;x64</Platforms>
+    <Title>RGB Variational Autoencoder with ONNX Weight Export and Import</Title>
+    <Description>Generative RGB bitmap modelling for sciBASIC#: a convolutional variational autoencoder over channel-last [N, H, W, 3] tensors with pixel values in [0, 1], bitmap to tensor conversion with montage previews, and ONNX export/import under a fixed naming and weight layout contract so trained models round-trip through other runtimes.</Description>
+    <Authors>xieguigang &lt;I@xieguigang.me&gt;</Authors>
+    <Company>sciBASIC.NET Foundation</Company>
+    <Copyright>Copyright (c) sciBASIC.NET Foundation</Copyright>
+    <PackageProjectUrl>http://scibasic.net/</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/xieguigang/sciBASIC</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageTags>scibasic;vae;generative-model;onnx;bitmap;machine-vision</PackageTags>
+    <PackageReleaseNotes>New package: the RGB variational autoencoder over channel-last image tensors, with ONNX weight export/import under a fixed naming and layout contract.</PackageReleaseNotes>
+    <PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>
+    <PackageIcon>logo-knot.png</PackageIcon>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='nuget_release|x64'">
@@ -21,6 +34,14 @@
     <!-- 位图 ⇄ 图像张量的适配层需要 GDI+ 位图（GDI+ 本身只在 Windows 上可用，
          与 MachineVision/WorldMaker 的做法一致） -->
     <PackageReference Include="System.Drawing.Common" Version="11.0.0" />
+    <None Include="..\..\..\vs_solutions\logo-knot.png">
+      <Pack>True</Pack>
+      <PackagePath>\</PackagePath>
+    </None>
+    <None Include="README.md">
+      <Pack>True</Pack>
+      <PackagePath>\</PackagePath>
+    </None>
   </ItemGroup>
 
   <ItemGroup>

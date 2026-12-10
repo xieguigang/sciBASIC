@@ -11,7 +11,7 @@
     <Title>SHAP Model Interpretation and Feature Importance Analysis</Title>
     <Description>A SHAP (SHapley Additive exPlanations) analysis facade for sciBASIC# machine learning: runs linear, random forest and XGBoost explainers over sample datasets to produce per-sample contribution matrices, global feature importance rankings and CSV report export.</Description>
     <PackageTags>scibasic;shap;shapley-value;model-interpretation;explainable-ai;feature-importance</PackageTags>
-    <PackageReleaseNotes>This cycle: Move ShapAnalysisResult to the base project; Updated README.md; Improved the ShapDataset model.</PackageReleaseNotes>
+    <PackageReleaseNotes>Package maintenance release: build and packaging configuration updates only, no functional changes in this cycle.</PackageReleaseNotes>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <Version>10.8.9840.27444</Version>
     <AssemblyVersion>1.0.9840.27444</AssemblyVersion>

@@ -3,7 +3,7 @@
 - RootNamespace : Microsoft.VisualBasic
 - AssemblyName  : Microsoft.VisualBasic.Runtime
 - TargetFramework: net10.0
-- Source files  : 1084
+- Source files  : 1087
 - Existing Title: Visual Basic Runtime Core Library For Scientific Computing
 - Existing Desc : Runtime core of sciBASIC#: LINQ and collection extensions, reflection and dynamic native interop, text and tabular data handling, XML and JSON serialization with a pretty-print formatter, a report and document block model with HTML, plain-text, markdown and JSON renderers, command line parsing, parallel helpers, application services, terminal IO and logging.
 - Existing Tags : scibasic;runtime;collections;serialization;json;report-render;terminal;reflection
@@ -20,7 +20,7 @@
 - ApplicationServices.DynamicInterop  [files: 10]
 - ApplicationServices.Globalization  [files: 4]
 - ApplicationServices.Plugin  [files: 5]
-- ApplicationServices.Report  [files: 11]
+- ApplicationServices.Report  [files: 12]
 - ApplicationServices.Terminal  [files: 19]
 - ApplicationServices.Terminal.LineEdit  [files: 7]
 - ApplicationServices.Terminal.ProgressBar  [files: 6]
@@ -142,6 +142,7 @@
 - Class Block (ApplicationServices\Report\Block.vb) - 针对markdown格式有限的支持
 - Class HtmlRender (ApplicationServices\Report\HtmlRender.vb) - html render: converts the markdown content model <see cref="Block"/> into html text.
 - Interface IDocumentWriter (ApplicationServices\Report\IDocumentWriter.vb) - 统一文档写入接口。 "WordDocument"（生成 docx）与 <c>Microsoft.VisualBasic.MIME.application.pdf.PdfDocument</c> （生成 pdf）均实现该接口，使同一份文档写入代码可通过传入不同实例生成不同格式。
+- Interface IFormulaRenderer (ApplicationServices\Report\IFormulaRenderer.vb) - Optional plugin contract for rendering a LaTeX formula into an HTML fragment. The interface lives in the core runtime so that document processors can consume formula rendering without taking a dependency on a concrete
 - Class PlainTextRender (ApplicationServices\Report\PlainTextRender.vb) - plain text render: converts the markdown content model <see cref="Block"/> into human readable plain text, that is, no markdown or html markers are kept. (use <see cref="TextRender"/> if the markdown text is required)
 - Class TextRender (ApplicationServices\Report\TextRender.vb) - markdown/text render: converts the markdown content model <see cref="Block"/> into markdown text.
 - Class TableStyle (ApplicationServices\Report\WordStyle\TableStyle.vb) - Word 表格样式。
@@ -170,8 +171,7 @@
 - Class BlockParser (ApplicationServices\Terminal\MarkdownRender\BlockParser.vb) - + the ``#`` atx header + the ``` ``` ``` fenced code block, of which the content is never parsed + the pipe table
 - Class InlineParser (ApplicationServices\Terminal\MarkdownRender\InlineParser.vb) - The inline elements are matched by the priority as follows: 1. ``\`` backslash escape 2. `` ` `` inline code span, the content of the code span is never parsed again
 - Class MarkdownRender (ApplicationServices\Terminal\MarkdownRender\MarkdownRender.vb) - + the ``&gt;`` block quote + the ``-``/``+``/``*``/``1.`` list item + the ``---`` horizontal rule
-- Module TableRenderer (ApplicationServices\Terminal\MarkdownRender\TableRenderer.vb) - renders the pipe table block into a set of the plain text lines
-- ... and 1211 more
+- ... and 1215 more
 
 ## Notable public members
 - Public ReadOnly Property RunTimeDirectory As String
@@ -234,7 +234,7 @@
 - Public ReadOnly Property StartTime As Double = App.UnixTimeStamp
 - Public Function ElapsedMilliseconds() As Long
 - Public Function ElapsedMilliseconds(startTime As Long) As TimeSpan
-- ... and 8456 more
+- ... and 8480 more
 
 ## Imports
 - _rng = Microsoft.VisualBasic.Math.RandomExtensions
@@ -353,6 +353,7 @@
 - ApplicationServices\Report\Extensions.vb
 - ApplicationServices\Report\HtmlRender.vb
 - ApplicationServices\Report\IDocumentWriter.vb
+- ApplicationServices\Report\IFormulaRenderer.vb
 - ApplicationServices\Report\PlainTextRender.vb
 - ApplicationServices\Report\ReportRender.vb
 - ApplicationServices\Report\TextRender.vb
@@ -413,6 +414,5 @@
 - ApplicationServices\Terminal\Utility\ProgressBar\ConsoleProgressBar\Extensions\ElementExtensions.vb
 - ApplicationServices\Terminal\Utility\ProgressBar\ConsoleProgressBar\Extensions\NamespaceDoc.vb
 - ApplicationServices\Terminal\Utility\ProgressBar\ConsoleProgressBar\Extensions\StringExtensions.vb
-- ApplicationServices\Terminal\Utility\ProgressBar\ConsoleProgressBar\Extensions\TimeSpanExtensions.vb
-- ... and 934 more files
+- ... and 937 more files
 

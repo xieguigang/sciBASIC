@@ -24,7 +24,7 @@
     <RepositoryUrl>https://github.com/xieguigang/sciBASIC</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageTags>scibasic;elastic-net;regularization;lasso;ridge;coordinate-descent;cross-validation;feature-selection</PackageTags>
-    <PackageReleaseNotes>This cycle: Enable optimization; Adjust of the fitting; Try to inject the prior knowledge netwoek into the GRN.</PackageReleaseNotes>
+    <PackageReleaseNotes>Package maintenance release: build and packaging configuration updates only, no functional changes in this cycle.</PackageReleaseNotes>
     <PackageIcon>logo-knot.png</PackageIcon>
     <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>

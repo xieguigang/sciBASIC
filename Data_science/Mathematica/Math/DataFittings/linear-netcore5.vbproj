@@ -14,15 +14,15 @@
 		<Platforms>AnyCPU;x64</Platforms>
 		<PackageRequireLicenseAcceptance>true</PackageRequireLicenseAcceptance>
 		<GeneratePackageOnBuild>true</GeneratePackageOnBuild>
-		<Description>A curve fitting and regression toolkit for sciBASIC#: linear, polynomial, weighted and non-negative least squares, MLR, LOESS/LOWESS local regression, logistic, LASSO and ridge fits with GCV lambda selection, plus Bayesian and Levenberg-Marquardt nonlinear solvers with unified numeric table input.</Description>
+		<Description>A curve fitting and regression toolkit for sciBASIC#: linear, polynomial, weighted, non-negative and multi-response least squares, MLR, LOESS/LOWESS local regression, logistic, LASSO and ridge fits with GCV lambda selection, plus Bayesian and Levenberg-Marquardt nonlinear solvers with unified numeric table input.</Description>
 		<Configurations>Debug;Release;Rsharp_app_release;LipidSearch;mzkit;mzkit_win32;gcmodeller_desktop;nuget_release;PlantMAT;CellaLAB-Desktop</Configurations>
 		<AutoGenerateBindingRedirects>True</AutoGenerateBindingRedirects>
 		<GenerateDocumentationFile>True</GenerateDocumentationFile>
 		<AssemblyVersion>1.0.9840.27444</AssemblyVersion>
 		<Title>Curve Fitting and Regression Toolkit with LASSO and Levenberg-Marquardt</Title>
 		<AssemblyTitle>Microsoft.VisualBasic.Data.Bootstrapping</AssemblyTitle>
-		<PackageTags>scibasic;regression;curve-fitting;least-squares;ridge;multi-response-ridge;lasso;levenberg-marquardt;loess</PackageTags>
-    <PackageReleaseNotes>This cycle: added MultiResponseRidge (closed-form (X'X+lambda*I)B = X'Y for k responses, row masking with masked-only centering, per-group batch solving with a minimum-row gate and degree-of-parallelism independent results, Cholesky with LU fallback, effective degrees of freedom and per-response RSS/R^2); Added model save; Fixed the model file persists i/o; Implemented the COXfit.</PackageReleaseNotes>
+		<PackageTags>scibasic;regression;curve-fitting;least-squares;ridge;multi-response;lasso;levenberg-marquardt;loess</PackageTags>
+    <PackageReleaseNotes>This cycle: Added multi-response ridge regression with cross validated selection; Added the audit program for the new fitter.</PackageReleaseNotes>
 		<PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>
 		<RepositoryType>git</RepositoryType>
 		<PackageReadmeFile>README.md</PackageReadmeFile>

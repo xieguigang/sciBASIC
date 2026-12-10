@@ -3,7 +3,7 @@
 - RootNamespace : Microsoft.VisualBasic.MachineLearning
 - AssemblyName  : Microsoft.VisualBasic.DeepLearning
 - TargetFramework: net10.0
-- Source files  : 109
+- Source files  : 122
 - Existing Title: Deep Learning Framework: CNN, RNN, Transformer and ANN Models
 - Existing Desc : A deep learning toolkit for sciBASIC#: trainable convolutional networks with SGD, AdaGrad and Adam trainers, a CeNiN CNN reader for image inference, character-level RNNs, a hand-written Transformer encoder-decoder with explicit backward passes, and general feed-forward neural networks.
 - Existing Tags : scibasic;deep-learning;cnn;rnn;transformer;attention;neural-network
@@ -17,7 +17,8 @@
 - Convolutional  [files: 12]
 - NeuralNetwork  [files: 5]
 - RNN  [files: 20]
-- Transformer  [files: 20]
+- Transformer  [files: 22]
+- Transformer.T5  [files: 11]
 
 ## Public types
 - Module Program (_smoketest\Program.vb)
@@ -103,6 +104,7 @@
 - Class SingleLayerRNN (RNN\net\SingleLayerRNN.vb)
 - Class StringTrainingSet (RNN\net\StringTrainingSet.vb) - Immutable training set for a character level RNN: a block of text together with the alphabet extracted from it.
 - Class Options (RNN\Options.vb) - Application options.
+- Class BatchNorm1d (Transformer\BatchNorm.vb) - <para> 推理（<see cref="Training"/> = False）使用 <see cref="RunningMean"/> / <see cref="RunningVar"/>，因此与批量大小无关；训练时使用当前批次的均值/方差，
 - Class DecoderLayer (Transformer\DecoderLayer.vb) - One decoder layer: masked self attention, cross attention and a position wise feed forward network, each wrapped in a residual connection and layer normalization. Every sub layer caches its AddNorm statistics and its forward output for the backward pass. Because decoding proceeds
 - Class Cache (Transformer\DecoderLayer.vb) - Forward intermediates of one decode step, required by the backward pass.
 - Class DecoderStack (Transformer\DecoderStack.vb) - A stack of <see cref="DecoderLayer"/> instances, applied one after another. Decoding proceeds token by token and every step overwrites the forward caches of the layers, so <see cref="Decode"/> stores a snapshot of each layer's cache in <see cref="LastCaches"/> for the following backward pass.
@@ -121,18 +123,25 @@
 - Class Optimizer (Transformer\Optimizer.vb) - 实现 Adam 优化器（参数 + 同形梯度累加器）。
 - Class OutputLayer (Transformer\OutputLayer.vb) - Produce a flat array with the same dimension as the number of words in the dictionary
 - Class Cache (Transformer\OutputLayer.vb) - Forward intermediates of the output projection, required by the backward pass.
+- Class RmsNorm (Transformer\RmsNorm.vb) - RMSNorm：<c>y = x / sqrt(mean(x²) + eps) ⊙ γ</c>（不减均值、无 bias）。 <para> 这是 T5 的 <c>T5LayerNorm</c> 与 decoder-only LLM 共用的归一化语义：只有均方根缩放
+- Class Cache (Transformer\RmsNorm.vb)
 - Class SequenceDecoderLayer (Transformer\SequenceDecoderLayer.vb) - 序列解码器单层：自注意力 + 交叉注意力 + 前馈网络，三个子层各自「残差 + 仿射 LayerNorm」。
 - Class Cache (Transformer\SequenceDecoderLayer.vb)
 - Class SequenceEncoderLayer (Transformer\SequenceEncoderLayer.vb) - 序列编码器单层：多头自注意力 + 位置前馈网络，两个子层各自「残差 + 仿射 LayerNorm」（post-LN）。
 - Class Cache (Transformer\SequenceEncoderLayer.vb)
 - Class SequenceTransformer (Transformer\SequenceTransformer.vb) - 自编码式序列 Transformer：编码器-解码器共享同一份输入，逐位置输出词表分布。 <para> 前向输入 <c>ids(batch, time)</c>；所有中间张量形状为 <c>[batch, time, hidden]</c>。
-- Module TensorOps (Transformer\TensorOps.vb) - Transformer 迁移辅助算子集合：补齐 <see cref="Tensor"/> 相对旧 AD 张量缺失的 N 维算子，并为每个算子提供显式反向传播实现。
-- Module TensorOpsEx (Transformer\TensorOpsEx.vb) - 面向序列模型的补充算子：GELU、仿射 LayerNorm、逐位置线性层、NLL 损失与多项式采样。
-- Class TokenEmbedding (Transformer\TokenEmbedding.vb) - 词嵌入 + 正弦位置编码。 前向：<c>y[b,t,:] = W[ids[b,t],:] + pe[t,:]</c>，训练时再叠加 dropout。 反向：穿过 dropout 后按 <c>(b,t)</c> 把梯度散射累加回 <c>W</c> 的对应行
-- Class TransformerModel (Transformer\TransformerModel.vb) - Transformer architecture as described in "Attention is all you need" https://github.com/jaksc00p/Transformer/tree/master
-- Class TransformerLoadReport (Transformer\TransformerStateDict.vb) - 一次权重加载的结果：缺失键与多余键。
-- Class TransformerStateDict (Transformer\TransformerStateDict.vb) - <see cref="SequenceTransformer"/> 与 PyTorch <c>state_dict</c> 的互转。 严格模式下缺失键与多余键都会抛异常（与 <c>load_state_dict(strict=True)</c> 一致）； 非严格模式只记录到 <see cref="TransformerLoadReport"/>。
-- Module TextProcessing (Transformer\Utils\TextProcessing.vb) - Text preprocessing helpers used by the translation demo: loading parallel sentence pairs, tokenizing sentences, computing sequence lengths and adding the start / stop markers.
+- Class T5Attention (Transformer\T5\T5Attention.vb) - T5 注意力：无 bias 的 Q/K/V/O 投影、可选相对位置偏置、可选因果/填充掩码。 T5 默认不乘 <c>1/√d_k</c>。 Q/K/V 以逐头 <c>[dModel, dKv]</c> 存放，O 为 <c>[innerDim, dModel]</c>；
+- Class Cache (Transformer\T5\T5Attention.vb)
+- Module T5Checkpoint (Transformer\T5\T5Checkpoint.vb) - safetensors 或任何其他来源构造这个字典。 </para> <para>
+- Enum T5FeedForwardKind (Transformer\T5\T5Config.vb)
+- Class T5Config (Transformer\T5\T5Config.vb) - T5 的结构超参（编码器/解码器共用）；字段名与 HuggingFace <c>config.json</c> 对应。 <para> 与旧版 <c>Embedding.T5.T5Config</c> 的差别：<c>DKv</c> 不再要求等于 <c>DModel / NHeads</c>。
+- Class T5DecoderLayer (Transformer\T5\T5DecoderLayer.vb)
+- Class Cache (Transformer\T5\T5DecoderLayer.vb)
+- Class T5Embedding (Transformer\T5\T5Embedding.vb)
+- Class T5EncoderLayer (Transformer\T5\T5EncoderLayer.vb)
+- Class Cache (Transformer\T5\T5EncoderLayer.vb)
+- Class T5FeedForward (Transformer\T5\T5FeedForward.vb) - T5 前馈网络，支持两种变体： <c>relu(wi(x)) · wo</c> 与 <c>(gelu(wi_0(x)) ⊙ wi_1(x)) · wo</c>。
+- ... and 14 more
 
 ## Notable public members
 - Friend Const CeNiN_FILE_HEADER As String = "CeNiN NEURAL NETWORK FILE"
@@ -195,7 +204,7 @@
 - Public Function input_layer(size As Integer(), Optional depth As Integer = 1) As CNNLayerArguments
 - Public Function input_layer(dims As Dimension, Optional depth As Integer = 1) As CNNLayerArguments
 - Public Function conv_layer(sx As Integer,
-- ... and 685 more
+- ... and 882 more
 
 ## Imports
 - Bitmap = Microsoft.VisualBasic.Imaging.Bitmap
@@ -314,6 +323,7 @@
 - RNN\net\SingleLayerRNN.vb
 - RNN\net\StringTrainingSet.vb
 - RNN\Options.vb
+- Transformer\BatchNorm.vb
 - Transformer\DecoderLayer.vb
 - Transformer\DecoderStack.vb
 - Transformer\Embedding.vb
@@ -325,9 +335,21 @@
 - Transformer\NamespaceDoc.vb
 - Transformer\Optimizer.vb
 - Transformer\OutputLayer.vb
+- Transformer\RmsNorm.vb
 - Transformer\SequenceDecoderLayer.vb
 - Transformer\SequenceEncoderLayer.vb
 - Transformer\SequenceTransformer.vb
+- Transformer\T5\T5Attention.vb
+- Transformer\T5\T5Checkpoint.vb
+- Transformer\T5\T5Config.vb
+- Transformer\T5\T5DecoderLayer.vb
+- Transformer\T5\T5Embedding.vb
+- Transformer\T5\T5EncoderLayer.vb
+- Transformer\T5\T5FeedForward.vb
+- Transformer\T5\T5Gemm.vb
+- Transformer\T5\T5Model.vb
+- Transformer\T5\T5RelativePositionBias.vb
+- Transformer\T5\T5StateDict.vb
 - Transformer\TensorOps.vb
 - Transformer\TensorOpsEx.vb
 - Transformer\TokenEmbedding.vb

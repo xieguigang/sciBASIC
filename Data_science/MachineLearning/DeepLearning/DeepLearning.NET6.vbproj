@@ -21,10 +21,10 @@
 		<DocumentationFile>Microsoft.VisualBasic.DeepLearning.xml</DocumentationFile>
 		<AssemblyVersion>1.0.9840.27444</AssemblyVersion>
 		<Title>Deep Learning Framework: CNN, RNN, Transformer and ANN Models</Title>
-		<Description>A deep learning toolkit for sciBASIC#: trainable convolutional networks with SGD, AdaGrad and Adam trainers, a CeNiN CNN reader for image inference, character-level RNNs, a hand-written Transformer encoder-decoder with explicit backward passes, and general feed-forward neural networks.</Description>
+		<Description>A deep learning toolkit for sciBASIC#: trainable convolutional networks with SGD, AdaGrad and Adam trainers, a CeNiN CNN reader for image inference, character-level RNNs, a hand-written Transformer encoder-decoder with explicit backward passes, a T5 encoder-decoder stack with relative position attention, RMSNorm and batch normalization blocks, and general feed-forward neural networks.</Description>
 		<AssemblyTitle>Microsoft.VisualBasic.DeepLearning</AssemblyTitle>
-		<PackageTags>scibasic;deep-learning;cnn;rnn;transformer;attention;neural-network</PackageTags>
-    <PackageReleaseNotes>This cycle: Implementso f the sequence embedding transformer; Implemented the onnx model file handler; Enable optimization.</PackageReleaseNotes>
+		<PackageTags>scibasic;deep-learning;cnn;rnn;transformer;t5;attention;rmsnorm;neural-network</PackageTags>
+    <PackageReleaseNotes>This cycle: Implemented the T5 encoder-decoder with relative position attention, RMSNorm, batch normalization and feed-forward blocks; Added the T5 tensor math and validated the output against the Python reference; Improved the tensor operations used by the enzyme model.</PackageReleaseNotes>
 		<PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>
 		<RepositoryType>git</RepositoryType>
 		<PackageReadmeFile>README.md</PackageReadmeFile>

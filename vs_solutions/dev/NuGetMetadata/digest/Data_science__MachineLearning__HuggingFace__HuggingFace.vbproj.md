@@ -1,0 +1,138 @@
+# Data_science/MachineLearning/HuggingFace/HuggingFace.vbproj
+
+- RootNamespace : Microsoft.VisualBasic.MachineLearning.DataStorage.HuggingFace
+- AssemblyName  : Microsoft.VisualBasic.MachineLearning.DataStorage.HuggingFace
+- TargetFramework: net10.0
+- Source files  : 12
+- Existing Title: 
+- Existing Desc : 
+- Existing Tags : 
+
+## Namespaces
+- Hub  [files: 2]
+- Metadata  [files: 1]
+- SafeTensors  [files: 3]
+- Weights  [files: 4]
+
+## Public types
+- Class HubLfsInfo (Hub\HubFileInfo.vb)
+- Class HubFileInfo (Hub\HubFileInfo.vb) - Hub 仓库树 API 中一个条目的信息。
+- Class HuggingFaceHub (Hub\HuggingFaceHub.vb) - Hugging Face Hub 的只读客户端：列举仓库文件、下载文件与快照，并读取远程 safetensors 头部。 <para> 下载使用 <c>HttpClientFactory.Client</c> 的统一代理/UA 设置，先写 <c>.part</c> 临时文件，
+- Class HuggingFaceModel (HuggingFaceModel.vb) - 一个本地 Hugging Face 模型仓库的门面：统一暴露配置、权重与分词器。 <para> 从本地目录打开时不会联网；<see cref="FromHub"/> 会先通过 <see cref="HuggingFaceHub"/>
+- Class ModelConfig (Metadata\ModelConfig.vb) - <c>config.json</c> 的强类型视图；未列出的字段会被 JSON 反序列化器忽略，不会丢失在磁盘上。
+- Class GenerationConfig (Metadata\ModelConfig.vb)
+- Class ModelMetadata (Metadata\ModelConfig.vb) - 一个模型目录中的 JSON 元数据集合。
+- Module NamespaceDoc (NamespaceDoc.vb) - <para> 模块覆盖四类文件：safetensors 权重（含分片索引）、遗留的 <c>pytorch_model.bin</c>、ONNX 模型权重， 以及 <c>config.json</c> / <c>tokenizer.json</c> 等模型目录元数据。
+- Class HuggingFaceWeightSet (SafeTensors\HuggingFaceWeightSet.vb) - 模型权重的内存集合：同一份数据同时支持原始字节和框架张量两种访问方式。
+- Enum SafeTensorDType (SafeTensors\SafeTensorHeader.vb) - safetensors 文件所支持的张量元素类型；数值取自 safetensors 规范 DType 枚举中本模块支持的子集。
+- Module SafeTensorTypes (SafeTensors\SafeTensorHeader.vb) - safetensors dtype 与框架内既有 dtype 表示之间的转换。 PyTorch 侧的 <see cref="PtDataType"/> 已经实现了 F16/BF16 与双精度之间的所有转换， 这里只负责枚举映射与元素大小，避免重复实现数值编解码。
+- Enum WeightFormat (Weights\ModelWeightStore.vb)
+- Class ModelWeightStore (Weights\ModelWeightStore.vb) - 一个本地 Hugging Face 模型目录的权重视图：负责发现权重文件、按索引分片读取以及统一写出。
+- Module OnnxWeightAdapter (Weights\OnnxWeightAdapter.vb) - ONNX 模型 initializer 与本模块统一权重集合之间的适配器。 直接使用 <see cref="TensorProto"/> 而不是 <c>OnnxTensor</c>：后者会把所有 dtype 提升为双精度， 且不支持 F16/BF16 的 raw 解码。这里保留原始字节与 dtype，写回时不改变精度语义。
+- Module PytorchWeightAdapter (Weights\PytorchWeightAdapter.vb) - 遗留 <c>pytorch_model.bin</c> 权重与本模块统一权重集合之间的适配器。 <para> <c>.bin</c> 使用 Python pickle，加载本质上会执行序列化指令；请只加载可信来源的文件。
+- Class WeightIndex (Weights\WeightIndex.vb) - 模型分片索引（<c>model.safetensors.index.json</c> / <c>pytorch_model.bin.index.json</c>）。
+- Class FileFormat (Weights\WeightIndex.vb)
+- Class MetadataSection (Weights\WeightIndex.vb)
+
+## Notable public members
+- Public Property oid As String
+- Public Property size As Long
+- Public Property pointer_size As Long
+- Public Property path As String
+- Public Property size As Long
+- Public Property oid As String
+- Public Property lfs As HubLfsInfo
+- Public ReadOnly Property IsFile As Boolean
+- Public Const HubBase As String = "https://huggingface.co"
+- Public Sub New(Optional token As String = Nothing, Optional cacheRoot As String = Nothing)
+- Public ReadOnly Property CacheRoot As String
+- Public Iterator Function ListFiles(repoId As String, Optional revision As String = "main") As IEnumerable(Of HubFileInfo)
+- Public Function DownloadFile(repoId As String, path As String,
+- Public Function DownloadSnapshot(repoId As String, revision As String, targetDir As String,
+- Public Function ReadSafeTensorHeader(repoId As String, path As String, Optional revision As String = "main") As SafeTensorHeader
+- Public Function CacheDirectory(repoId As String, revision As String) As String
+- Public ReadOnly Property Root As String
+- Public Property Metadata As ModelMetadata
+- Public ReadOnly Property Weights As ModelWeightStore
+- Public Shared Function FromDirectory(directory As String) As HuggingFaceModel
+- Public Shared Function FromHub(repoId As String,
+- Public Function LoadTokenizer(Optional verbose As Boolean = False) As HuggingFaceTokenizer
+- Public Function LoadWeights(Optional names As IEnumerable(Of String) = Nothing) As HuggingFaceWeightSet
+- Public Sub Save(directory As String,
+- Public Property model_type As String
+- Public Property architectures As String()
+- Public Property hidden_size As Integer
+- Public Property num_hidden_layers As Integer
+- Public Property num_attention_heads As Integer
+- Public Property intermediate_size As Integer
+- Public Property vocab_size As Integer
+- Public Property torch_dtype As String
+- Public Property dtype As String
+- Public Property use_cache As Boolean
+- Public Property bos_token_id As Integer?
+- Public Property eos_token_id As Integer?
+- Public Property pad_token_id As Integer?
+- Public Property bos_token_id As Integer?
+- Public Property eos_token_id As Integer?
+- Public Property pad_token_id As Integer?
+- Public Property max_length As Integer?
+- Public Property max_new_tokens As Integer?
+- Public Property do_sample As Boolean?
+- Public Property temperature As Double?
+- Public Property top_p As Double?
+- Public Property top_k As Integer?
+- Public Property repetition_penalty As Double?
+- Public Property Config As ModelConfig
+- Public Property Generation As GenerationConfig
+- Public Property SpecialTokens As Dictionary(Of String, Object)
+- Public Shared Function Load(root As String) As ModelMetadata
+- Public Sub Save(root As String)
+- Public Shared Function ReadRawConfig(root As String) As Dictionary(Of String, Object)
+- Friend Sub New(name As String, dtype As SafeTensorDType, shape As Integer(), rawBytes As Byte())
+- Public ReadOnly Property Name As String
+- Public ReadOnly Property DType As SafeTensorDType
+- Public ReadOnly Property Shape As Integer()
+- Friend Property RawBytes As Byte()
+- Public ReadOnly Property ByteLength As Long
+- Public ReadOnly Property ElementCount As Integer
+- ... and 78 more
+
+## Imports
+- IOPath = System.IO.Path
+- Microsoft.VisualBasic.Data.IO
+- Microsoft.VisualBasic.Data.NLP.ChineseTokenizer.HuggingFace
+- Microsoft.VisualBasic.Data.Repository
+- Microsoft.VisualBasic.MachineLearning.DataStorage.HuggingFace.Hub
+- Microsoft.VisualBasic.MachineLearning.DataStorage.HuggingFace.Metadata
+- Microsoft.VisualBasic.MachineLearning.DataStorage.HuggingFace.SafeTensors
+- Microsoft.VisualBasic.MachineLearning.DataStorage.HuggingFace.Weights
+- Microsoft.VisualBasic.MachineLearning.DataStorage.ONNX
+- Microsoft.VisualBasic.MachineLearning.DataStorage.ONNX.Proto
+- Microsoft.VisualBasic.MachineLearning.PyTorch.PT
+- Microsoft.VisualBasic.MachineLearning.TensorFlow
+- Microsoft.VisualBasic.Net.Http
+- Microsoft.VisualBasic.Serialization.JSON
+- SafeTensorType = Microsoft.VisualBasic.MachineLearning.DataStorage.HuggingFace.SafeTensors.SafeTensorDType
+- System.Globalization
+- System.IO
+- System.Net.Http
+- System.Net.Http.Headers
+- System.Security.Cryptography
+- System.Text
+- System.Text.Json
+- System.Text.RegularExpressions
+
+## File tree
+- Hub\HubFileInfo.vb
+- Hub\HuggingFaceHub.vb
+- HuggingFaceModel.vb
+- Metadata\ModelConfig.vb
+- NamespaceDoc.vb
+- SafeTensors\HuggingFaceWeightSet.vb
+- SafeTensors\SafeTensorFile.vb
+- SafeTensors\SafeTensorHeader.vb
+- Weights\ModelWeightStore.vb
+- Weights\OnnxWeightAdapter.vb
+- Weights\PytorchWeightAdapter.vb
+- Weights\WeightIndex.vb
+

@@ -5,8 +5,8 @@
 - TargetFramework: net10.0
 - Source files  : 9
 - Existing Title: U-Net: Convolutional Networks for Biomedical Image Segmentation
-- Existing Desc : 
-- Existing Tags : 
+- Existing Desc : A U-Net semantic segmentation model built on the sciBASIC# CNN layers: symmetric encoder-decoder with skip connections, mini-batch Adam / SGD training, DSB2018 dataset loading and RLE mask codec, and IoU / Dice evaluation metrics.
+- Existing Tags : scibasic;unet;image-segmentation;deep-learning;cnn;biomedical
 
 ## Namespaces
 - UNet  [files: 9]

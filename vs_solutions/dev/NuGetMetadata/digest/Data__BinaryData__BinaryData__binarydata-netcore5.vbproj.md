@@ -3,10 +3,10 @@
 - RootNamespace : Microsoft.VisualBasic.Data.IO
 - AssemblyName  : Microsoft.VisualBasic.Data.BinaryData
 - TargetFramework: net10.0
-- Source files  : 67
+- Source files  : 68
 - Existing Title: Binary Data Stream Reader, Writer and Compression Codec Toolkit
-- Existing Desc : A low-level binary data toolkit for sciBASIC#: endianness-aware BinaryReader and BinaryWriter extensions, a Java-style ByteBuffer, BZip2, LZW, LZ4, LZMA and Snappy compression codecs, XDR encoding and a Python pickle codec for parsing custom binary file formats.
-- Existing Tags : scibasic;binary-data;endianness;bzip2;lzw;snappy;pickle;xdr
+- Existing Desc : A low-level binary data toolkit for sciBASIC#: endianness-aware BinaryReader and BinaryWriter extensions, a Java-style ByteBuffer, BZip2, LZW, LZ4 and LZMA compression codecs, XDR encoding and a Python pickle codec for parsing custom binary file formats.
+- Existing Tags : scibasic;binary-data;endianness;bzip2;lzw;pickle;xdr
 
 ## Namespaces
 - Bzip2  [files: 11]
@@ -18,6 +18,7 @@
 - Xdr  [files: 3]
 
 ## Public types
+- Module BufferPool (BufferPool.vb) - <para> 使用契约（与 <c>Protobuf/Wire/ProtoWriter.WriteString</c> 保持一致）： <c>Rent</c> 得到的数组长度可能大于请求长度，所有业务逻辑必须使用逻辑长度，
 - Class BufferRegion (BufferRegion.vb) - A binary data region in the binary raw data file
 - Class ByteBuffer (ByteBuffer.vb)
 - Enum ByteOrder (ByteOrder\ByteOrder.vb) - Represents the possible endianness of binary data.
@@ -79,6 +80,19 @@
 - Module XdrEncoding (XDR\XdrEncoding.vb)
 
 ## Notable public members
+- Public Const MaxSharedArrayLength As Integer = ByteSize.MB
+- Public Const MaxLargeArrayLength As Integer = 64 * ByteSize.MB
+- Public ReadOnly Property LargeBytes As ArrayPool(Of Byte)
+- Public Function IsSharedPoolable(minimumLength As Integer) As Boolean
+- Public Function RentBytes(minimumLength As Integer) As Byte()
+- Public Sub ReturnBytes(buffer As Byte(), Optional clear As Boolean = False)
+- Public Function RentChars(minimumLength As Integer) As Char()
+- Public Sub ReturnChars(buffer As Char(), Optional clear As Boolean = False)
+- Public Function RentInt32s(minimumLength As Integer) As Integer()
+- Public Sub ReturnInt32s(buffer As Integer(), Optional clear As Boolean = False)
+- Public Function RentInt64s(minimumLength As Integer) As Long()
+- Public Sub ReturnInt64s(buffer As Long(), Optional clear As Boolean = False)
+- Public Function ReadToEnd(reader As Stream, Optional initialSize As Integer = 65536) As Byte()
 - Public Property position As Long
 - Public Property size As Integer
 - Public ReadOnly Property nextBlock As Long
@@ -126,25 +140,13 @@
 - Public Function NeedsReversion(order As ByteOrder) As Boolean
 - Public Function GetBytes(d As Double) As Byte()
 - Public Function AsNetworkByteOrderBuffer(data As IEnumerable(Of Double)) As Byte()
-- Public Function ToInt16(value() As Byte, startIndex As Integer) As Short
-- Public Function GetBytes(value As Short) As Byte()
-- Public Function ToInt64(value() As Byte, startIndex As Integer) As Long
-- Public Function GetBytes(value As Long) As Byte()
-- Public Function GetBytes(value As Double) As Byte()
-- Public Function ToDouble(value() As Byte) As Double
-- Public Function ToDouble(value() As Byte, startIndex As Integer) As Double
-- Public Function ToInt32(value() As Byte, startIndex As Integer) As Integer
-- Public Function GetBytes(value As Integer) As Byte()
-- Public Function ToSingle(value() As Byte, startIndex As Integer) As Single
-- Public Function GetBytes(value As Single) As Byte()
-- Public Sub New(inputStream As Stream)
-- Public Function ReadBoolean() As Boolean
-- ... and 389 more
+- ... and 405 more
 
 ## Imports
 - Microsoft.VisualBasic.ComponentModel
 - Microsoft.VisualBasic.ComponentModel.DataSourceModel
 - Microsoft.VisualBasic.ComponentModel.DataSourceModel.SchemaMaps
+- Microsoft.VisualBasic.ComponentModel.Ranges.Unit
 - Microsoft.VisualBasic.Data.IO.Bzip2.Math
 - Microsoft.VisualBasic.Data.Repository
 - Microsoft.VisualBasic.Language
@@ -157,6 +159,7 @@
 - Microsoft.VisualBasic.ValueTypes
 - std = System.Math
 - System
+- System.Buffers
 - System.Globalization
 - System.IO
 - System.Linq.Expressions
@@ -167,6 +170,7 @@
 - System.Text
 
 ## File tree
+- BufferPool.vb
 - BufferRegion.vb
 - ByteBuffer.vb
 - ByteOrder\ByteOrder.vb

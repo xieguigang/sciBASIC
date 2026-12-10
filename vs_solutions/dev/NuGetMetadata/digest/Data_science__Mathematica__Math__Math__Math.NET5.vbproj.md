@@ -3,10 +3,10 @@
 - RootNamespace : Microsoft.VisualBasic.Math
 - AssemblyName  : Microsoft.VisualBasic.Math.Core
 - TargetFramework: net10.0
-- Source files  : 265
+- Source files  : 274
 - Existing Title: Core Mathematics: Linear Algebra, MILP Solvers and Numerics
 - Existing Desc : The core mathematics library for sciBASIC#: dense and sparse matrices with SVD, LU, QR and Cholesky decompositions, simplex and interior-point linear programming with MILP branch-and-bound, BigDecimal and half precision arithmetic with SIMD kernels, distributions and quantiles, Latin hypercube sampling with discrepancy metrics, splines, down-sampling and an expression scripting engine.
-- Existing Tags : scibasic;linear-algebra;matrix;milp;linear-programming;sparse-matrix;simd;half-precision;latin-hypercube
+- Existing Tags : scibasic;linear-algebra;matrix;milp;linear-programming;sparse-matrix;simd;half-precision;latin-hypercube;randomized-svd;truncated-svd;pca
 
 ## Namespaces
 - demo  [files: 1]
@@ -30,10 +30,12 @@
 - LinearAlgebra.LinearProgramming  [files: 11]
 - LinearAlgebra.LinearProgramming.IPMCrossover  [files: 11]
 - LinearAlgebra.LinearProgramming.MILP  [files: 11]
-- LinearAlgebra.Matrix  [files: 21]
+- LinearAlgebra.Matrix  [files: 23]
+- LinearAlgebra.Matrix.Compressed  [files: 4]
 - LinearAlgebra.Matrix.MDSScale  [files: 5]
 - LinearAlgebra.Solvers  [files: 6]
 - Numerics  [files: 6]
+- Numerics.RootFinding  [files: 3]
 - Quantile  [files: 11]
 - Scripting  [files: 13]
 - Scripting.BasicR  [files: 2]
@@ -88,6 +90,9 @@
 - Module NamespaceDoc (Algebra\LP\NamespaceDoc.vb) - Linear programming solvers.
 - Enum OptimizationType (Algebra\LP\OptimizationType.vb)
 - Class SparseTableauRow (Algebra\LP\SparseTableauRow.vb) - A single row in the simplex tableau, stored in the sparse format. The column index in <see cref="Idx"/> is always kept in ascending order, so that:
+- Module CompressedExtensions (Algebra\Matrix.NET\Compressed\CompressedExtensions.vb)
+- Class CscMatrix (Algebra\Matrix.NET\Compressed\CscMatrix.vb) - <para> 内部由三个平行数组构成：<c>indptr</c>（长度 <c>columns + 1</c>）、<c>indices</c>（行下标）、 <c>values</c>（元素值）。第 <c>j</c> 列的非零元素位于
+- Class CsrMatrix (Algebra\Matrix.NET\Compressed\CsrMatrix.vb) - 因此单行的列定位是 <c>O(log nnz_row)</c> 的二分查找。 </para> <para>
 - Class CholeskyDecomposition (Algebra\Matrix.NET\Decomposition\CholeskyDecomposition.vb) - For a symmetric, positive definite matrix A, the Cholesky decomposition is an lower triangular matrix L so that A = L*L'. If the matrix is not symmetric or positive definite, the constructor
 - Class DNMF (Algebra\Matrix.NET\Decomposition\DNMF.vb) - 按类别标签计算，并按迹归一化以避免尺度退化。 </para> <para>
 - Class EigenvalueDecomposition (Algebra\Matrix.NET\Decomposition\EigenvalueDecomposition.vb) - If A is symmetric, then A = V*D*V' where the eigenvalue matrix D is diagonal and the eigenvector matrix V is orthogonal. I.e. A = V.Multiply(D.Multiply(V.Transpose())) and
@@ -96,8 +101,11 @@
 - Class LUDecomposition (Algebra\Matrix.NET\Decomposition\LUDecomposition.vb) - For an m-by-n matrix A with m >= n, the LU decomposition is an m-by-n unit lower triangular matrix L, an n-by-n upper triangular matrix U, and a permutation vector piv of length m so that A(piv,:) = L*U.
 - Class NMF (Algebra\Matrix.NET\Decomposition\NMF.vb) - defined by the user. Usually r Is chosen To be smaller than n Or m, so that W And H are smaller than the original matrix V. This results In a compressed version Of the original data matrix.
 - Class QRDecomposition (Algebra\Matrix.NET\Decomposition\QRDecomposition.vb) - For an m-by-n matrix A with m >= n, the QR decomposition is an m-by-n orthogonal matrix Q and an n-by-n upper triangular matrix R so that A = Q*R.
+- Enum RandomizedSvdSolver (Algebra\Matrix.NET\Decomposition\RandomizedSVD.vb) - 小矩阵分解路径：决定 ℓ×ℓ 级别的分解是走 SmallSVD 还是走 Gram 特征分解。
+- Class RandomizedSVD (Algebra\Matrix.NET\Decomposition\RandomizedSVD.vb) - </para> <para> <b>可复现性</b>：随机源是本对象私有的 <see cref="Random"/>（<c>New Random(seed)</c> 加本地
 - Class SingularValueDecomposition (Algebra\Matrix.NET\Decomposition\SingularValueDecomposition.vb) - <P> For an m-by-n matrix A with m >= n, the singular value decomposition is an m-by-n orthogonal matrix U, an n-by-n diagonal matrix S, and
-- Class TruncatedSVD (Algebra\Matrix.NET\Decomposition\TruncatedSVD.vb) - 与完整的 <see cref="SingularValueDecomposition"/>（LINPACK 稠密算法， 需要将矩阵完全稠密化，O(m·n) 内存）不同，本算法在整个计算流程中 仅依赖稀疏矩阵-向量乘法（A·x 与 Aᵀ·y，均为 O(nnz) 复杂度），
+- Class TruncatedPCA (Algebra\Matrix.NET\Decomposition\TruncatedPCA.vb) - <c>A·v = X·(v/σ) − μ·(v/σ)·1</c>、 <c>Aᵀ·u = (Xᵀ·u − μ·Σu)/σ</c>， 因此只需要"矩阵乘向量"与"转置矩阵乘向量"两个原语，稀疏输入也能直接参与分解。
+- Class TruncatedSVD (Algebra\Matrix.NET\Decomposition\TruncatedSVD.vb) - </list> <para> 与完整的 <see cref="SingularValueDecomposition"/>（LINPACK 稠密算法，需要把矩阵完全稠密化，
 - Module Extensions (Algebra\Matrix.NET\Extensions\Extensions.vb)
 - Module vbMatrix (Algebra\Matrix.NET\Extensions\MatrixMath.vb)
 - Module MatrixOps (Algebra\Matrix.NET\Extensions\MatrixOps.vb) - 矩阵运算模块 - 使用 VB.NET 基础数学函数实现线性代数运算 包含：矩阵乘法、转置、求逆、行列式、特征值分解等
@@ -156,13 +164,7 @@
 - Module NumericsVector (Algebra\Vector\NumericsVector.vb) - Numerics vector converts for numeric types like: <see cref="Integer"/>, <see cref="Long"/>, <see cref="ULong"/>, <see cref="Byte"/>, <see cref="Single"/>
 - Class VectorEqualityComparer (Algebra\Vector\VectorEqualityComparer.vb) - Determine that the two vector are equals to each other.
 - Module VectorMath (Algebra\Vector\VectorMath.vb)
-- Module Abundance (Distributions\Abundance.vb)
-- Enum AlgorithmType (Distributions\Abundance.vb) - the algorithms for computing kurtosis/skewness
-- Interface ISample (Distributions\Abundance.vb)
-- Module AxisDensity (Distributions\AxisDensity.vb)
-- Module BesselFunctions (Distributions\Bessel.vb) - 用于 Skellam 分布的概率密度函数计算（参见 ``dskellam``）。 实现策略： 1. 中等参数区域（``x &lt; 30 + ν``）使用幂级数定义
-- Module Beta (Distributions\Beta.vb) - Beta distribution
-- ... and 191 more
+- ... and 200 more
 
 ## Notable public members
 - Public Delegate Function fx(x#) As Double
@@ -225,12 +227,13 @@
 - Public ReadOnly Property Columns As Int32 Implements ILpMatrix.Columns
 - Public ReadOnly Property NonZeros As Long Implements ILpMatrix.NonZeros
 - Public Function Mv(x As Double()) As Double() Implements ILpMatrix.Mv
-- ... and 1649 more
+- ... and 1806 more
 
 ## Imports
 - __std = System.Math
 - _rand = Microsoft.VisualBasic.Math.RandomExtensions
 - ArgumentAttribute = Microsoft.VisualBasic.CommandLine.Reflection.ArgumentAttribute
+- CompressedMatrix = Microsoft.VisualBasic.Math.LinearAlgebra.Matrix.Compressed.CsrMatrix
 - Microsoft.VisualBasic.ApplicationServices.Debugging
 - Microsoft.VisualBasic.ApplicationServices.Terminal.ProgressBar
 - Microsoft.VisualBasic.ApplicationServices.Terminal.ProgressBar.ConsoleProgressBar
@@ -252,7 +255,6 @@
 - Microsoft.VisualBasic.Imaging.BitmapImage
 - Microsoft.VisualBasic.Imaging.Math2D
 - Microsoft.VisualBasic.Language
-- Microsoft.VisualBasic.Language.C.CLangStringFormatProvider
 
 ## File tree
 - Algebra\Extensions.vb
@@ -280,6 +282,10 @@
 - Algebra\LP\NamespaceDoc.vb
 - Algebra\LP\OptimizationType.vb
 - Algebra\LP\SparseTableauRow.vb
+- Algebra\Matrix.NET\Compressed\CompressedBuilder.vb
+- Algebra\Matrix.NET\Compressed\CompressedExtensions.vb
+- Algebra\Matrix.NET\Compressed\CscMatrix.vb
+- Algebra\Matrix.NET\Compressed\CsrMatrix.vb
 - Algebra\Matrix.NET\Decomposition\CholeskyDecomposition.vb
 - Algebra\Matrix.NET\Decomposition\DNMF.vb
 - Algebra\Matrix.NET\Decomposition\EigenvalueDecomposition.vb
@@ -287,7 +293,9 @@
 - Algebra\Matrix.NET\Decomposition\LUDecomposition.vb
 - Algebra\Matrix.NET\Decomposition\NMF.vb
 - Algebra\Matrix.NET\Decomposition\QRDecomposition.vb
+- Algebra\Matrix.NET\Decomposition\RandomizedSVD.vb
 - Algebra\Matrix.NET\Decomposition\SingularValueDecomposition.vb
+- Algebra\Matrix.NET\Decomposition\TruncatedPCA.vb
 - Algebra\Matrix.NET\Decomposition\TruncatedSVD.vb
 - Algebra\Matrix.NET\Extensions\Extensions.vb
 - Algebra\Matrix.NET\Extensions\MatrixMath.vb
@@ -399,11 +407,5 @@
 - DownSampling\Mixed\NamespaceDoc.vb
 - DownSampling\NamespaceDoc.vb
 - DownSampling\PlainEvent.vb
-- DownSampling\TimeGap\NamespaceDoc.vb
-- DownSampling\TimeGap\TimeGapAlgorithm.vb
-- DownSampling\WeightedEvent.vb
-- Extensions.vb
-- FalseDiscoveryRate.vb
-- HashMaps\Crc32.vb
-- ... and 115 more files
+- ... and 124 more files
 

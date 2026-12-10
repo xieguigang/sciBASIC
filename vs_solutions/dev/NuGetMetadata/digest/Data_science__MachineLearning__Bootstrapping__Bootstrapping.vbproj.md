@@ -3,12 +3,13 @@
 - RootNamespace : Microsoft.VisualBasic.MachineLearning.Bootstrapping
 - AssemblyName  : Microsoft.VisualBasic.MachineLearning.Bootstrapping
 - TargetFramework: net10.0
-- Source files  : 75
-- Existing Title: Graph Embedding and Ensemble Learning Toolkit (node2vec, graph2vec, ComplEx, Voting/Bagging/Stacking)
-- Existing Desc : Provides graph representation learning (node2vec biased random walks with word2vec, whole-graph graph2vec vectors, ComplEx knowledge-graph embeddings) and an ensemble learning framework (Voting/Bagging/Stacking over heterogeneous sciBASIC# algorithms) with a JSON-manifest + CSV-table model bundle format for zero-retraining persistence.
-- Existing Tags : scibasic;graph-embedding;node2vec;knowledge-graph;complex;ensemble-learning;voting;bagging;stacking;model-persistence
+- Source files  : 78
+- Existing Title: Graph and Knowledge Graph Embedding Toolkit (node2vec, graph2vec, ComplEx)
+- Existing Desc : Provides graph representation learning for sciBASIC#: node2vec biased random walks with word2vec, whole-graph graph2vec vectors, and ComplEx knowledge-graph embedding variants trained by AdaGrad.
+- Existing Tags : scibasic;graph-embedding;node2vec;knowledge-graph;complex
 
 ## Namespaces
+- Boruta  [files: 3]
 - Ensemble  [files: 20]
 - Ensemble.Persistence  [files: 12]
 - GraphEmbedding  [files: 3]
@@ -21,6 +22,11 @@
 - node2vec  [files: 4]
 
 ## Public types
+- Class BorutaFeatureSelector (Boruta\BorutaFeatureSelector.vb) - concatenated and evaluated by a forest. The Z-score (mean importance divided by its standard deviation across trees) of every original feature is then compared with the largest shadow Z-score. Hits and
+- Module BorutaStatistics (Boruta\BorutaStatistics.vb) - Internal statistical helpers for the Boruta algorithm. The binomial routines are implemented locally because the general purpose <c>SpecialFunctions.Binomial</c> in Math.Statistics currently returns a
+- Enum BorutaTask (Boruta\BorutaTypes.vb) - The kind of the target variable used by the Boruta feature selector.
+- Enum BorutaDecision (Boruta\BorutaTypes.vb) - The statistical decision made for one original feature.
+- Module BorutaDefaults (Boruta\BorutaTypes.vb) - Default values shared by the Boruta algorithm implementation.
 - Interface IClassifier (Ensemble\Abstractions\Contracts.vb) - 统一的分类器输出契约。 <c>PredictProbability</c> 返回的向量长度必须等于 <c>Classes.Length</c>， 且顺序严格对齐 <c>Classes</c>；这是 Voting / Bagging / Stacking
 - Interface IRegressor (Ensemble\Abstractions\Contracts.vb)
 - Interface IFeatureSchema (Ensemble\Abstractions\Contracts.vb) - 可报告训练特征维度的模型契约。 <para> 集成框架在 <c>Train</c> 时记录特征维度，预测时逐样本校验，从而把
@@ -78,6 +84,45 @@
 - Module Solver (Node2Vec\Solver.vb) - Created by freemso on 17-3-14.
 
 ## Notable public members
+- Public Sub New(Optional maxIter As Integer = BorutaDefaults.MaxIter,
+- Public ReadOnly Property MaxIterations As Integer
+- Public ReadOnly Property Estimators As Integer
+- Public ReadOnly Property Alpha As Double
+- Public ReadOnly Property SignificanceLevel As Double
+- Public ReadOnly Property RandomState As Integer?
+- Public ReadOnly Property Task As BorutaTask
+- Public ReadOnly Property ResolvedTask As BorutaTask
+- Public ReadOnly Property TwoStepCorrection As Boolean
+- Public Property MaxBranch As Integer
+- Public Property Mtry As Integer
+- Public Property IncludeTentative As Boolean
+- Public ReadOnly Property IsFitted As Boolean
+- Public ReadOnly Property Iterations As Integer
+- Public ReadOnly Property FeatureNames As String()
+- Public ReadOnly Property Support As Boolean()
+- Public ReadOnly Property SupportWithTentative As Boolean()
+- Public ReadOnly Property Ranking As Integer()
+- Public ReadOnly Property Decisions As BorutaDecision()
+- Public ReadOnly Property ZScores As Double()
+- Public ReadOnly Property Importances As Double()
+- Public ReadOnly Property Hits As Integer()
+- Public ReadOnly Property ZScoreHistory As List(Of Double())
+- Public ReadOnly Property ShadowMaxZScores As Double()
+- Public ReadOnly Property ShadowMeanZScores As Double()
+- Public Function Fit(x As Double()(), y As Double(), Optional featureNames As String() = Nothing) As BorutaFeatureSelector
+- Public Function Transform(x As Double()()) As Double()()
+- Public Function Transform(x As Double()(), includeTentative As Boolean) As Double()()
+- Public Function FitTransform(x As Double()(),
+- Public Function ZScore(importance As Double()) As Double
+- Public Function Mean(values As Double()) As Double
+- Public Function Max(values As Double()) As Double
+- Public Function BinomialSurvival(n As Integer, k As Integer) As Double
+- Public Function BinomialThreshold(n As Integer, alpha As Double) As Integer
+- Public Sub Shuffle(values As Double(), rng As Random)
+- Friend Const Alpha As Double = 0.05R
+- Friend Const MaxIter As Integer = 100
+- Friend Const Estimators As Integer = 50
+- Friend Const Epsilon As Double = 0.000000000001R
 - Public Sub New(classes As Double(), predictor As Func(Of Double(), Double()))
 - Public ReadOnly Property Classes As Double() Implements IClassifier.Classes
 - Public Function PredictProbability(x As Double()) As Double() Implements IClassifier.PredictProbability
@@ -99,46 +144,7 @@
 - Public Function Fit(x As Double()(), yIndex As Integer(), classes As Double()) As IClassifier Implements IClassifierLearner.Fit
 - Public Sub New(fitted As LogisticNS.LogisticFit, classes As Double())
 - Public ReadOnly Property FittedModel As LogisticNS.LogisticFit
-- Public ReadOnly Property Classes As Double() Implements IClassifier.Classes
-- Public ReadOnly Property FeatureWidth As Integer Implements IFeatureSchema.FeatureWidth
-- Public Function PredictProbability(x As Double()) As Double() Implements IClassifier.PredictProbability
-- Public Property Rate As Double = 0.1R
-- Public Property Iterations As Integer = 2000
-- Public Property Tolerance As Double = 0.0000001R
-- Public ReadOnly Property Name As String Implements IClassifierLearner.Name
-- Public Function Fit(x As Double()(), yIndex As Integer(), classes As Double()) As IClassifier Implements IClassifierLearner.Fit
-- Public Sub New(fitted As SvmModelType, classes As Double(), labelOffset As Integer,
-- Public ReadOnly Property FittedModel As SvmModelType
-- Public ReadOnly Property IndexOffset As Integer
-- Public ReadOnly Property FeatureWidth As Integer Implements IFeatureSchema.FeatureWidth
-- Public ReadOnly Property Classes As Double() Implements IClassifier.Classes
-- Public Function PredictProbability(x As Double()) As Double() Implements IClassifier.PredictProbability
-- Friend Shared Function ToNodes(x As Double(), offset As Integer) As Node()
-- Friend Shared Function CreateProblem(x As Double()(), labels As Double(),
-- Public Property C As Double = 1.0R
-- Public Property Gamma As Double = 0.0R
-- Public Property IndexOffset As Integer = 1
-- Public ReadOnly Property Name As String Implements IClassifierLearner.Name
-- Public Function Fit(x As Double()(), yIndex As Integer(), classes As Double()) As IClassifier Implements IClassifierLearner.Fit
-- Public Sub New(fitted As XGBoostModel, classes As Double())
-- Public ReadOnly Property FittedModel As XGBoostModel
-- Public ReadOnly Property Classes As Double() Implements IClassifier.Classes
-- Public ReadOnly Property FeatureWidth As Integer Implements IFeatureSchema.FeatureWidth
-- Public Function PredictProbability(x As Double()) As Double() Implements IClassifier.PredictProbability
-- Public Property Rounds As Integer = 30
-- Public Property MaxDepth As Integer = 6
-- Public Property Seed As Integer = 42
-- Public ReadOnly Property Name As String Implements IClassifierLearner.Name
-- Public Function Fit(x As Double()(), yIndex As Integer(), classes As Double()) As IClassifier Implements IClassifierLearner.Fit
-- Public Sub New(fitted As RanFog, Optional featureWidth As Integer = 0)
-- Public ReadOnly Property FittedModel As RanFog
-- Public ReadOnly Property FeatureWidth As Integer Implements IFeatureSchema.FeatureWidth
-- Public Function Predict(x As Double()) As Double Implements IRegressor.Predict
-- Public Property TreeCount As Integer = 100
-- Public Property MaxBranch As Integer = 2000
-- Public Property Mtry As Integer = 0
-- Public Property UseGini As Boolean = False
-- ... and 448 more
+- ... and 487 more
 
 ## Imports
 - BayesRegNS = Microsoft.VisualBasic.MachineLearning.BayesianRegression
@@ -159,15 +165,18 @@
 - Microsoft.VisualBasic.Emit
 - Microsoft.VisualBasic.Language
 - Microsoft.VisualBasic.Linq
+- Microsoft.VisualBasic.MachineLearning.Bootstrapping.Ensemble
 - Microsoft.VisualBasic.MachineLearning.Bootstrapping.Ensemble.Persistence
 - Microsoft.VisualBasic.MachineLearning.Bootstrapping.GraphEmbedding.struct
 - Microsoft.VisualBasic.MachineLearning.Bootstrapping.GraphEmbedding.util
 - Microsoft.VisualBasic.MachineLearning.RandomForests
 - Microsoft.VisualBasic.MachineLearning.SVM
 - Microsoft.VisualBasic.MachineLearning.XGBoost
-- Microsoft.VisualBasic.MachineLearning.XGBoost.train
 
 ## File tree
+- Boruta\BorutaFeatureSelector.vb
+- Boruta\BorutaStatistics.vb
+- Boruta\BorutaTypes.vb
 - Ensemble\Abstractions\Contracts.vb
 - Ensemble\Abstractions\DelegateLearners.vb
 - Ensemble\Abstractions\Enums.vb

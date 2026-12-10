@@ -21,7 +21,7 @@
     <RepositoryUrl>https://github.com/xieguigang/sciBASIC</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageTags>scibasic;chart;plotting;ggplot-theme;gdi-plus;heatmap;sankey</PackageTags>
-    <PackageReleaseNotes>This cycle: Added code style improvments; Added missing component project; Enable optimization.</PackageReleaseNotes>
+    <PackageReleaseNotes>This cycle: Fixed the symbol reference errors in the plot primitives; Reworked the LinePlot and AlignmentPlot implementations and added the bar and histogram plot entry points.</PackageReleaseNotes>
     <PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>
     <PackageIcon>logo-knot.png</PackageIcon>
     <PackageReadmeFile>README.md</PackageReadmeFile>

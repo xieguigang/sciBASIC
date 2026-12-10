@@ -20,7 +20,7 @@
     <AssemblyVersion>1.0.9840.27444</AssemblyVersion>
     <Configurations>Debug;Release;nuget_release;Rsharp_app_release</Configurations>
     <Copyright>Copyright (c) sciBASIC.NET Foundation</Copyright>
-    <PackageReleaseNotes>This cycle: Updated project metadata; Fixed the file format api error; Check of the type.</PackageReleaseNotes>
+    <PackageReleaseNotes>This cycle: Reworked the PLAIN encoder, the byte reader, bit packing and the byte stream split encodings; Improved the Thrift compact protocol reader and writer.</PackageReleaseNotes>
     <PackageIcon>logo-knot.png</PackageIcon>
     <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>

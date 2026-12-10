@@ -3,10 +3,10 @@
 - RootNamespace : Microsoft.VisualBasic.Data.Bootstrapping
 - AssemblyName  : Microsoft.VisualBasic.Data.Bootstrapping.Fittings
 - TargetFramework: net10.0
-- Source files  : 68
+- Source files  : 70
 - Existing Title: Curve Fitting and Regression Toolkit with LASSO and Levenberg-Marquardt
-- Existing Desc : A curve fitting and regression toolkit for sciBASIC#: linear, polynomial, weighted and non-negative least squares, MLR, LOESS/LOWESS local regression, logistic, Poisson count regression with log link, exposure offsets, incidence rate ratios and overdispersion diagnostics, multi-response Gaussian (mgaussian) group-lasso, Cox proportional hazards survival regression with elastic-net partial likelihood, Breslow/Efron ties, hazard ratios, Harrell C-index, baseline survival curves and K-fold cross validation, LASSO and ridge fits with GCV lambda selection, plus Bayesian and Levenberg-Marquardt nonlinear solvers with unified numeric table input.
-- Existing Tags : scibasic;regression;curve-fitting;least-squares;ridge;lasso;levenberg-marquardt;loess;poisson;glm;count-regression;mgaussian;group-lasso;multi-task;cox;survival;proportional-hazards;cross-validation
+- Existing Desc : A curve fitting and regression toolkit for sciBASIC#: linear, polynomial, weighted and non-negative least squares, MLR, LOESS/LOWESS local regression, logistic, LASSO and ridge fits with GCV lambda selection, plus Bayesian and Levenberg-Marquardt nonlinear solvers with unified numeric table input.
+- Existing Tags : scibasic;regression;curve-fitting;least-squares;ridge;multi-response-ridge;lasso;levenberg-marquardt;loess
 
 ## Namespaces
 - Cox  [files: 5]
@@ -16,12 +16,13 @@
 - MGaussian  [files: 6]
 - Multivariate  [files: 5]
 - Poisson  [files: 4]
-- Ridge  [files: 4]
+- Ridge  [files: 5]
 
 ## Public types
 - Module CoxAudit (_smoketest\CoxAudit.vb) - Cox 比例危险模型的正确性审计：偏似然、Breslow/Efron 平局、弹性网路径、 penalty.factor、风险比与 C 指数、生存曲线、K 折交叉验证、二维表入口与异常输入防护。 所有断言经 <see cref="DebugAudit"/> 记录，结束时生成 JSON 测试报告。
 - Module LogisticAudit (_smoketest\LogisticAudit.vb) - 逻辑回归的正确性审计、标量 / SIMD / SIMD+Parallel 三路数值对拍与性能基准。 这是一个 console 类型的测试程序：所有断言与耗时都经由 <see cref="DebugAudit"/> 记录，结束时由 <see cref="DebugAudit.SaveReport(String)"/>
 - Module MGaussianAudit (_smoketest\MGaussianAudit.vb) - 多响应高斯模型（mgaussian）的正确性审计：组稀疏、系数恢复、alpha 混合、 standardize.response、lambda 路径、多 lambda 预测、K 折交叉验证、二维表入口与异常输入防护。 这是一个 console 类型的测试程序：所有断言都经由
+- Module MultiResponseRidgeAudit (_smoketest\MultiResponseRidgeAudit.vb) - <para> 断言一律使用 <see cref="DebugAudit"/> 中<b>不带</b> <c>&lt;Conditional("DEBUG")&gt;</c> 的入口 （<c>Test</c> / <c>AreEqual</c> / <c>CheckThrows</c> / <c>Mark</c>），因此 Release 下同样生效；
 - Module PoissonAudit (_smoketest\PoissonAudit.vb) - 泊松回归的正确性审计：系数恢复、offset 标准化、统计推断、过度离散诊断、 二维表入口与异常输入防护。 这是一个 console 类型的测试程序：所有断言都经由
 - Module Program (_smoketest\Program.vb) - DataFittings 回归算法统一 NumericTable 入口的自检程序。
 - Class BayesianCurveFitting (BayesianCurveFitting.vb)
@@ -87,7 +88,9 @@
 - Class PoissonFit (Poisson\PoissonFit.vb) - 的长度都是待估参数的个数，顺序为「截距（若拟合）→ 各个特征」。 </para> <para>
 - Module PoissonFitting (Poisson\PoissonFitting.vb) - <para> 对数似然 ``l(beta) = sum(y_i * eta_i - exp(eta_i) - log(y_i!))`` 是凸函数但没有解析解。 对数链接是泊松分布的规范链接，因此 Fisher scoring 与 Newton-Raphson 等价：
 - Class PoissonPolynomial (Poisson\PoissonPolynomial.vb) - 泊松回归模型的对数链接多项式：``mu = exp(c + b1*x1 + ... + bp*xp)``。 与 <see cref="Ridge.RidgePolynomial"/> 等线性多项式不同，这里的 <see cref="Evaluate"/> 返回的是期望计数（单位暴露量之下的事件率），
-- Module NamespaceDoc (Ridge\NamespaceDoc.vb) - Ridge (L2 regularized) regression.
+- Class MultiResponseRidgeFit (Ridge\MultiResponseRidge.vb) - <para> 模型是<b>无截距</b>的线性模型 <c>Y ≈ X·B</c>（<c>X</c> 为 <c>n×f</c>、<c>B</c> 为 <c>f×k</c>）。 之所以不单独估计截距：上游（CellularAI 的残差校正）把常数项当作普通特征列参与中心化，
+- Module MultiResponseRidge (Ridge\MultiResponseRidge.vb) - <para> <b>数值路径</b>：<c>XᵀX + λI</c> 在 <c>λ &gt; 0</c> 时理论上正定，优先用 Cholesky； 若因极小的 λ 或强共线导致 <c>SPD = False</c>，回退到 <see cref="NumericMatrix.Solve(GeneralMatrix)"/>
+- Module NamespaceDoc (Ridge\NamespaceDoc.vb) - <para>两个入口，分别覆盖两类问题：</para> <list type="bullet"> <item><description>
 - Class RidgeFit (Ridge\RidgeFit.vb) - 岭回归的拟合结果，其中保存了 lambda 正则化路径上面的全部解（岭迹）。 路径上面的每一步都由 <see cref="lambdas"/> 之中的一个 lambda 值、 <see cref="intercepts"/> 之中的一个截距与 <see cref="coefficients"/>
 - Module RidgeFitting (Ridge\RidgeFitting.vb) - ### 为什么要标准化 L2 惩罚对各个系数是同等对待的，自变量的量纲不同会让惩罚的效果完全不一样， 因此标准做法是先对每一列做中心化与标准化再拟合，最后把系数还原回原始量纲；
 - Class RidgePolynomial (Ridge\RidgePolynomial.vb) - 岭回归模型的多项式形式：``y = c + b1*x1 + b2*x2 + ...`` 既有的 <see cref="MultivariatePolynomial"/> 只计算 ``sum(x * b)`` 而没有 截距项，而岭回归的截距是不施加惩罚的独立参数，因此这里单独给出一个
@@ -96,6 +99,7 @@
 - Class TestPoint (TestPoint.vb)
 
 ## Notable public members
+- Public Function Run() As Integer
 - Public Function Run() As Integer
 - Public Function Run() As Integer
 - Public Function Run() As Integer
@@ -155,8 +159,7 @@
 - Public Property TrainingX As Double()()
 - Public Property Time As Double()
 - Public Property Status As Double()
-- Public Property RawY As Double()()
-- ... and 476 more
+- ... and 497 more
 
 ## Imports
 - CholeskyDecomposition = Microsoft.VisualBasic.Math.LinearAlgebra.Matrix.CholeskyDecomposition
@@ -180,15 +183,16 @@
 - Microsoft.VisualBasic.Data.Bootstrapping.MGaussian
 - Microsoft.VisualBasic.Data.Bootstrapping.Multivariate
 - Microsoft.VisualBasic.Data.Bootstrapping.Poisson
+- Microsoft.VisualBasic.Data.Bootstrapping.Ridge
 - Microsoft.VisualBasic.Language
 - Microsoft.VisualBasic.Linq
 - Microsoft.VisualBasic.Math
-- Microsoft.VisualBasic.Math.LinearAlgebra
 
 ## File tree
 - _smoketest\CoxAudit.vb
 - _smoketest\LogisticAudit.vb
 - _smoketest\MGaussianAudit.vb
+- _smoketest\MultiResponseRidgeAudit.vb
 - _smoketest\PoissonAudit.vb
 - _smoketest\Program.vb
 - BayesianCurveFitting.vb
@@ -248,6 +252,7 @@
 - Poisson\PoissonFit.vb
 - Poisson\PoissonFitting.vb
 - Poisson\PoissonPolynomial.vb
+- Ridge\MultiResponseRidge.vb
 - Ridge\NamespaceDoc.vb
 - Ridge\RidgeFit.vb
 - Ridge\RidgeFitting.vb

@@ -8,6 +8,20 @@
     <AssemblyVersion>1.0.9840.27444</AssemblyVersion>
     <Configurations>Debug;Release;nuget_release</Configurations>
     <Platforms>AnyCPU;x64</Platforms>
+    <Title>Pure VB.NET ONNX Model Reader, Writer and Graph Evaluator</Title>
+    <Description>Reads, writes and evaluates ONNX models without a native inference engine: protobuf based ModelProto, GraphProto and TensorProto parsing, export and import of convolutional networks and multilayer perceptrons, a pure managed ONNX operator library with a lightweight graph forward evaluator, and an optional DirectML backend for operators the managed path cannot run.</Description>
+    <AssemblyTitle>Microsoft.VisualBasic.MachineLearning.DataStorage.ONNX</AssemblyTitle>
+    <Authors>xieguigang &lt;I@xieguigang.me&gt;</Authors>
+    <Company>sciBASIC.NET Foundation</Company>
+    <Copyright>Copyright (c) sciBASIC.NET Foundation</Copyright>
+    <PackageProjectUrl>http://scibasic.net/</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/xieguigang/sciBASIC</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageTags>scibasic;onnx;model-interchange;graph-evaluator;protobuf;directml;deep-learning</PackageTags>
+    <PackageReleaseNotes>New package: the pure managed ONNX model reader, writer and graph evaluator, split out of MLDataStorage.</PackageReleaseNotes>
+    <PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>
+    <PackageIcon>logo-knot.png</PackageIcon>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='nuget_release|x64'">
@@ -25,6 +39,14 @@
     <ProjectReference Include="..\DeepLearning\DeepLearning.NET6.vbproj" />
     <ProjectReference Include="..\MachineLearning\machine_learning-netcore5.vbproj" />
     <ProjectReference Include="..\TensorFlow\TensorFlow.vbproj" />
+    <None Include="..\..\..\vs_solutions\logo-knot.png">
+      <Pack>True</Pack>
+      <PackagePath>\</PackagePath>
+    </None>
+    <None Include="README.md">
+      <Pack>True</Pack>
+      <PackagePath>\</PackagePath>
+    </None>
   </ItemGroup>
 
 </Project>

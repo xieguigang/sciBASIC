@@ -10,18 +10,18 @@
     <AutoGenerateBindingRedirects>True</AutoGenerateBindingRedirects>
     <GenerateDocumentationFile>True</GenerateDocumentationFile>
     <GeneratePackageOnBuild>True</GeneratePackageOnBuild>
-    <Title>Graph and Knowledge Graph Embedding Toolkit (node2vec, graph2vec, ComplEx)</Title>
+    <Title>Ensemble Learning, Boruta Feature Selection and Graph Embedding Toolkit</Title>
     <Platforms>AnyCPU;x64</Platforms>
     <Configurations>Debug;Release;Rsharp_app_release;nuget_release</Configurations>
     <Version>10.8.9840.27444</Version>
     <AssemblyVersion>1.0.9840.27444</AssemblyVersion>
-    <Description>Provides graph representation learning for sciBASIC#: node2vec biased random walks with word2vec, whole-graph graph2vec vectors, and ComplEx knowledge-graph embedding variants trained by AdaGrad.</Description>
+    <Description>A model ensemble and feature selection toolkit for sciBASIC#: voting, bagging and stacking classifiers and regressors behind unified interfaces with model persistence, the Boruta all-relevant feature selection algorithm driven by a random forest of shadow features, and graph representation learning covering node2vec random walks, whole-graph graph2vec vectors and the ComplEx knowledge-graph embedding variants.</Description>
     <AssemblyTitle>Microsoft.VisualBasic.MachineLearning.Bootstrapping</AssemblyTitle>
     <Authors>xieguigang &lt;I@xieguigang.me&gt;</Authors>
     <Company>sciBASIC.NET Foundation</Company>
     <Copyright>Copyright (c) sciBASIC.NET Foundation</Copyright>
-    <PackageTags>scibasic;graph-embedding;node2vec;knowledge-graph;complex</PackageTags>
-    <PackageReleaseNotes>This cycle: Persists save models; Added model save; Encode/decode model.</PackageReleaseNotes>
+    <PackageTags>scibasic;ensemble-learning;bagging;stacking;boruta;feature-selection;graph-embedding;node2vec;complex</PackageTags>
+    <PackageReleaseNotes>This cycle: Implemented the Boruta all-relevant feature selection algorithm on top of the random forest ensemble, including the shadow feature statistics; Added the ensemble classifier/regressor contracts and model persistence used by the selector.</PackageReleaseNotes>
     <PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>
     <PackageIcon>logo-knot.png</PackageIcon>
     <PackageProjectUrl>http://scibasic.net/</PackageProjectUrl>

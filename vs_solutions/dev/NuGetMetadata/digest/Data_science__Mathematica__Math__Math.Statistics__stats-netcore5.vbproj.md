@@ -3,25 +3,33 @@
 - RootNamespace : Microsoft.VisualBasic.Math.Statistics
 - AssemblyName  : Microsoft.VisualBasic.Math.Statistics
 - TargetFramework: net10.0
-- Source files  : 87
-- Existing Title: Statistics Toolkit: Distributions, Hypothesis Tests and SHAP
-- Existing Desc : A statistics toolkit for sciBASIC#: probability distributions with method-of-moments and L-moment estimation, t-test, F-test, chi-square, Fisher exact, Mantel and Moran's I hypothesis tests, plus FastICA, RANSAC and Shapley/TreeSHAP feature attribution.
-- Existing Tags : scibasic;statistics;hypothesis-testing;distributions;fastica;ransac;shapley-value
+- Source files  : 105
+- Existing Title: Statistics Toolkit: Distributions, Hypothesis Tests, Meta-Analysis and SHAP
+- Existing Desc : A statistics toolkit for sciBASIC#: high precision normal distribution functions (erf/erfc, CDF/CCDF, inverse CDF), probability distributions with method-of-moments and L-moment estimation, t-test, F-test, chi-square, Fisher exact, Mantel and Moran's I hypothesis tests, Wilcoxon rank-sum (Mann-Whitney U) tests with order-statistics caching, order statistics and quantile mapping, DerSimonian-Laird random-effects meta-analysis with Stouffer/Liptak evidence combination, integer apportionment with exact mass conservation, Gaussian copula rank correlation, single-cell count statistics (chunked CPM, jackknife moments), plus FastICA, RANSAC and Shapley/TreeSHAP feature attribution.
+- Existing Tags : scibasic;statistics;hypothesis-testing;wilcoxon;rank-sum;order-statistics;meta-analysis;random-effects;copula;apportionment;sparse;single-cell;distributions;fastica;ransac;shapley-value
 
 ## Namespaces
+- Apportionment  [files: 1]
+- Copula  [files: 2]
 - Distributions  [files: 5]
 - Distributions.LinearMoments  [files: 8]
 - Distributions.MethodOfMoments  [files: 13]
-- Hypothesis  [files: 9]
+- Hypothesis  [files: 14]
 - Hypothesis.FishersExact  [files: 4]
 - Hypothesis.Mantel  [files: 5]
+- MetaAnalysis  [files: 6]
 - MomentFunctions  [files: 5]
+- OrderStatistics  [files: 3]
 - RANSAC  [files: 5]
 - RScan  [files: 2]
 - ShapleyValue  [files: 16]
 - ShapleyValue.TreeShap  [files: 7]
 
 ## Public types
+- Module Apportion (Apportionment\Apportion.vb) - 个单位依次分给小数部分最大的项。这保证了 </para> <list type="bullet">
+- Class CopulaSample (Copula\CopulaSample.vb) - Gaussian copula 的一次采样结果：隐变量、分位数与降序名次。 <see cref="Quantiles"/> 是"按升序名次排到 <c>(i + 0.5)/n</c>"的锚点， <see cref="Order"/> 是从大到小的下标序列（用于"优先分配"类的算法，
+- Structure QuantileRanks (Copula\CopulaSample.vb) - 分位锚点与名次的结果结构
+- Module GaussianCopula (Copula\GaussianCopula.vb) - <code> e = r · z + √(1 - r²) · e0 </code>
 - Class DiscreteDistribution (Distributions\DiscreteDistribution.vb)
 - Class Distribution (Distributions\Distribution.vb)
 - Class Exponential (Distributions\LinearMoments\Exponential.vb) - @author Will_and_Sara
@@ -72,12 +80,30 @@
 - Class Topt (HypothesisTesting\T-test\Topt.vb)
 - Module t (HypothesisTesting\T-test\Ttest.vb) - 数值积分法是一种数学方法，用于估算函数下的面积。在统计学中，特别是在计算t检验的p值时，我们可以使用数值积分法来估算t分布曲线下特定区间（通常是尾区间）的面积。 为了讲解这个算法，我们首先需要了解t分布和p值的基本概念。t分布是一种概率分布，用于小样本数据集的情况。p值则是衡量观察结果或更极端结果在零假设为真时出现的概率。 **数值积分法计算p值的步骤如下**：
 - Class TwoSampleResult (HypothesisTesting\T-test\TwoSampleResult.vb)
+- Class ControlOrderStats (HypothesisTesting\Wilcoxon\ControlOrderStats.vb) - 对照组序统计缓存：把"对照组每个基因在所有细胞上的 CPM"排序后缓存， 之后对任意数量的实验组做秩和检验都只做二分查找。 <para>
+- Structure RankSumCore (HypothesisTesting\Wilcoxon\ControlOrderStats.vb) - 单个基因的秩和核心中间量
+- Class RankSumOptions (HypothesisTesting\Wilcoxon\RankSumOptions.vb) - Wilcoxon 秩和检验（Mann-Whitney U）的参数。 <para> 默认值与常见的单细胞差异表达口径一致：对照组基因平均 CPM 大于 5 才参与检验，
+- Class RankSumTable (HypothesisTesting\Wilcoxon\RankSumTable.vb) - <para> 数组下标与对照组的基因轴一致；不满足表达门槛的基因，其 <see cref="PValue"/> / <see cref="PAdjusted"/> 为 <see cref="Double.NaN"/>、
+- Module Wilcoxon (HypothesisTesting\Wilcoxon\Wilcoxon.vb) - P 值的两种口径： </para> <list type="bullet">
+- Enum RankSumMethod (HypothesisTesting\Wilcoxon\WilcoxonResult.vb) - Wilcoxon 秩和检验（Mann-Whitney U）的检验方法。
+- Class WilcoxonResult (HypothesisTesting\Wilcoxon\WilcoxonResult.vb) - <para> <see cref="U"/> 是"第一组相对第二组"的 Mann-Whitney U 统计量： 对第一组的每个观测，统计第二组中小于它的个数，并对相等的情况计 0.5。
+- Module EvidenceCombination (MetaAnalysis\EvidenceCombination.vb) - <b>加权均值</b>有两种缺失语义，必须显式选择： </para> <list type="bullet">
+- Module Heterogeneity (MetaAnalysis\Heterogeneity.vb) - 三个量回答同一个问题的不同侧面： </para> <list type="bullet">
+- Class PooledEvidence (MetaAnalysis\PooledEvidence.vb) - <para> <see cref="Converged"/> 为 <c>False</c> 表示"证据不足以完成合并" （有效研究数不足、全部方差缺失、或效应全为缺失），此时
+- Module RandomEffects (MetaAnalysis\RandomEffects.vb) - <b>DerSimonian-Laird</b> 用矩估计给出 τ²： </para> <code>
+- Class RandomEffectsOptions (MetaAnalysis\RandomEffectsOptions.vb) - 随机效应元分析的参数。 <para> <see cref="VarianceFloor"/> 与 <see cref="RelativeVarianceFloor"/> 解决同一个问题的两个尺度：
+- Class StudyEffect (MetaAnalysis\StudyEffect.vb) - <para> <see cref="IsMeasured"/> 与 <see cref="Variance"/> 是两件不同的事： "未测量"的研究不参与合并，"测得但方差缺失"的研究可以回填基因中位方差后参与合并。
 - Class BasicProductMoments (MomentFunctions\BasicProductMoments.vb) - 可以利用这个模块来进行一组数据的正态分布的参数的估计 @author Will_and_Sara
 - Class BasicProductMomentsHistogram (MomentFunctions\BasicProductMomentsHistogram.vb) - @author Will_and_Sara
 - Class LinearMoments (MomentFunctions\LinearMoments.vb) - @author Will_and_Sara
 - Module NamespaceDoc (MomentFunctions\NamespaceDoc.vb) - Statistical moment functions (mean, variance, skewness, kurtosis and related measures).
 - Class ProductMoments (MomentFunctions\ProductMoments.vb) - - **Efficiency:** Different sample moments may have different levels of variability; some are more efficient than others. - **Robustness:** Certain moments are more robust to outliers than others. ### Example:
-- Class NamespaceDoc (NamespaceDoc.vb) - The statistics library root: descriptive statistics, hypothesis testing and statistical resampling.
+- Class NamespaceDoc (NamespaceDoc.vb) - <item><description><c>Hypothesis</c>：参数检验、精确检验与 <c>Wilcoxon</c> 秩和检验；</description></item> <item><description><c>OrderStatistics</c>：序统计表、分位剖面与分位数工具；</description></item> <item><description><c>SingleCell</c>：单细胞计数包装与计数算子（CPM、Jackknife 矩）；</description></item>
+- Module NormalDistribution (NormalDistribution.vb) - <item><description><b>erfc</b>：<c>|x| &gt; 2</c> 时用连分式 <c>erfc(x) = exp(-x²)/√π · 1/(x + (1/2)/(x + 1/(x + (3/2)/(x + ...))))</c> 的修正 Lentz 求值，避免 <c>1 - erf(x)</c> 在尾部的大数相减；</description></item>
+- Enum ValuePrecision (OrderStatistics\OrderStatisticsTable.vb) - 序统计表的数值存储精度。 单细胞计数矩阵的序统计表规模是"基因数 × 细胞数"（例如 18000 × 18000 = 3.24 亿个元素）， 用 <see cref="Float32"/> 存储约 1.3 GB，用 <see cref="Float64"/> 约 2.6 GB。
+- Class OrderStatisticsTable (OrderStatistics\OrderStatisticsTable.vb) - 用于分位数映射与秩和检验。 <para> 一旦构建完成，本对象就是<b>只读</b>的：批量统计算子可以在多个线程上共享它，
+- Class QuantileProfile (OrderStatistics\QuantileProfile.vb) - </para> <code> Dim profile = QuantileProfile.Create(controlLibrarySizes, nCells) _
+- Module Quantiles (OrderStatistics\Quantiles.vb) - 分位数的无状态工具函数：分层分位、R type-7 插值、中位数、名次换算。 需要"缓存排序结果并反复查询"时请使用 <see cref="OrderStatisticsTable"/> 或 <see cref="QuantileProfile"/>；本模块只处理一次性的小数组。
 - Class Algorithm (RANSAC\Algorithm.vb) - system parameters for some input data. A common task For this algorithm Is To find the median subset Of a specified Set. For the regular spaces, the subset Is:
 - Module NamespaceDoc (RANSAC\NamespaceDoc.vb) - The RANSAC (random sample consensus) robust model fitting algorithm.
 - Class Point (RANSAC\Point.vb)
@@ -118,6 +144,23 @@
 - Module SpecialFunctions (SpecialFunctions.vb) - @author Will_and_Sara
 
 ## Notable public members
+- Public Function LargestRemainder(fractions As Double(), total As Long) As Long()
+- Public Function ConserveMass(counts As Long(), target As Long, Optional order As Integer() = Nothing) As Long()
+- Public Function NormalizeToTotal(values As Double(), total As Double) As Double()
+- Public Function IsIntegerMass(counts As Long(), target As Long) As Boolean
+- Public Function Identity(n As Integer) As Integer()
+- Public Property Latent As Double()
+- Public Property Quantiles As Double()
+- Public Property Order As Integer()
+- Public Property Correlation As Double
+- Public Property Converged As Boolean = True
+- Public Overrides Function ToString() As String
+- Public Function Mix(targetRanks As Double(), noise As Double(), correlation As Double) As Double()
+- Public Function RanksToQuantiles(latent As Double()) As QuantileRanks
+- Public Function Sample(targetRanks As Double(), noise As Double(), correlation As Double) As CopulaSample
+- Public Function FindCorrelation(objective As Func(Of Double, Double),
+- Public Function Spearman(x As Double(), y As Double()) As Double
+- Public Function AverageRanks(values As Double()) As Double()
 - Public Property PeriodOfRecord As Integer
 - Public MustOverride Function GetInvCDF(probability As Double) As Double
 - Public MustOverride Function GetCDF(value As Double) As Double
@@ -161,24 +204,7 @@
 - Public Const I_PI As Double = 0.31830988618379069
 - Public Const F_EPSILON As Double = 0.000001
 - Public Const F_MAX As Double = 9999.0
-- Public Shared Function Beta(x As Double()) As Double
-- Public Shared Function GammaLn(x As Double) As Double
-- Public Shared Function ZNormal(z As Double) As Double
-- Public Shared Function ZInverse(p As Double) As Double
-- Public Shared Function ChiSquare(x As Double, freedom As Integer) As Double
-- Public Shared Function ChiSquareInverse(p As Double, freedom As Integer) As Double
-- Public Shared Function FDistribution(fValue As Double, freedom1 As Integer, freedom2 As Integer) As Double
-- Public Shared Function FDistributionInverse(p As Double, freedom1 As Integer, freedom2 As Integer) As Double
-- Public Shared Function TDistribution(T As Double, freedom As Integer) As Double
-- Public Shared Function TDistributionInverse(p As Double, freedom As Integer) As Double
-- Public Sub New()
-- Public Sub New(data As Double())
-- Public Sub New(Alpha As Double, Xi As Double)
-- Public Overrides Function GetInvCDF(probability As Double) As Double
-- Public Overrides Function GetCDF(value As Double) As Double
-- Public Overrides Function GetPDF(value As Double) As Double
-- Public Overrides Iterator Function Validate() As IEnumerable(Of Exception)
-- ... and 507 more
+- ... and 671 more
 
 ## Imports
 - cephes = Microsoft.VisualBasic.Math.Statistics.SpecialFunctions
@@ -196,18 +222,21 @@
 - Microsoft.VisualBasic.Math.Distributions
 - Microsoft.VisualBasic.Math.Distributions.MathGamma
 - Microsoft.VisualBasic.Math.LinearAlgebra
+- Microsoft.VisualBasic.Math.LinearAlgebra.Matrix.Compressed
 - Microsoft.VisualBasic.Math.Numerics
+- Microsoft.VisualBasic.Math.Numerics.RootFinding
 - Microsoft.VisualBasic.Math.Statistics.Distributions
 - Microsoft.VisualBasic.Math.Statistics.Linq
 - Microsoft.VisualBasic.Math.Statistics.MomentFunctions
+- Microsoft.VisualBasic.Math.Statistics.OrderStatistics
 - Microsoft.VisualBasic.Math.Statistics.ShapleyValue.TreeShap
 - Microsoft.VisualBasic.Serialization.JSON
 - rand = Microsoft.VisualBasic.Math.RandomExtensions
-- rand2 = Microsoft.VisualBasic.Math.RandomExtensions
-- randf2 = Microsoft.VisualBasic.Math.RandomExtensions
-- std = System.Math
 
 ## File tree
+- Apportionment\Apportion.vb
+- Copula\CopulaSample.vb
+- Copula\GaussianCopula.vb
 - Distributions\ContinuousDistribution.vb
 - Distributions\DiscreteDistribution.vb
 - Distributions\Distribution.vb
@@ -258,12 +287,27 @@
 - HypothesisTesting\T-test\Topt.vb
 - HypothesisTesting\T-test\Ttest.vb
 - HypothesisTesting\T-test\TwoSampleResult.vb
+- HypothesisTesting\Wilcoxon\ControlOrderStats.vb
+- HypothesisTesting\Wilcoxon\RankSumOptions.vb
+- HypothesisTesting\Wilcoxon\RankSumTable.vb
+- HypothesisTesting\Wilcoxon\Wilcoxon.vb
+- HypothesisTesting\Wilcoxon\WilcoxonResult.vb
+- MetaAnalysis\EvidenceCombination.vb
+- MetaAnalysis\Heterogeneity.vb
+- MetaAnalysis\PooledEvidence.vb
+- MetaAnalysis\RandomEffects.vb
+- MetaAnalysis\RandomEffectsOptions.vb
+- MetaAnalysis\StudyEffect.vb
 - MomentFunctions\BasicProductMoments.vb
 - MomentFunctions\BasicProductMomentsHistogram.vb
 - MomentFunctions\LinearMoments.vb
 - MomentFunctions\NamespaceDoc.vb
 - MomentFunctions\ProductMoments.vb
 - NamespaceDoc.vb
+- NormalDistribution.vb
+- OrderStatistics\OrderStatisticsTable.vb
+- OrderStatistics\QuantileProfile.vb
+- OrderStatistics\Quantiles.vb
 - RANSAC\Algorithm.vb
 - RANSAC\NamespaceDoc.vb
 - RANSAC\Point.vb

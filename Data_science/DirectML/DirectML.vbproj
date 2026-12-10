@@ -25,7 +25,7 @@
     <RepositoryUrl>https://github.com/xieguigang/sciBASIC</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageTags>scibasic;directml;d3d12;dxgi;gpu;interop;com;onnx;machine-learning</PackageTags>
-    <PackageReleaseNotes>This cycle: Improved the activation function parser; Added bugs fixed for the directml framework error; Improved handling of the shap mapping in directml.</PackageReleaseNotes>
+    <PackageReleaseNotes>Package maintenance release: build and packaging configuration updates only, no functional changes in this cycle.</PackageReleaseNotes>
     <PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>
     <PackageIcon>logo-knot.png</PackageIcon>
     <PackageReadmeFile>README.md</PackageReadmeFile>

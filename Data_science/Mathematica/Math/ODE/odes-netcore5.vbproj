@@ -23,7 +23,7 @@
 		<Title>Ordinary Differential Equation Solver Core for Dynamic Models</Title>
 		<AssemblyTitle>Microsoft.VisualBasic.Math.ODEsSolver</AssemblyTitle>
 		<PackageTags>scibasic;ode;differential-equations;runge-kutta;dormand-prince;bdf2;solver;simulation</PackageTags>
-    <PackageReleaseNotes>This cycle: Symbol renames; Implemented the sundials CVODE solver registry; Added unify ODEs system solver.</PackageReleaseNotes>
+    <PackageReleaseNotes>Package maintenance release: build and packaging configuration updates only, no functional changes in this cycle.</PackageReleaseNotes>
 		<PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>
 		<PackageReadmeFile>README.md</PackageReadmeFile>
 		<IncludeSymbols>True</IncludeSymbols>

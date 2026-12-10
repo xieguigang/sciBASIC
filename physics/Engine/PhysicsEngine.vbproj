@@ -24,7 +24,7 @@
     <Company>sciBASIC.NET Foundation</Company>
     <Copyright>Copyright (c) sciBASIC.NET Foundation</Copyright>
     <PackageTags>scibasic;physics-engine;rigid-body;collision-detection;convex-hull;sat;joints;3d-simulation;sph</PackageTags>
-    <PackageReleaseNotes>This cycle: Export gene target name for make intervertion chaining; Added improveements of the physic math; Set = fuzzygene.LoadContext(context, valueColumn, minCoverage).</PackageReleaseNotes>
+    <PackageReleaseNotes>Package maintenance release: build and packaging configuration updates only, no functional changes in this cycle.</PackageReleaseNotes>
     <PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <IncludeSymbols>True</IncludeSymbols>

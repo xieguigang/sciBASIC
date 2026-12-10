@@ -14,6 +14,20 @@
     <Version>10.8.9840.27444</Version>
     <AssemblyVersion>1.0.9840.27444</AssemblyVersion>
     <Configurations>Debug;Release;nuget_release</Configurations>
+    <Title>Lua Language Interpreter with CLR Interop Host</Title>
+    <Description>An embeddable Lua engine for sciBASIC#: a hand written lexer and AST parser, an evaluator with closures, tables and metatables, the standard runtime libraries including Lua string patterns, and a CLR interop bridge that resolves assemblies and marshals Lua values to .NET objects for overload, property and method dispatch.</Description>
+    <AssemblyTitle>Microsoft.VisualBasic.ApplicationServices.VM.Lua</AssemblyTitle>
+    <Authors>xieguigang &lt;I@xieguigang.me&gt;</Authors>
+    <Company>sciBASIC.NET Foundation</Company>
+    <Copyright>Copyright (c) sciBASIC.NET Foundation</Copyright>
+    <PackageProjectUrl>http://scibasic.net/</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/xieguigang/sciBASIC</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageTags>scibasic;lua;interpreter;scripting;clr-interop;ast-parser</PackageTags>
+    <PackageReleaseNotes>New package: a complete Lua engine with lexer, AST parser, evaluator, closures, tables and the standard runtime libraries, plus a CLR interop layer for assembly resolution and value marshalling.</PackageReleaseNotes>
+    <PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>
+    <PackageIcon>logo-knot.png</PackageIcon>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='nuget_release|x64'">
@@ -25,6 +39,14 @@
     <Compile Remove="test\**" />
     <EmbeddedResource Remove="test\**" />
     <None Remove="test\**" />
+    <None Include="..\..\vs_solutions\logo-knot.png">
+      <Pack>True</Pack>
+      <PackagePath>\</PackagePath>
+    </None>
+    <None Include="README.md">
+      <Pack>True</Pack>
+      <PackagePath>\</PackagePath>
+    </None>
   </ItemGroup>
 
 </Project>

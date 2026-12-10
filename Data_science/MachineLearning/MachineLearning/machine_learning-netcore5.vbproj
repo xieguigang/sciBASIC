@@ -19,10 +19,10 @@
 		<GenerateDocumentationFile>True</GenerateDocumentationFile>
 		<AssemblyVersion>1.0.9840.27444</AssemblyVersion>
 		<Title>Classical Machine Learning: Random Forest, SVM, GA and Q-Learning</Title>
-		<Description>A classical machine learning library for sciBASIC#: random forests, a LibSVM support vector machine port with grid parameter selection, genetic algorithm and differential evolution engines, tabular Q-learning, activation functions and normalized sample training datasets.</Description>
+		<Description>A classical machine learning library for sciBASIC#: random forests, a LibSVM support vector machine port with grid parameter selection, genetic algorithm and differential evolution engines, the NSGA-II multi-objective evolutionary algorithm with Pareto sorting and environmental selection, tabular Q-learning, activation functions and normalized sample training datasets.</Description>
 		<AssemblyTitle>Microsoft.VisualBasic.MachineLearning</AssemblyTitle>
-		<PackageTags>scibasic;machine-learning;random-forest;svm;genetic-algorithm;q-learning;activation-functions</PackageTags>
-    <PackageReleaseNotes>This cycle: Fixed the data type cast error; Improved the activation function parser; Implemented the MLP in base ML project.</PackageReleaseNotes>
+		<PackageTags>scibasic;machine-learning;random-forest;svm;genetic-algorithm;nsga-ii;multi-objective;q-learning;activation-functions</PackageTags>
+    <PackageReleaseNotes>This cycle: Added the NSGA-II multi-objective evolutionary algorithm with Pareto sorting, crowding distance and environmental selection; Fixed the SVM model and optimised the sample memory data structures; Added script style input parsing for the training tools.</PackageReleaseNotes>
 		<PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>
 		<RepositoryType>git</RepositoryType>
 		<PackageReadmeFile>README.md</PackageReadmeFile>

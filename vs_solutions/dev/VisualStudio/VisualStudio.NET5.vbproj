@@ -15,13 +15,13 @@
     <RepositoryType>git</RepositoryType>
     <Version>10.8.9840.27444</Version>
     <AssemblyVersion>1.0.9840.27444</AssemblyVersion>
-    <Description>Parses and writes .sln/.slnx solutions and .vbproj files, builds VB.NET symbol trees with a recursive descent parser, maps compiled assemblies by metadata reflection, decodes IL into syntax trees and resolves source maps for sciBASIC# code tooling.</Description>
+    <Description>Parses and writes .sln/.slnx solutions and .vbproj files, builds VB.NET symbol trees with a recursive descent parser, maps compiled assemblies by metadata reflection, decodes IL into syntax trees, resolves source maps, and drives dotnet CLI/MSBuild builds with structured output parsing for sciBASIC# code tooling.</Description>
     <AssemblyTitle>Microsoft.VisualBasic.ApplicationServices.Development.VisualStudio</AssemblyTitle>
     <Authors>xieguigang &lt;I@xieguigang.me&gt;</Authors>
     <Company>sciBASIC.NET Foundation</Company>
     <Copyright>Copyright (c) sciBASIC.NET Foundation</Copyright>
-    <PackageTags>scibasic;visual-studio;solution-parser;slnx;code-analysis;il-decompiler;source-map</PackageTags>
-    <PackageReleaseNotes>This cycle: Upgrade of the nuget package version number.</PackageReleaseNotes>
+    <PackageTags>scibasic;visual-studio;solution-parser;slnx;code-analysis;il-decompiler;source-map;dotnet-cli;msbuild</PackageTags>
+    <PackageReleaseNotes>This cycle: Added a dotnet CLI/MSBuild wrapper that captures build output into structured build models; Added the build output parser and a dotnet build self test.</PackageReleaseNotes>
     <PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>
     <PackageIcon>logo-knot.png</PackageIcon>
     <PackageReadmeFile>README.md</PackageReadmeFile>

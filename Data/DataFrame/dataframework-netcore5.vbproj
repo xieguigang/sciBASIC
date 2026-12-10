@@ -31,7 +31,7 @@
     <Title>Tabular Data Frame and CSV/ARFF Storage Provider Framework</Title>
     <AssemblyTitle>Microsoft.VisualBasic.Data.Framework</AssemblyTitle>
     <PackageTags>scibasic;dataframe;csv;arff;storage-provider;tabular-data</PackageTags>
-    <PackageReleaseNotes>This cycle: Load key-value profile; Fixed the xml comment error; Fixed the data annotation attributes.</PackageReleaseNotes>
+    <PackageReleaseNotes>This cycle: Added an RFC4180 streaming CSV tokenizer and improved the CSV type format parsing; Fixed the numeric table read and write paths.</PackageReleaseNotes>
     <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>
 

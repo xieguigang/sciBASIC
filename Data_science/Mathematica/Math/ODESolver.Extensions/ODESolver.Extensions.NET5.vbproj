@@ -21,7 +21,7 @@
 		<Title>ODE Solver Extensions: Result Export and Correlation Analysis</Title>
 		<AssemblyTitle>Microsoft.VisualBasic.Math.ODEsSolver.Extensions</AssemblyTitle>
 		<PackageTags>scibasic;ode-solver;data-frame;correlation;csv-export;pearson</PackageTags>
-    <PackageReleaseNotes>This cycle: Fixed the symbol reference; Enable optimization.</PackageReleaseNotes>
+    <PackageReleaseNotes>Package maintenance release: build and packaging configuration updates only, no functional changes in this cycle.</PackageReleaseNotes>
 		<PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>
 		<PackageReadmeFile>README.md</PackageReadmeFile>
 		<IncludeSymbols>True</IncludeSymbols>

@@ -19,7 +19,7 @@
     <RemoveIntegerChecks>true</RemoveIntegerChecks>
     <Platforms>AnyCPU;x64</Platforms>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
-    <Description>A CUDA compute framework for sciBASIC#: zero-dependency Driver API and NVRTC interop for device, context, stream and memory management, JIT compilation of embedded .cu kernels, plus an IL emitter that translates marked .NET methods into CUDA C source.</Description>
+    <Description>A CUDA compute framework for sciBASIC#: zero-dependency Driver API and NVRTC interop for device, context, stream and memory management, JIT compilation of embedded .cu kernels, an IL emitter that translates marked .NET methods into CUDA C source, and GPU accelerated sorting, random number generation and linear algebra kernels.</Description>
     <OutputPath>../../.nuget/</OutputPath>
     <Configurations>Debug;Release;nuget_release;Rsharp_app_release</Configurations>
     <Title>Pure-Interop CUDA Compute Framework with IL-to-CUDA Kernel Emitter</Title>
@@ -30,8 +30,8 @@
     <PackageProjectUrl>http://scibasic.net/</PackageProjectUrl>
     <RepositoryUrl>https://github.com/xieguigang/sciBASIC</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
-    <PackageTags>scibasic;cuda;nvrtc;gpu;cuda-driver-api;jit-compilation;il-to-cuda</PackageTags>
-    <PackageReleaseNotes>Package maintenance release: build and packaging configuration updates only, no functional changes in this cycle.</PackageReleaseNotes>
+    <PackageTags>scibasic;cuda;nvrtc;gpu;cuda-driver-api;jit-compilation;il-to-cuda;gpu-sort;gpu-linalg</PackageTags>
+    <PackageReleaseNotes>This cycle: Added the GPU sort, random number generation and linear algebra modules with their CUDA kernels; Added the sort audit program.</PackageReleaseNotes>
     <PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>
     <PackageIcon>logo-knot.png</PackageIcon>
     <PackageReadmeFile>README.md</PackageReadmeFile>

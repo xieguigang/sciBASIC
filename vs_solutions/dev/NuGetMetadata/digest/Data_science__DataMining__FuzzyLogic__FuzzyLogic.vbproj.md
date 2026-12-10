@@ -3,15 +3,15 @@
 - RootNamespace : Microsoft.VisualBasic.DataMining.FuzzyLogic
 - AssemblyName  : Microsoft.VisualBasic.DataMining.FuzzyLogic
 - TargetFramework: net10.0
-- Source files  : 49
-- Existing Title: 
-- Existing Desc : 
-- Existing Tags : 
+- Source files  : 50
+- Existing Title: Fuzzy Logic and Boolean Network Inference Toolkit
+- Existing Desc : A managed fuzzy inference library for sciBASIC# covering Mamdani and Takagi-Sugeno rule engines, fuzzy cognitive maps, Boolean and probabilistic Boolean networks, hybrid models, and SIMD plus parallel execution paths for large rule sets.
+- Existing Tags : scibasic;fuzzy-logic;boolean-network;fcm;mamdani;takagi-sugeno;simd
 
 ## Namespaces
 - BooleanNetworks  [files: 12]
 - FuzzyCognitiveMaps  [files: 7]
-- Hybrid  [files: 2]
+- Hybrid  [files: 3]
 - Mamdani  [files: 8]
 - Mamdani.Models  [files: 4]
 - TSK  [files: 12]
@@ -25,6 +25,7 @@
 - Interface IBooleanRule (BooleanNetworks\IBooleanRule.vb) - 规则只负责「输入布尔向量 → 布尔输出」，不关心节点名称、父节点索引或连续值二值化。
 - Interface IStateBinarizer (BooleanNetworks\IBooleanRule.vb)
 - Interface IActivationFunction (FuzzyCognitiveMaps\IActivationFunction.vb)
+- Interface ITskActivationMapper (Hybrid\ITskActivationMapper.vb) - <para> 之前 TSK 输出与 FCM 激活被直接做算术平均（<c>(a + z) / 2</c>）， 两者量纲完全不同（原始表达量/z 值 vs 隶属度），平均出来的数没有意义。
 - Class FuzzyEngine (Mamdani\FuzzyEngine.vb) - Represents the inferential engine.
 - Class FuzzyRule (Mamdani\FuzzyRule.vb) - Represents a rule.
 - Class FuzzyRuleCollection (Mamdani\FuzzyRuleCollection.vb) - Represents a collection of rules.
@@ -127,7 +128,7 @@
 - Public Sub New(geneNames As String(), values As Boolean?(,))
 - Public Sub New(geneNames As String(), values As Boolean(,))
 - Public ReadOnly Property GeneNames As String()
-- ... and 446 more
+- ... and 454 more
 
 ## Imports
 - BN = Microsoft.VisualBasic.DataMining.FuzzyLogic.BooleanNetworks
@@ -181,6 +182,7 @@
 - FuzzyCognitiveMaps\IActivationFunction.vb
 - FuzzyCognitiveMaps\NamespaceDoc.vb
 - Hybrid\FuzzyCausalBridge.vb
+- Hybrid\ITskActivationMapper.vb
 - Hybrid\NamespaceDoc.vb
 - Mamdani\FuzzyEngine.vb
 - Mamdani\FuzzyRule.vb

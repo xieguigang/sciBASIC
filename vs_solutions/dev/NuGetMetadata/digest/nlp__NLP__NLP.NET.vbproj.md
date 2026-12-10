@@ -3,7 +3,7 @@
 - RootNamespace : Microsoft.VisualBasic.Data.NLP
 - AssemblyName  : Microsoft.VisualBasic.Data.NLP
 - TargetFramework: net10.0
-- Source files  : 52
+- Source files  : 54
 - Existing Title: Natural Language Processing Toolkit: Tokenizers, Stemmer, BM25 and LDA
 - Existing Desc : NLP toolkit for sciBASIC#: Chinese word segmentation via max-match, HMM and a HuggingFace-compatible BPE/WordPiece/Unigram pipeline, plus a Porter stemmer, TF-IDF, bigram extraction, BM25 ranked search and Gibbs-sampled LDA topic modeling.
 - Existing Tags : scibasic;nlp;tokenizer;chinese-tokenizer;bm25;lda;tf-idf
@@ -12,6 +12,7 @@
 - BM25  [files: 6]
 - ChineseTokenizer  [files: 5]
 - ChineseTokenizer.HuggingFace  [files: 16]
+- ChineseTokenizer.SentencePiece  [files: 2]
 - LDA  [files: 10]
 - Model  [files: 6]
 
@@ -68,6 +69,10 @@
 - Class ModelSection (Tokenizer\src\HuggingFace\TokenizerJson.vb) - tokenizer.json 中 <c>model</c> 段的强类型描述。
 - Class TokenizerJson (Tokenizer\src\HuggingFace\TokenizerJson.vb) - tokenizer.json 的强类型描述。 <c>normalizer</c> / <c>pre_tokenizer</c> / <c>post_processor</c> / <c>decoder</c> 这四个段落是依据 <c>type</c> 字段区分的多态结构，因此这里保留其原始的
 - Module NamespaceDoc (Tokenizer\src\NamespaceDoc.vb) - Chinese word segmentation tokenizers: dictionary based maximum matching and HMM based segmentation, together with the word dictionary and trie index that back them.
+- Class T5TokenIds (Tokenizer\src\SentencePiece\SentencePieceModel.vb)
+- Class SentencePiecePiece (Tokenizer\src\SentencePiece\SentencePieceModel.vb)
+- Class SentencePieceModel (Tokenizer\src\SentencePiece\SentencePieceModel.vb) - SentencePiece <c>.model</c> 的最小只读解析器（protobuf 线格式，无第三方依赖）。 <para> 只读取 <c>ModelProto.pieces</c>（field 1）；<c>trainer_spec</c> / <c>normalizer_spec</c>
+- Class MolT5Tokenizer (Tokenizer\src\SentencePiece\T5TokenizerAdapter.vb) - MolT5 的分词适配：复用 <c>tokenizer.json</c> 的 Unigram/Metaspace 流水线， 并保证末尾存在 <c>&lt;/s&gt;</c>。
 
 ## Notable public members
 - Public Property K1 As Double = 1.2
@@ -130,7 +135,7 @@
 - Friend Const CACHE_LINE_INTS As Integer = 16
 - Friend Sub New(K As Integer, alpha As Double, beta As Double, V As Integer,
 - Friend Function GetSlot(w As Integer) As Integer
-- ... and 328 more
+- ... and 347 more
 
 ## Imports
 - dft = Microsoft.VisualBasic.Data.Framework.DataFrame
@@ -211,5 +216,7 @@
 - Tokenizer\src\HuggingFace\WordPieceModel.vb
 - Tokenizer\src\MaxMatchTokenizer.vb
 - Tokenizer\src\NamespaceDoc.vb
+- Tokenizer\src\SentencePiece\SentencePieceModel.vb
+- Tokenizer\src\SentencePiece\T5TokenizerAdapter.vb
 - Tokenizer\src\WordDictionary.vb
 

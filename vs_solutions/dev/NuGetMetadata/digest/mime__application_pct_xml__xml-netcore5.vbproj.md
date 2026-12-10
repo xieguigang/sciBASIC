@@ -3,23 +3,27 @@
 - RootNamespace : Microsoft.VisualBasic.MIME.application.xml
 - AssemblyName  : Microsoft.VisualBasic.MIME.application.xml
 - TargetFramework: net10.0
-- Source files  : 29
+- Source files  : 31
 - Existing Title: XML Toolkit with XSD Models, MathML and XPath Queries
 - Existing Desc : XML helpers for sciBASIC#: an XSD schema element data model, MathML content markup parsed into expression objects, a lightweight XPath query engine, and a generic XmlElement tree with reflection based object graph loading, plus a code generator.
 - Existing Tags : scibasic;xml;xsd;mathml;xpath;code-generator
 
 ## Namespaces
-- MathML  [files: 11]
+- MathML  [files: 13]
 - xsd  [files: 2]
 
 ## Public types
 - Class CodeGenerator (CodeGenerator.vb) - Generate the VB.NET class code based on the xsd definition The generated source contains <c>XmlSerializer</c> friendly classes: global complexTypes become classes, enumerating simpleTypes become enums, global
 - Enum actiontypes (MathML\actiontypes.vb)
 - Module ContentBuilder (MathML\contentBuilder.vb)
+- Class BoundedOperatorExpression (MathML\Expression\AdvancedExpression.vb) - A bounded mathematical operator such as sum, product, integral or limit.
+- Class MatrixExpression (MathML\Expression\AdvancedExpression.vb) - A matrix expression parsed from Content MathML matrix/matrixrow elements.
 - Class BinaryExpression (MathML\Expression\BinaryExpression.vb)
 - Class LambdaExpression (MathML\Expression\LambdaExpression.vb) - A lambda expression that consist with the <see cref="parameters"/> and <see cref="lambda"/> body.
 - Class MathFunctionExpression (MathML\Expression\MathFunctionExpression.vb)
 - Class SymbolExpression (MathML\Expression\SymbolExpression.vb)
+- Module LaTeXMath (MathML\LaTeX\LaTeXMath.vb) - LaTeX formula string support for the MathML expression object model.
+- Enum LaTeXTokenKind (MathML\LaTeX\LaTeXMath.vb)
 - Enum mathOperators (MathML\mathOperators.vb)
 - Module NamespaceDoc (MathML\NamespaceDoc.vb) - MathML content models: math element and operator enums, the expression types (binary, lambda, function and symbol) and the content builder that assembles MathML expressions.
 - Class Apply (MathML\XML\Apply.vb) - the math xml data should be parsed via the method: <see cref="ContentBuilder.ParseXml(XmlElement)"/>
@@ -71,6 +75,14 @@
 - Public Function SimplyOperator(text As String) As String
 - Friend Function ToString(lambda As BinaryExpression) As String
 - Public Function ParseXml(mathML As XmlElement) As LambdaExpression
+- Public Property variable As String
+- Public Property lower As MathExpression
+- Public Property upper As MathExpression
+- Public Property degree As MathExpression
+- Public Property body As MathExpression
+- Public Overrides Function ToString() As String
+- Public Property rows As MathExpression()()
+- Public Overrides Function ToString() As String
 - Public Property applyleft As MathExpression
 - Public Property applyright As MathExpression
 - Public Overrides Function ToString() As String
@@ -85,6 +97,16 @@
 - Public Property text As String
 - Public Property isNumericLiteral As Boolean
 - Public Overrides Function ToString() As String
+- Public Function ParseLatex(text As String) As LambdaExpression
+- Public Function FromLatex(text As String) As LambdaExpression
+- Public Function ParseLatexExpression(text As String) As MathExpression
+- Public Function ToLatex(lambda As LambdaExpression) As String
+- Public Function ToLatex(expression As MathExpression) As String
+- Public Property Kind As LaTeXTokenKind
+- Public Property Value As String
+- Public Property Start As Integer
+- Friend Sub New(text As String)
+- Friend Function ParseRoot() As MathExpression
 - Public Property divide As mathOperator
 - Public Property times As mathOperator
 - Public Property plus As mathOperator
@@ -105,25 +127,7 @@
 - Public Property apply As Apply
 - Public Overrides Function ToString() As String
 - Public Property ci As String()
-- Public Overrides Function ToString() As String
-- Public Function Load(xml As XmlElement) As Object
-- Public Shared Function LoadXml(Of T)(xml As String) As T
-- Public Function ParseXml(xml As String) As XmlElement
-- Public Property name As String
-- Public Property attributes As Dictionary(Of String, String)
-- Public Property elements As XmlElement()
-- Public Property text As String
-- Public Property comment As String
-- Public ReadOnly Property id As String Implements IReadOnlyId.Identity
-- Public Function getElementById(id As String) As XmlElement
-- Public Iterator Function getElementsByTagName(name As String) As IEnumerable(Of XmlElement)
-- Public Overrides Function ToString() As String
-- Public Shared Function ParseXmlText(xmlText As String) As XmlElement
-- Public Property expression As String
-- Public Property selectNext As XPath
-- Public MustOverride Function Query(document As IXmlDocumentTree) As IXmlNode()
-- Public Shared Function Parse(expression As String) As XPath
-- ... and 100 more
+- ... and 118 more
 
 ## Imports
 - Microsoft.VisualBasic.ComponentModel.Collection
@@ -153,10 +157,12 @@
 - CodeGenerator.vb
 - MathML\actiontypes.vb
 - MathML\contentBuilder.vb
+- MathML\Expression\AdvancedExpression.vb
 - MathML\Expression\BinaryExpression.vb
 - MathML\Expression\LambdaExpression.vb
 - MathML\Expression\MathFunctionExpression.vb
 - MathML\Expression\SymbolExpression.vb
+- MathML\LaTeX\LaTeXMath.vb
 - MathML\mathOperators.vb
 - MathML\NamespaceDoc.vb
 - MathML\XML\Apply.vb
