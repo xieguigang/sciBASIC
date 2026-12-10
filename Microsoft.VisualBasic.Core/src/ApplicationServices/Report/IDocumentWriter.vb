@@ -111,6 +111,12 @@ Namespace ApplicationServices.Report
         Function BlockquoteStyle(style As WordStyle) As IDocumentWriter
         ''' <summary>设置文档标题样式。</summary>
         Function TitleStyle(style As WordStyle) As IDocumentWriter
+        ''' <summary>
+        ''' 应用一份样式主题（页面 + 全部文字/表格样式）。
+        ''' </summary>
+        ''' <param name="theme">样式主题；值为 Nothing 的样式项表示保持写入器内置默认值。</param>
+        ''' <returns>自身，便于链式调用。</returns>
+        Function ApplyTheme(theme As ReportTheme) As IDocumentWriter
 
         ' === 页面设置（尺寸单位 twips，与 WordDocument 一致） ===
 

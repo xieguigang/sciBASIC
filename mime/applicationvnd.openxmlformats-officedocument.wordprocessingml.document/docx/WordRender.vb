@@ -48,6 +48,13 @@ Public Class WordRender : Inherits ReportRender
     Public Property Theme As ThesisFormatting
 
     ''' <summary>
+    ''' CSS 样式主题。非空时在 <see cref="Theme"/> 之后应用（优先级更高）；
+    ''' 由外部 CSS 文本解析得到的 <see cref="ReportTheme"/> 可以从这里注入。
+    ''' </summary>
+    ''' <returns></returns>
+    Public Property CssTheme As ReportTheme
+
+    ''' <summary>
     ''' 文档题目（封面/首页标题）。非空时在正文内容之前写入
     ''' （<see cref="WordDocument.DocTitle"/>）。
     ''' </summary>
@@ -152,6 +159,9 @@ Public Class WordRender : Inherits ReportRender
 
             If Theme IsNot Nothing Then
                 Call Theme.ApplyTo(doc)
+            End If
+            If CssTheme IsNot Nothing Then
+                Call doc.ApplyTheme(CssTheme)
             End If
             If Not String.IsNullOrEmpty(DocumentTitle) Then
                 Call doc.DocTitle(DocumentTitle)

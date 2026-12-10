@@ -123,6 +123,8 @@ Public Class RtfSerializer
     Private ReadOnly blockquoteStyle As WordStyle
     Private ReadOnly titleStyle As WordStyle
     Private ReadOnly tableStyle As TableStyle
+    Private ReadOnly tableTextStyle As WordStyle
+    Private ReadOnly captionStyle As WordStyle
     Private ReadOnly meta As RtfWriteMeta
 
     ' 渲染期状态
@@ -138,7 +140,9 @@ Public Class RtfSerializer
                     marginBottom As Integer, marginLeft As Integer,
                     headingStyles As WordStyle(), paragraphStyle As WordStyle, defaultStyle As WordStyle,
                     codeStyle As WordStyle, blockquoteStyle As WordStyle, titleStyle As WordStyle,
-                    tableStyle As TableStyle, meta As RtfWriteMeta)
+                    tableStyle As TableStyle, meta As RtfWriteMeta,
+                    Optional tableTextStyle As WordStyle = Nothing,
+                    Optional captionStyle As WordStyle = Nothing)
 
         Me.blocks = blocks
         Me.pageWidth = pageWidth
@@ -150,6 +154,8 @@ Public Class RtfSerializer
         Me.blockquoteStyle = If(blockquoteStyle, Me.paragraphStyle)
         Me.titleStyle = If(titleStyle, Me.paragraphStyle)
         Me.tableStyle = If(tableStyle, New TableStyle())
+        Me.tableTextStyle = tableTextStyle
+        Me.captionStyle = captionStyle
         Me.meta = meta
 
         ' 预登记默认字体，保证 \deff0 指向有效的字体表项
@@ -166,12 +172,15 @@ Public Class RtfSerializer
                            marginBottom As Integer, marginLeft As Integer,
                            headingStyles As WordStyle(), paragraphStyle As WordStyle, defaultStyle As WordStyle,
                            codeStyle As WordStyle, blockquoteStyle As WordStyle, titleStyle As WordStyle,
-                           tableStyle As TableStyle, meta As RtfWriteMeta)
+                           tableStyle As TableStyle, meta As RtfWriteMeta,
+                           Optional tableTextStyle As WordStyle = Nothing,
+                           Optional captionStyle As WordStyle = Nothing)
 
         Dim serializer As New RtfSerializer(blocks, pageWidth, pageHeight,
                                             marginTop, marginRight, marginBottom, marginLeft,
                                             headingStyles, paragraphStyle, defaultStyle,
-                                            codeStyle, blockquoteStyle, titleStyle, tableStyle, meta)
+                                            codeStyle, blockquoteStyle, titleStyle, tableStyle, meta,
+                                            tableTextStyle, captionStyle)
 
         Call SaveText(filePath, serializer.ToText())
     End Sub
@@ -523,6 +532,8 @@ Public Class RtfSerializer
     Private Sub WriteTableRow(cells As String(), widths As Integer(), alignments As String(), leftOffset As Integer,
                               isHeader As Boolean, threeLine As Boolean, altRow As Boolean, isLastRow As Boolean)
         Dim borderWidth As Integer = System.Math.Max(5, CInt(tableStyle.BorderSize * 2.5))
+        Dim outerWidth As Integer = System.Math.Max(5, CInt(tableStyle.ThreeLineOuterSize * 2.5))
+        Dim innerWidth As Integer = System.Math.Max(5, CInt(tableStyle.ThreeLineInnerSize * 2.5))
         Dim borderColor As Integer = colors.Lookup(tableStyle.BorderColor)
         Dim headerBack As Integer = colors.Lookup(tableStyle.HeaderBackColor)
         Dim altBack As Integer = colors.Lookup(tableStyle.AltRowBackColor)
@@ -544,9 +555,14 @@ Public Class RtfSerializer
         For j As Integer = 0 To widths.Length - 1
             boundary += widths(j)
 
-            If showTop Then Call AppendBorder(content, "\clbrdrt", borderWidth, borderColor)
+            If showTop Then Call AppendBorder(content, "\clbrdrt", If(threeLine, outerWidth, borderWidth), borderColor)
             If showSide Then Call AppendBorder(content, "\clbrdrl", borderWidth, borderColor)
-            If showBottom Then Call AppendBorder(content, "\clbrdrb", borderWidth, borderColor)
+            If showBottom Then
+                ' 三线表：表头下为细线，末行底部为粗线
+                Dim bottomWidth As Integer = If(threeLine AndAlso Not isLastRow, innerWidth, If(threeLine, outerWidth, borderWidth))
+
+                Call AppendBorder(content, "\clbrdrb", bottomWidth, borderColor)
+            End If
             If showSide Then Call AppendBorder(content, "\clbrdrr", borderWidth, borderColor)
 
             If cellBack > 0 Then Call content.Append("\clcbpat").Append(cellBack)
@@ -554,8 +570,9 @@ Public Class RtfSerializer
         Next
 
         ' 单元格内容
-        Dim headerProps As String = CharProps(paragraphStyle, tableStyle.HeaderForeColor, tableStyle.HeaderBold)
-        Dim normalProps As String = CharProps(paragraphStyle)
+        Dim cellTextStyle As WordStyle = If(tableTextStyle, paragraphStyle)
+        Dim headerProps As String = CharProps(cellTextStyle, tableStyle.HeaderForeColor, tableStyle.HeaderBold)
+        Dim normalProps As String = CharProps(cellTextStyle)
 
         For j As Integer = 0 To widths.Length - 1
             Dim text As String = If(cells IsNot Nothing AndAlso j < cells.Length AndAlso cells(j) IsNot Nothing, cells(j), "")
@@ -648,7 +665,13 @@ Public Class RtfSerializer
 
         If Not String.IsNullOrEmpty(block.ImageCaption) Then
             Call content.Append("\pard\qc")
-            Call content.Append(CharProps(paragraphStyle, WordColors.DarkGray, False, 9))
+
+            If captionStyle Is Nothing Then
+                Call content.Append(CharProps(paragraphStyle, WordColors.DarkGray, False, 9))
+            Else
+                Call content.Append(CharProps(captionStyle, captionStyle.ForeColor, captionStyle.Bold, captionStyle.Size))
+            End If
+
             Call content.Append(EscapeText(block.ImageCaption))
             Call content.Append("\par").Append(vbCrLf)
         End If

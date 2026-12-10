@@ -80,5 +80,20 @@ Namespace ApplicationServices.Report
         ''' <summary>单元格内边距（twips）。</summary>
         Public Property CellPadding As Integer = 120
 
+        ''' <summary>
+        ''' 三线表的外框线粗细（以 1/8 pt 为单位）。默认 12 即 1.5pt，与旧版硬编码值一致。
+        ''' </summary>
+        Public Property ThreeLineOuterSize As Integer = 12
+
+        ''' <summary>
+        ''' 三线表的表头分隔线粗细（以 1/8 pt 为单位）。默认 6 即 0.75pt，与旧版硬编码值一致。
+        ''' </summary>
+        Public Property ThreeLineInnerSize As Integer = 6
+
+        ''' <summary>创建深拷贝。</summary>
+        Public Function Clone() As TableStyle
+            Return DirectCast(Me.MemberwiseClone(), TableStyle)
+        End Function
+
     End Class
 End Namespace

@@ -52,6 +52,12 @@ Public Class PdfRender : Inherits ReportRender
     Public Property DocumentTitle As String = ""
 
     ''' <summary>
+    ''' CSS 样式主题；非空时在文档初始化阶段应用到 <see cref="Document"/>。
+    ''' </summary>
+    ''' <returns></returns>
+    Public Property CssTheme As ReportTheme
+
+    ''' <summary>
     ''' 是否在正文内容之前插入目录（<see cref="PdfDocument.Toc"/>）。
     ''' </summary>
     ''' <returns></returns>
@@ -137,6 +143,9 @@ Public Class PdfRender : Inherits ReportRender
         End If
 
         If Not _preludeApplied Then
+            If CssTheme IsNot Nothing Then
+                Call _document.ApplyTheme(CssTheme)
+            End If
             If Not String.IsNullOrEmpty(DocumentTitle) Then
                 Call _document.DocTitle(DocumentTitle)
             End If

@@ -56,6 +56,9 @@ Public Class XpsTextStyle
     ''' <summary>文字颜色（#RRGGBB）。</summary>
     Public Property ForeColor As String = "#000000"
 
+    ''' <summary>底纹颜色（#RRGGBB，空字符串表示无底纹）。</summary>
+    Public Property BackColor As String = ""
+
     ''' <summary>段前间距（磅）。</summary>
     Public Property SpaceBefore As Double = 0
 
@@ -86,6 +89,7 @@ Public Class XpsTextStyle
             .Bold = Bold,
             .Italic = Italic,
             .ForeColor = ForeColor,
+            .BackColor = BackColor,
             .SpaceBefore = SpaceBefore,
             .SpaceAfter = SpaceAfter,
             .LineSpacing = LineSpacing,

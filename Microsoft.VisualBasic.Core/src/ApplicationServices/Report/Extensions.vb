@@ -13,8 +13,10 @@ Namespace ApplicationServices.Report
         End Function
 
         <Extension>
-        Public Function ToHtml(docBlocks As IEnumerable(Of Block), Optional title As String = Nothing) As String
-            Dim render As New HtmlRender With {.title = title}
+        Public Function ToHtml(docBlocks As IEnumerable(Of Block),
+                               Optional title As String = Nothing,
+                               Optional style As ReportTheme = Nothing) As String
+            Dim render As New HtmlRender With {.title = title, .Style = style}
             Call render.Render(docBlocks)
 
             Return render.Output

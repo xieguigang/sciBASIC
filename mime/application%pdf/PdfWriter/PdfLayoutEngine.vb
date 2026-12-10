@@ -95,6 +95,8 @@ Public Class PdfLayoutEngine
     Private headingStyles() As WordStyle
     Private paraStyle, codeStyle, quoteStyle, titleStyle As WordStyle
     Private tableStyle As TableStyle
+    Private tableTextStyle As WordStyle
+    Private captionStyle As WordStyle
     Private blocks As List(Of PdfBlock)
 
     Private images As New List(Of PdfImageObject)()
@@ -116,7 +118,9 @@ Public Class PdfLayoutEngine
                    fontRes As PdfFontResource,
                    headingStyles() As WordStyle, paraStyle As WordStyle, codeStyle As WordStyle,
                    quoteStyle As WordStyle, titleStyle As WordStyle, tableStyle As TableStyle,
-                   blocks As List(Of PdfBlock))
+                   blocks As List(Of PdfBlock),
+                   Optional tableTextStyle As WordStyle = Nothing,
+                   Optional captionStyle As WordStyle = Nothing)
         pageW = pageWidthPt
         pageH = pageHeightPt
         mTop = marginTop : mRight = marginRight : mBottom = marginBottom : mLeft = marginLeft
@@ -128,6 +132,8 @@ Public Class PdfLayoutEngine
         Me.quoteStyle = quoteStyle
         Me.titleStyle = titleStyle
         Me.tableStyle = tableStyle
+        Me.tableTextStyle = tableTextStyle
+        Me.captionStyle = captionStyle
         Me.blocks = blocks
 
         ' 预扫描标题顺序与目录设置
@@ -512,12 +518,12 @@ Public Class PdfLayoutEngine
         If b.TableCenter Then startX = mLeft + (contentW - totalW) / 2
 
         Dim pad = 4.0
-        Dim headerSize = 10.0
-        Dim cellSize = 10.0
+        Dim cellStyle As WordStyle = TableTextStyleOrDefault()
+        Dim cellSize As Double = cellStyle.Size
         Dim lineH = cellSize * 1.2
 
         ' 表头
-        DrawTableRow(headers, startX, colW, pad, lineH, cellSize, align,
+        DrawTableRow(headers, startX, colW, pad, lineH, cellSize, align, cellStyle,
                      headerBack:=PdfColor.FromHex(If(String.IsNullOrEmpty(tableStyle.HeaderBackColor), "4472C4", tableStyle.HeaderBackColor)),
                      headerFore:=PdfColor.FromHex(If(String.IsNullOrEmpty(tableStyle.HeaderForeColor), "FFFFFF", tableStyle.HeaderForeColor)),
                      isHeader:=True, threeLine:=b.TableThreeLine, bold:=tableStyle.HeaderBold)
@@ -537,7 +543,7 @@ Public Class PdfLayoutEngine
             If y + rowH > pageH - mBottom Then
                 ' 换页并重复表头
                 NewPage(localResult)
-                DrawTableRow(headers, startX, colW, pad, lineH, cellSize, align,
+                DrawTableRow(headers, startX, colW, pad, lineH, cellSize, align, cellStyle,
                              headerBack:=PdfColor.FromHex(If(String.IsNullOrEmpty(tableStyle.HeaderBackColor), "4472C4", tableStyle.HeaderBackColor)),
                              headerFore:=PdfColor.FromHex(If(String.IsNullOrEmpty(tableStyle.HeaderForeColor), "FFFFFF", tableStyle.HeaderForeColor)),
                              isHeader:=True, threeLine:=b.TableThreeLine, bold:=tableStyle.HeaderBold)
@@ -560,9 +566,9 @@ Public Class PdfLayoutEngine
                 ElseIf al = "center" Then
                     tx = cx + (colW(c) - PdfFontResource.MeasureText(cellText, cellSize)) / 2
                 End If
-                Dim fill = PdfColor.FromHex("000000").ToFill()
+                Dim fill = PdfColor.FromHex(If(String.IsNullOrEmpty(cellStyle.ForeColor), "000000", cellStyle.ForeColor)).ToFill()
                 For li = 0 To lines.Count - 1
-                    DrawLine(lines(li), tx, y + cellSize + pad + li * lineH, New WordStyle With {.Size = cellSize, .FontName = "Microsoft YaHei", .FontNameEastAsia = "Microsoft YaHei"}, fill, cellSize)
+                    DrawLine(lines(li), tx, y + cellSize + pad + li * lineH, New WordStyle With {.Size = cellSize, .FontName = cellStyle.FontName, .FontNameEastAsia = cellStyle.FontNameEastAsia}, fill, cellSize)
                 Next
                 cx += colW(c)
             Next
@@ -575,7 +581,14 @@ Public Class PdfLayoutEngine
         y += 8
     End Sub
 
+    Private Function TableTextStyleOrDefault() As WordStyle
+        If tableTextStyle IsNot Nothing Then Return tableTextStyle
+
+        Return New WordStyle With {.Size = 10, .FontName = "Microsoft YaHei", .FontNameEastAsia = "Microsoft YaHei"}
+    End Function
+
     Private Sub DrawTableRow(headers As String(), x As Double, colW() As Double, pad As Double, lineH As Double, size As Double, align As String(),
+                             textStyle As WordStyle,
                              headerBack As PdfColor, headerFore As PdfColor, isHeader As Boolean, threeLine As Boolean, bold As Boolean)
         Dim maxLines = 1
         For c = 0 To headers.Length - 1
@@ -597,7 +610,8 @@ Public Class PdfLayoutEngine
             If al = "right" Then tx = cx + colW(c) - pad - w
             If al = "center" Then tx = cx + (colW(c) - w) / 2
             Dim fill = If(threeLine, PdfColor.FromHex("000000").ToFill(), headerFore.ToFill())
-            DrawLine(headers(c), tx, y + size + pad, New WordStyle With {.Bold = bold, .Size = size, .FontName = "Microsoft YaHei", .FontNameEastAsia = "Microsoft YaHei"}, fill, size)
+            Dim rowStyle As New WordStyle With {.Bold = bold, .Size = size, .FontName = textStyle.FontName, .FontNameEastAsia = textStyle.FontNameEastAsia}
+            DrawLine(headers(c), tx, y + size + pad, rowStyle, fill, size)
             cx += colW(c)
         Next
         y += rowH
@@ -712,11 +726,15 @@ Public Class PdfLayoutEngine
 
         ' 图注
         If Not String.IsNullOrEmpty(b.ImageCaption) Then
-            Dim capStyle = New WordStyle With {.Size = 9, .Italic = True, .FontName = "Microsoft YaHei", .FontNameEastAsia = "Microsoft YaHei", .ForeColor = "595959"}
-            Dim capLines = WrapText(b.ImageCaption, contentW, 9)
-            Dim capH = capLines.Count * (9 * 1.2)
+            Dim capStyle As WordStyle = If(captionStyle,
+                New WordStyle With {.Size = 9, .Italic = True, .FontName = "Microsoft YaHei", .FontNameEastAsia = "Microsoft YaHei", .ForeColor = "595959"})
+            Dim capSize As Double = If(capStyle.Size > 0, capStyle.Size, 9)
+            Dim capColor As String = If(String.IsNullOrEmpty(capStyle.ForeColor), "595959", capStyle.ForeColor)
+            Dim capLines = WrapText(b.ImageCaption, contentW, capSize)
+            Dim capH = capLines.Count * (capSize * 1.2)
+
             For i = 0 To capLines.Count - 1
-                DrawCenteredLine(capLines(i), mLeft + contentW / 2, y + 9 + i * (9 * 1.2), capStyle, PdfColor.FromHex("595959").ToFill(), 9)
+                DrawCenteredLine(capLines(i), mLeft + contentW / 2, y + capSize + i * (capSize * 1.2), capStyle, PdfColor.FromHex(capColor).ToFill(), capSize)
             Next
             y += capH + 4
         End If
