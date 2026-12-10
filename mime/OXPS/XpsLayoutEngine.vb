@@ -133,6 +133,14 @@ Public Class XpsLayoutEngine
     Private ReadOnly quoteStyle As XpsTextStyle
     Private ReadOnly titleStyle As XpsTextStyle
 
+    ' === CSS 主题（best effort） ===
+    Private ReadOnly tableStyle As TableStyle
+    Private ReadOnly tableTextStyle As XpsTextStyle
+    Private ReadOnly captionStyle As XpsTextStyle
+    Private ReadOnly quoteBorderColor As String
+    Private ReadOnly hrColor As String
+    Private ReadOnly themeApplied As Boolean
+
     Private ReadOnly pages As New List(Of XpsPage)()
     Private ReadOnly tocEntries As New List(Of Tuple(Of Integer, String))()
 
@@ -165,7 +173,13 @@ Public Class XpsLayoutEngine
                    marginTop As Double, marginRight As Double, marginBottom As Double, marginLeft As Double,
                    blocks As List(Of XpsBlock),
                    headingStyles As XpsTextStyle(), paragraphStyle As XpsTextStyle,
-                   codeStyle As XpsTextStyle, quoteStyle As XpsTextStyle, titleStyle As XpsTextStyle)
+                   codeStyle As XpsTextStyle, quoteStyle As XpsTextStyle, titleStyle As XpsTextStyle,
+                   Optional tableStyle As TableStyle = Nothing,
+                   Optional tableTextStyle As XpsTextStyle = Nothing,
+                   Optional captionStyle As XpsTextStyle = Nothing,
+                   Optional quoteBorderColor As String = Nothing,
+                   Optional hrColor As String = Nothing,
+                   Optional themeApplied As Boolean = False)
 
         Me.pageWidth = pageWidth
         Me.pageHeight = pageHeight
@@ -179,6 +193,12 @@ Public Class XpsLayoutEngine
         Me.codeStyle = If(codeStyle, Me.paragraphStyle)
         Me.quoteStyle = If(quoteStyle, Me.paragraphStyle)
         Me.titleStyle = If(titleStyle, Me.paragraphStyle)
+        Me.tableStyle = tableStyle
+        Me.tableTextStyle = tableTextStyle
+        Me.captionStyle = captionStyle
+        Me.quoteBorderColor = quoteBorderColor
+        Me.hrColor = hrColor
+        Me.themeApplied = themeApplied
     End Sub
 
     ''' <summary>
@@ -369,7 +389,7 @@ Public Class XpsLayoutEngine
                 cursor += style.SpaceAfter
             Case XpsBlockType.Code
                 cursor += style.SpaceBefore
-                Call WriteFlowText(If(block.Text, ""), codeStyle, background:="#F2F2F2")
+                Call WriteFlowText(If(block.Text, ""), codeStyle, background:=CodeBackground())
                 cursor += style.SpaceAfter
             Case XpsBlockType.Quote
                 Call RenderQuote(block, style)
@@ -394,11 +414,20 @@ Public Class XpsLayoutEngine
         End Select
     End Sub
 
+    Private Function CodeBackground() As String
+        If Not String.IsNullOrEmpty(codeStyle.BackColor) Then Return codeStyle.BackColor
+        If themeApplied Then Return ""
+        Return "#F2F2F2"
+    End Function
+
     Private Sub RenderQuote(block As XpsBlock, style As XpsTextStyle)
         Dim quote As XpsTextStyle = If(quoteStyle, style).Clone()
 
         quote.Indent = style.Indent + 12
-        quote.ForeColor = "#404040"
+
+        If Not themeApplied Then
+            quote.ForeColor = "#404040"
+        End If
 
         cursor += style.SpaceBefore
 
@@ -412,7 +441,7 @@ Public Class XpsLayoutEngine
             .X2 = marginLeft + style.Indent + 5,
             .Y2 = System.Math.Max(startY + 1, cursor - quote.LineHeight * 0.2),
             .Thickness = 2,
-            .Stroke = "#C0C0C0"
+            .Stroke = If(String.IsNullOrEmpty(quoteBorderColor), "#C0C0C0", quoteBorderColor)
         })
 
         cursor += style.SpaceAfter
@@ -480,7 +509,7 @@ Public Class XpsLayoutEngine
 
         Dim y As Double = cursor + height / 2
 
-        Call AddLine(marginLeft, y, pageWidth - marginRight, y, "#808080", 0.75)
+        Call AddLine(marginLeft, y, pageWidth - marginRight, y, If(String.IsNullOrEmpty(hrColor), "#808080", hrColor), 0.75)
 
         cursor += height
     End Sub
@@ -540,11 +569,12 @@ Public Class XpsLayoutEngine
             Return
         End If
 
-        Dim widths As Double() = ComputeColumnWidths(headers, rows, columns, style)
+        Dim cellStyle As XpsTextStyle = If(tableTextStyle, style)
+        Dim widths As Double() = ComputeColumnWidths(headers, rows, columns, cellStyle)
         Dim aligns As String() = If(block.TableAlignments, New String() {})
-        Dim headerStyle As XpsTextStyle = style.Clone()
+        Dim headerStyle As XpsTextStyle = cellStyle.Clone()
 
-        headerStyle.Bold = True
+        headerStyle.Bold = If(tableStyle Is Nothing, True, tableStyle.HeaderBold)
 
         cursor += style.SpaceBefore
 
@@ -552,7 +582,7 @@ Public Class XpsLayoutEngine
 
         For Each row As String() In rows
             Dim cells As String() = If(row, New String() {})
-            Dim height As Double = RowHeight(cells, widths, style)
+            Dim height As Double = RowHeight(cells, widths, cellStyle)
 
             If cursor + height > pageHeight - marginBottom Then
                 Call NewPage()
@@ -561,15 +591,24 @@ Public Class XpsLayoutEngine
 
             Dim top As Double = cursor
 
-            Call WriteTableCells(cells, widths, style, top, height, aligns)
+            Call WriteTableCells(cells, widths, cellStyle, top, height, aligns)
 
             cursor = top + height
 
-            Call AddLine(marginLeft, cursor, pageWidth - marginRight, cursor, "#000000", 0.5)
+            Call AddLine(marginLeft, cursor, pageWidth - marginRight, cursor, TableRuleColor(), 0.5)
         Next
 
         cursor += style.SpaceAfter
     End Sub
+
+    ''' <summary>表格规则线颜色（表样式优先，否则黑色）。</summary>
+    Private Function TableRuleColor() As String
+        If tableStyle IsNot Nothing AndAlso Not String.IsNullOrEmpty(tableStyle.BorderColor) Then
+            Return "#" & tableStyle.BorderColor.TrimStart("#"c)
+        End If
+
+        Return "#000000"
+    End Function
 
     ''' <summary>绘制表头（顶线 + 单元格 + 表头下分隔线）；跨页时重复调用。</summary>
     Private Sub DrawTableHeader(headers As String(), widths As Double(),
@@ -584,12 +623,12 @@ Public Class XpsLayoutEngine
 
         Dim top As Double = cursor
 
-        Call AddLine(marginLeft, top, pageWidth - marginRight, top, "#000000", 0.75)
+        Call AddLine(marginLeft, top, pageWidth - marginRight, top, TableRuleColor(), 0.75)
         Call WriteTableCells(headers, widths, headerStyle, top, height, aligns)
 
         cursor = top + height
 
-        Call AddLine(marginLeft, cursor, pageWidth - marginRight, cursor, "#000000", 0.75)
+        Call AddLine(marginLeft, cursor, pageWidth - marginRight, cursor, TableRuleColor(), 0.75)
     End Sub
 
     ''' <summary>
@@ -714,8 +753,16 @@ Public Class XpsLayoutEngine
             width = ContentWidth
         End If
 
-        Dim captionStyle As XpsTextStyle = style.Clone()
-        Dim captionHeight As Double = If(String.IsNullOrEmpty(block.ImageCaption), 0, captionStyle.LineHeight)
+        Dim capStyle As XpsTextStyle = If(captionStyle, Nothing)
+
+        If capStyle Is Nothing Then
+            capStyle = style.Clone()
+            capStyle.Alignment = "center"
+        Else
+            capStyle = capStyle.Clone()
+        End If
+
+        Dim captionHeight As Double = If(String.IsNullOrEmpty(block.ImageCaption), 0, capStyle.LineHeight)
 
         cursor += style.SpaceBefore
         Call EnsureSpace(height + captionHeight)
@@ -735,9 +782,7 @@ Public Class XpsLayoutEngine
         cursor += height
 
         If Not String.IsNullOrEmpty(block.ImageCaption) Then
-            captionStyle.Alignment = "center"
-
-            Call WriteTextLine(block.ImageCaption, captionStyle, marginLeft)
+            Call WriteTextLine(block.ImageCaption, capStyle, marginLeft)
         End If
 
         cursor += style.SpaceAfter

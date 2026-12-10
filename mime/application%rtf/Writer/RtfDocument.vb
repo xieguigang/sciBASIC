@@ -139,6 +139,10 @@ Public Class RtfDocument : Implements IDocumentWriter
     Private _blockquoteStyle As WordStyle
     Private _titleStyle As WordStyle
     Private _tableStyle As TableStyle
+    Private _tableTextStyle As WordStyle    ' 表格文字样式（Nothing 时回退正文样式）
+    Private _captionStyle As WordStyle      ' 图注样式（Nothing 时使用内置默认样式）
+    Private _pageBreakBeforeH1 As Boolean = False
+    Private _writtenBlocks As Integer = 0
 
     ' ==== 内容块队列 ====
 
@@ -218,6 +222,51 @@ Public Class RtfDocument : Implements IDocumentWriter
     ''' <summary>设置文档标题样式。</summary>
     Public Function TitleStyle(style As WordStyle) As RtfDocument
         _titleStyle = style
+        Return Me
+    End Function
+
+    ''' <summary>设置表格文字样式（Nothing 表示回退正文样式）。</summary>
+    Public Function TableTextStyle(style As WordStyle) As RtfDocument
+        _tableTextStyle = style
+        Return Me
+    End Function
+
+    ''' <summary>设置图注/题注样式（Nothing 表示使用内置默认样式）。</summary>
+    Public Function CaptionStyle(style As WordStyle) As RtfDocument
+        _captionStyle = style
+        Return Me
+    End Function
+
+    ''' <summary>
+    ''' 应用一份样式主题（页面 + 全部文字/表格样式）。
+    ''' </summary>
+    ''' <param name="theme">样式主题；样式项为 Nothing 时保持写入器内置默认值。</param>
+    ''' <returns>自身，便于链式调用。</returns>
+    Public Function ApplyTheme(theme As ReportTheme) As RtfDocument
+        If theme Is Nothing Then Return Me
+
+        Call PageSetup(theme.PageWidth, theme.PageHeight,
+                       theme.MarginTop, theme.MarginRight, theme.MarginBottom, theme.MarginLeft)
+
+        If theme.DefaultStyle IsNot Nothing Then Call DefaultStyle(theme.DefaultStyle.Clone())
+        If theme.TitleStyle IsNot Nothing Then Call TitleStyle(theme.TitleStyle.Clone())
+        If theme.BodyStyle IsNot Nothing Then Call ParagraphStyle(theme.BodyStyle.Clone())
+        If theme.CodeStyle IsNot Nothing Then Call CodeStyle(theme.CodeStyle.Clone())
+        If theme.BlockquoteStyle IsNot Nothing Then Call BlockquoteStyle(theme.BlockquoteStyle.Clone())
+        If theme.TableTextStyle IsNot Nothing Then Call TableTextStyle(theme.TableTextStyle.Clone())
+        If theme.CaptionStyle IsNot Nothing Then Call CaptionStyle(theme.CaptionStyle.Clone())
+        If theme.Table IsNot Nothing Then Call TableStyle(theme.Table.Clone())
+
+        If theme.HeadingStyles IsNot Nothing Then
+            For i As Integer = 0 To theme.HeadingStyles.Length - 1
+                If theme.HeadingStyles(i) IsNot Nothing Then
+                    Call HeadingStyle(i + 1, theme.HeadingStyles(i).Clone())
+                End If
+            Next
+        End If
+
+        _pageBreakBeforeH1 = theme.PageBreakBeforeHeading1
+
         Return Me
     End Function
 
@@ -504,7 +553,13 @@ Public Class RtfDocument : Implements IDocumentWriter
 
         Select Case blk.type.ToLower()
             Case "heading", "h"
-                Call Heading(If(blk.level >= 1 AndAlso blk.level <= 6, blk.level, 1), blk.content)
+                Dim lvl As Integer = If(blk.level >= 1 AndAlso blk.level <= 6, blk.level, 1)
+
+                If lvl = 1 AndAlso _pageBreakBeforeH1 AndAlso _writtenBlocks > 0 Then
+                    Call PageBreak()
+                End If
+
+                Call Heading(lvl, blk.content)
             Case "paragraph", "p"
                 Call Paragraph(blk.content)
             Case "code"
@@ -549,6 +604,8 @@ Public Class RtfDocument : Implements IDocumentWriter
                     Call Paragraph(blk.content)
                 End If
         End Select
+
+        _writtenBlocks += 1
     End Sub
 
     ' ========================================================================
@@ -566,7 +623,7 @@ Public Class RtfDocument : Implements IDocumentWriter
                                             _marginTop, _marginRight, _marginBottom, _marginLeft,
                                             _headingStyles, _paragraphStyle, _defaultStyle,
                                             _codeStyle, _blockquoteStyle, _titleStyle, _tableStyle,
-                                            GetWriteMeta())
+                                            GetWriteMeta(), _tableTextStyle, _captionStyle)
 
         Return serializer.ToText()
     End Function
@@ -618,6 +675,10 @@ Public Class RtfDocument : Implements IDocumentWriter
 
     Private Function IDW_TitleStyle(style As WordStyle) As IDocumentWriter Implements IDocumentWriter.TitleStyle
         Return TitleStyle(style)
+    End Function
+
+    Private Function IDW_ApplyTheme(theme As ReportTheme) As IDocumentWriter Implements IDocumentWriter.ApplyTheme
+        Return ApplyTheme(theme)
     End Function
 
     Private Function IDW_PageSetup(pageWidth As Integer, pageHeight As Integer,

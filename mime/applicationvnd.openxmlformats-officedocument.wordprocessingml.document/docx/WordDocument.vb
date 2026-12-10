@@ -170,6 +170,21 @@ Public Class WordDocument : Implements IDocumentWriter
     Private _captionStyle As WordStyle      ' 图注/题注样式（Nothing 时使用内置默认样式）
     Private _threeLineTable As Boolean = False ' True 时 Table 使用三线表（国际通行学术表格）
 
+    ' === CSS 主题细节项 ===
+    Private _hrColor As String = "BFBFBF"
+    Private _hrSize As Integer = 6
+    Private _codeBorderColor As String = "D0D0D0"
+    Private _codeBorderSize As Integer = 4
+    Private _codeSpanBackColor As String = "F2F2F2"
+    Private _quoteBorderColor As String = "4472C4"
+    Private _quoteBorderSize As Integer = 24
+    Private _quoteIndent As Integer = 720
+    Private _linkColor As String = WordColors.LinkColor
+    Private _imageAlignment As String = "center"
+    Private _pageBreakBeforeH1 As Boolean = False
+    Private _themeApplied As Boolean = False
+    Private _writtenBlocks As Integer = 0
+
     ' === 内部状态 ===
     Private _body As New StringBuilder()
     Private _images As New List(Of ImageEntry)()
@@ -311,6 +326,52 @@ Public Class WordDocument : Implements IDocumentWriter
         Return Me
     End Function
 
+    ''' <summary>
+    ''' 应用一份样式主题（页面 + 全部文字/表格样式 + 细节项）。
+    ''' </summary>
+    ''' <param name="theme">样式主题；样式项为 Nothing 时保持写入器内置默认值。</param>
+    ''' <returns>自身，便于链式调用。</returns>
+    Public Function ApplyTheme(theme As ReportTheme) As WordDocument
+        If theme Is Nothing Then Return Me
+
+        Call PageSetup(theme.PageWidth, theme.PageHeight,
+                       theme.MarginTop, theme.MarginRight, theme.MarginBottom, theme.MarginLeft)
+
+        If theme.DefaultStyle IsNot Nothing Then Call DefaultStyle(theme.DefaultStyle.Clone())
+        If theme.TitleStyle IsNot Nothing Then Call TitleStyle(theme.TitleStyle.Clone())
+        If theme.BodyStyle IsNot Nothing Then Call ParagraphStyle(theme.BodyStyle.Clone())
+        If theme.CodeStyle IsNot Nothing Then Call CodeStyle(theme.CodeStyle.Clone())
+        If theme.BlockquoteStyle IsNot Nothing Then Call BlockquoteStyle(theme.BlockquoteStyle.Clone())
+        If theme.TableTextStyle IsNot Nothing Then Call TableTextStyle(theme.TableTextStyle.Clone())
+        If theme.CaptionStyle IsNot Nothing Then Call CaptionStyle(theme.CaptionStyle.Clone())
+        If theme.Table IsNot Nothing Then Call TableStyle(theme.Table.Clone())
+
+        If theme.HeadingStyles IsNot Nothing Then
+            For i As Integer = 0 To theme.HeadingStyles.Length - 1
+                If theme.HeadingStyles(i) IsNot Nothing Then
+                    Call HeadingStyle(i + 1, theme.HeadingStyles(i).Clone())
+                End If
+            Next
+        End If
+
+        _threeLineTable = theme.UseThreeLineTable
+
+        _hrColor = theme.HrColor
+        _hrSize = theme.HrSize
+        _codeBorderColor = theme.CodeBorderColor
+        _codeBorderSize = theme.CodeBorderSize
+        _codeSpanBackColor = theme.CodeSpanBackColor
+        _quoteBorderColor = theme.QuoteBorderColor
+        _quoteBorderSize = theme.QuoteBorderSize
+        _quoteIndent = theme.QuoteIndent
+        _linkColor = theme.LinkColor
+        _imageAlignment = theme.ImageAlignment
+        _pageBreakBeforeH1 = theme.PageBreakBeforeHeading1
+        _themeApplied = True
+
+        Return Me
+    End Function
+
     ''' <summary>设置页面尺寸和边距 (twips)。</summary>
     Public Function PageSetup(pageWidth As Integer, pageHeight As Integer,
                               marginTop As Integer, marginRight As Integer,
@@ -449,10 +510,10 @@ Public Class WordDocument : Implements IDocumentWriter
         ' 注意：pPr 子元素必须遵循 CT_PPrBase 序列：pBdr -> shd -> spacing，否则 Word 拒绝打开；
         ' pBdr 内部子元素遵循 CT_PBdr 序列：top -> left -> bottom -> right
         _body.Append("<w:pBdr>")
-        _body.Append("<w:top w:val=""single"" w:sz=""4"" w:space=""4"" w:color=""D0D0D0""/>")
-        _body.Append("<w:left w:val=""single"" w:sz=""4"" w:space=""4"" w:color=""D0D0D0""/>")
-        _body.Append("<w:bottom w:val=""single"" w:sz=""4"" w:space=""4"" w:color=""D0D0D0""/>")
-        _body.Append("<w:right w:val=""single"" w:sz=""4"" w:space=""4"" w:color=""D0D0D0""/>")
+        _body.Append($"<w:top w:val=""single"" w:sz=""{_codeBorderSize}"" w:space=""4"" w:color=""{If(_codeBorderColor, "D0D0D0")}""/>")
+        _body.Append($"<w:left w:val=""single"" w:sz=""{_codeBorderSize}"" w:space=""4"" w:color=""{If(_codeBorderColor, "D0D0D0")}""/>")
+        _body.Append($"<w:bottom w:val=""single"" w:sz=""{_codeBorderSize}"" w:space=""4"" w:color=""{If(_codeBorderColor, "D0D0D0")}""/>")
+        _body.Append($"<w:right w:val=""single"" w:sz=""{_codeBorderSize}"" w:space=""4"" w:color=""{If(_codeBorderColor, "D0D0D0")}""/>")
         _body.Append("</w:pBdr>")
         If s.BackColor <> "" Then _body.Append($"<w:shd w:val=""clear"" w:color=""auto"" w:fill=""{s.BackColor}""/>")
         _body.Append($"<w:spacing w:before=""{PtToTwip(s.SpaceBefore)}"" w:after=""{PtToTwip(s.SpaceAfter)}"" w:line=""240"" w:lineRule=""auto""/>")
@@ -482,11 +543,13 @@ Public Class WordDocument : Implements IDocumentWriter
         _body.Append("<w:p><w:pPr>")
         ' 注意：pPr 子元素必须遵循 CT_PPrBase 序列：pBdr -> shd -> spacing -> ind，否则 Word 拒绝打开
         _body.Append("<w:pBdr>")
-        _body.Append("<w:left w:val=""single"" w:sz=""24"" w:space=""8"" w:color=""4472C4""/>")
+        If _quoteBorderSize > 0 AndAlso Not String.IsNullOrEmpty(_quoteBorderColor) Then
+            _body.Append($"<w:left w:val=""single"" w:sz=""{_quoteBorderSize}"" w:space=""8"" w:color=""{_quoteBorderColor}""/>")
+        End If
         _body.Append("</w:pBdr>")
         If s.BackColor <> "" Then _body.Append($"<w:shd w:val=""clear"" w:color=""auto"" w:fill=""{s.BackColor}""/>")
         _body.Append($"<w:spacing w:before=""{PtToTwip(s.SpaceBefore)}"" w:after=""{PtToTwip(s.SpaceAfter)}"" w:line=""{CInt(s.LineSpacing * 240)}"" w:lineRule=""auto""/>")
-        _body.Append("<w:ind w:left=""720""/>")  ' 左缩进 0.5 英寸
+        If _quoteIndent > 0 Then _body.Append($"<w:ind w:left=""{_quoteIndent}""/>")
         _body.Append("</w:pPr><w:r><w:rPr>")
         _body.Append($"<w:rFonts w:ascii=""{s.FontName}"" w:eastAsia=""{s.FontNameEastAsia}"" w:hAnsi=""{s.FontName}""/>")
         If s.Italic Then _body.Append("<w:i/>")
@@ -563,7 +626,7 @@ Public Class WordDocument : Implements IDocumentWriter
     ''' <summary>写入水平分割线。</summary>
     Public Function Hr() As WordDocument
         _body.Append("<w:p><w:pPr><w:pBdr>")
-        _body.Append("<w:bottom w:val=""single"" w:sz=""6"" w:space=""1"" w:color=""BFBFBF""/>")
+        _body.Append($"<w:bottom w:val=""single"" w:sz=""{_hrSize}"" w:space=""1"" w:color=""{If(_hrColor, "BFBFBF")}""/>")
         _body.Append("</w:pBdr></w:pPr></w:p>")
         Return Me
     End Function
@@ -819,6 +882,7 @@ Public Class WordDocument : Implements IDocumentWriter
         _body.Append($"<w:insideH w:val=""single"" w:sz=""{ts.BorderSize}"" w:color=""{ts.BorderColor}""/>")
         _body.Append($"<w:insideV w:val=""single"" w:sz=""{ts.BorderSize}"" w:color=""{ts.BorderColor}""/>")
         _body.Append("</w:tblBorders>")
+        Call AppendCellMargins(ts)
         _body.Append("</w:tblPr>")
 
         ' 列定义
@@ -953,9 +1017,9 @@ Public Class WordDocument : Implements IDocumentWriter
         If threeLine Then
             ' 三线表：仅保留顶线、底线（粗，1.5pt）与表头下分隔线（由表头单元格 tcBorders 提供，0.75pt），
             ' 去除全部竖线及数据行之间的横线
-            _body.Append($"<w:top w:val=""single"" w:sz=""12"" w:space=""0"" w:color=""{ts.BorderColor}""/>")
+            _body.Append($"<w:top w:val=""single"" w:sz=""{ts.ThreeLineOuterSize}"" w:space=""0"" w:color=""{ts.BorderColor}""/>")
             _body.Append("<w:left w:val=""none"" w:sz=""0"" w:space=""0"" w:color=""auto""/>")
-            _body.Append($"<w:bottom w:val=""single"" w:sz=""12"" w:space=""0"" w:color=""{ts.BorderColor}""/>")
+            _body.Append($"<w:bottom w:val=""single"" w:sz=""{ts.ThreeLineOuterSize}"" w:space=""0"" w:color=""{ts.BorderColor}""/>")
             _body.Append("<w:right w:val=""none"" w:sz=""0"" w:space=""0"" w:color=""auto""/>")
             _body.Append("<w:insideH w:val=""none"" w:sz=""0"" w:space=""0"" w:color=""auto""/>")
             _body.Append("<w:insideV w:val=""none"" w:sz=""0"" w:space=""0"" w:color=""auto""/>")
@@ -969,6 +1033,7 @@ Public Class WordDocument : Implements IDocumentWriter
         End If
         _body.Append("</w:tblBorders>")
         _body.Append("<w:tblLayout w:type=""autofit""/>")
+        Call AppendCellMargins(ts)
         _body.Append("</w:tblPr>")
 
         ' 列定义：autofit 模式下 Word 会按 tblLayout 自动调整最终列宽，
@@ -993,7 +1058,7 @@ Public Class WordDocument : Implements IDocumentWriter
                 If threeLine Then
                     ' 三线表：表头下方加一条分隔线（0.75pt），tcBorders 须位于 tcW 之后、shd/vAlign 之前
                     _body.Append("<w:tcBorders>")
-                    _body.Append($"<w:bottom w:val=""single"" w:sz=""6"" w:space=""0"" w:color=""{ts.BorderColor}""/>")
+                    _body.Append($"<w:bottom w:val=""single"" w:sz=""{ts.ThreeLineInnerSize}"" w:space=""0"" w:color=""{ts.BorderColor}""/>")
                     _body.Append("</w:tcBorders>")
                 End If
                 If Not threeLine Then _body.Append($"<w:shd w:val=""clear"" w:color=""auto"" w:fill=""{ts.HeaderBackColor}""/>")
@@ -1103,7 +1168,9 @@ Public Class WordDocument : Implements IDocumentWriter
         })
 
         ' 图片 XML
-        _body.Append("<w:p><w:pPr><w:jc w:val=""center""/></w:pPr><w:r><w:drawing>")
+        _body.Append("<w:p><w:pPr>")
+        If _imageAlignment <> "left" Then _body.Append($"<w:jc w:val=""{JcVal(_imageAlignment)}""/>")
+        _body.Append("</w:pPr><w:r><w:drawing>")
         _body.Append("<wp:inline distT=""0"" distB=""0"" distL=""0"" distR=""0"">")
         _body.Append($"<wp:extent cx=""{widthEmu}"" cy=""{heightEmu}""/>")
         _body.Append("<wp:effectExtent l=""0"" t=""0"" r=""0"" b=""0""/>")
@@ -1250,6 +1317,13 @@ Public Class WordDocument : Implements IDocumentWriter
     Private Sub WriteBlock(b As Block)
         Dim t As String = If(b.type, "").ToLower()
 
+        ' 主题要求章标题另起一页时，在非首个 1 级标题之前插入分页符
+        If (t = "heading" OrElse t = "h") AndAlso _pageBreakBeforeH1 AndAlso _writtenBlocks > 0 Then
+            Dim lvl As Integer = If(b.level < 1, 1, If(b.level > 6, 6, b.level))
+
+            If lvl = 1 Then Call PageBreak()
+        End If
+
         Select Case t
             Case "heading", "h"
                 Heading(If(b.level < 1, 1, If(b.level > 6, 6, b.level)), If(b.content, ""))
@@ -1293,6 +1367,8 @@ Public Class WordDocument : Implements IDocumentWriter
             Case Else
                 Paragraph(If(b.content, ""))
         End Select
+
+        _writtenBlocks += 1
     End Sub
 
     ' ========================================================================
@@ -1598,7 +1674,7 @@ Public Class WordDocument : Implements IDocumentWriter
 
         If run.LinkUrl.Length > 0 Then
             ' 无超链接 relationship，渲染为蓝色下划线文本 + 括注 url
-            _body.Append("<w:color w:val=""0563C1""/><w:u w:val=""single""/>")
+            _body.Append($"<w:color w:val=""{_linkColor}""/><w:u w:val=""single""/>")
             _body.Append($"<w:sz w:val=""{CInt(style.Size * 2)}""/>")
             _body.Append("</w:rPr>")
             _body.Append($"<w:t xml:space=""preserve"">{XEsc(run.Text & $"（{run.LinkUrl}）")}</w:t></w:r>")
@@ -1610,7 +1686,9 @@ Public Class WordDocument : Implements IDocumentWriter
             Dim codeSize As Double = If(_codeStyle IsNot Nothing, _codeStyle.Size, style.Size)
 
             _body.Append($"<w:color w:val=""{codeColor}""/>")
-            _body.Append("<w:shd w:val=""clear"" w:color=""auto"" w:fill=""F2F2F2""/>")
+            If Not String.IsNullOrEmpty(_codeSpanBackColor) Then
+                _body.Append($"<w:shd w:val=""clear"" w:color=""auto"" w:fill=""{_codeSpanBackColor}""/>")
+            End If
             _body.Append($"<w:sz w:val=""{CInt(codeSize * 2)}""/>")
         Else
             If style.Underline Then _body.Append("<w:u w:val=""single""/>")
@@ -1620,6 +1698,13 @@ Public Class WordDocument : Implements IDocumentWriter
 
         _body.Append("</w:rPr>")
         _body.Append($"<w:t xml:space=""preserve"">{XEsc(run.Text)}</w:t></w:r>")
+    End Sub
+
+    ''' <summary>按主题设置写入表格单元格内边距（仅在应用了样式主题时生效，保持旧输出不变）。</summary>
+    Private Sub AppendCellMargins(ts As TableStyle)
+        If Not _themeApplied OrElse ts Is Nothing OrElse ts.CellPadding <= 0 Then Return
+
+        _body.Append($"<w:tblCellMar><w:top w:w=""{ts.CellPadding}"" w:type=""dxa""/><w:left w:w=""{ts.CellPadding}"" w:type=""dxa""/><w:bottom w:w=""{ts.CellPadding}"" w:type=""dxa""/><w:right w:w=""{ts.CellPadding}"" w:type=""dxa""/></w:tblCellMar>")
     End Sub
 
     Private Shared Function XEsc(text As String) As String
@@ -1658,6 +1743,10 @@ Public Class WordDocument : Implements IDocumentWriter
 
     Private Function IDW_HeadingStyle(level As Integer, style As WordStyle) As IDocumentWriter Implements IDocumentWriter.HeadingStyle
         Return HeadingStyle(level, style)
+    End Function
+
+    Private Function IDW_ApplyTheme(theme As ReportTheme) As IDocumentWriter Implements IDocumentWriter.ApplyTheme
+        Return ApplyTheme(theme)
     End Function
 
     Private Function IDW_ParagraphStyle(style As WordStyle) As IDocumentWriter Implements IDocumentWriter.ParagraphStyle

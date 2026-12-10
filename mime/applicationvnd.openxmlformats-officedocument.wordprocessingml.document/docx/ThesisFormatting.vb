@@ -404,9 +404,61 @@ Public Class ThesisFormatting
                 .BorderColor = Table.BorderColor,
                 .BorderSize = Table.BorderSize,
                 .AltRowBackColor = Table.AltRowBackColor,
-                .CellPadding = Table.CellPadding
+                .CellPadding = Table.CellPadding,
+                .ThreeLineOuterSize = Table.ThreeLineOuterSize,
+                .ThreeLineInnerSize = Table.ThreeLineInnerSize
             }) _
             .ThreeLineTable(UseThreeLineTable)
+    End Function
+
+    ''' <summary>
+    ''' 转换为跨输出格式的样式主题（docx / pdf / rtf / xps / html 共用）。
+    ''' </summary>
+    ''' <remarks>
+    ''' 正文样式同时作为文档默认样式（<see cref="ReportTheme.DefaultStyle"/>）：论文的正文才是
+    ''' 文档的基础文字样式，标题/表格/题注均已单独定义，不受其影响。
+    ''' </remarks>
+    ''' <returns></returns>
+    Public Overridable Function ToReportTheme() As ReportTheme
+        Dim theme As ReportTheme = ReportTheme.CreateDefault()
+
+        theme.Name = "thesis"
+        theme.PageWidth = PageWidth
+        theme.PageHeight = PageHeight
+        theme.MarginTop = MarginTop
+        theme.MarginRight = MarginRight
+        theme.MarginBottom = MarginBottom
+        theme.MarginLeft = MarginLeft
+
+        theme.DefaultStyle = BodyStyle.Clone()
+        theme.BodyStyle = BodyStyle.Clone()
+        theme.TitleStyle = TitleStyle.Clone()
+        theme.HeadingStyles = {
+            Heading1Style.Clone(),
+            Heading2Style.Clone(),
+            Heading3Style.Clone(),
+            Heading4Style.Clone(),
+            Heading5Style.Clone(),
+            Heading6Style.Clone()
+        }
+        theme.CodeStyle = CodeStyle.Clone()
+        theme.BlockquoteStyle = BlockquoteStyle.Clone()
+        theme.TableTextStyle = TableTextStyle.Clone()
+        theme.CaptionStyle = CaptionStyle.Clone()
+        theme.ReferenceStyle = ReferenceStyle.Clone()
+        theme.Table = Table.Clone()
+        theme.UseThreeLineTable = UseThreeLineTable
+        theme.PageBreakBeforeHeading1 = True
+
+        Return theme
+    End Function
+
+    ''' <summary>
+    ''' 把本主题转换为 CSS 样式文本（可由报告主题加载器解析回等价的 <see cref="ReportTheme"/>）。
+    ''' </summary>
+    ''' <returns>CSS 文本。</returns>
+    Public Overridable Function ToCss() As String
+        Return ToReportTheme().ToCss()
     End Function
 
 End Class
