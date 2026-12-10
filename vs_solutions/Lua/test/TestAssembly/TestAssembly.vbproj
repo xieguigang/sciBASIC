@@ -12,4 +12,8 @@
     <NoWarn>$(NoWarn);BC42356</NoWarn>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\..\Lua.vbproj" />
+  </ItemGroup>
+
 </Project>

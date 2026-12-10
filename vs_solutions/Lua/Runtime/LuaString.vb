@@ -80,11 +80,11 @@ Namespace Runtime
         End Function
 
         Public Overrides Function GetHashCode() As Integer
-            Dim hash As Integer = -2128831035
+            Dim hash As Long = 17
             For Each b In m_bytes
-                hash = (hash Xor b) * 16777619
+                hash = (hash * 31L + CLng(b)) Mod 2147483647L
             Next
-            Return hash
+            Return CInt(hash)
         End Function
 
         Public Shared Operator =(left As LuaString, right As LuaString) As Boolean

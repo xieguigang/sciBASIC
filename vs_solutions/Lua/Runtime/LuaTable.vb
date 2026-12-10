@@ -70,9 +70,10 @@ Namespace Runtime
             Dim value As LuaValue = Nothing
             If m_values.TryGetValue(key, value) Then Return value
 
-            If WeakValues AndAlso m_weakValues.TryGetValue(key, value) Then
-                If value.IsAlive AndAlso TypeOf value.Target Is Object Then
-                    Return LuaValue.FromObject(value.Target)
+            Dim weak As WeakReference = Nothing
+            If WeakValues AndAlso m_weakValues.TryGetValue(key, weak) Then
+                If weak.IsAlive AndAlso TypeOf weak.Target Is Object Then
+                    Return LuaValue.FromObject(weak.Target)
                 End If
                 m_weakValues.Remove(key)
                 Return LuaValue.Nil
@@ -148,15 +149,14 @@ Namespace Runtime
 
         ''' <summary>The Lua length operator: any valid border of the sequence.</summary>
         Public Function Length() As Long
-            If RawGet(LuaValue.FromInteger(1)).IsNil Then Return 0L
-
+            Dim low As Long = 0
             Dim high As Long = 1
-            While high < Integer.MaxValue AndAlso Not RawGet(LuaValue.FromInteger(high + 1)).IsNil
+            While high <= Integer.MaxValue AndAlso Not RawGet(LuaValue.FromInteger(high)).IsNil
+                low = high
                 high *= 2
             End While
             If high > Integer.MaxValue Then high = Integer.MaxValue
 
-            Dim low As Long = 0
             While high - low > 1
                 Dim middle = low + (high - low) \ 2
                 If RawGet(LuaValue.FromInteger(middle)).IsNil Then
@@ -218,7 +218,7 @@ Namespace Runtime
         End Sub
 
         Public Overrides Function ToString() As String
-            Return "table: " & RuntimeHelpers.GetHashCode(Me).ToString("X", CultureInfo.InvariantCulture)
+            Return "table: " & System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(Me).ToString("X", CultureInfo.InvariantCulture)
         End Function
     End Class
 

@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <RootNamespace>Lua</RootNamespace>
-    <AssemblyName>Lua</AssemblyName>
+    <AssemblyName>Lua.Engine</AssemblyName>
     <TargetFramework>net10.0</TargetFramework>
     <LangVersion>latest</LangVersion>
     <OptionStrict>On</OptionStrict>
@@ -12,5 +12,11 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <NoWarn>$(NoWarn);BC42356</NoWarn>
   </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="test\**" />
+    <EmbeddedResource Remove="test\**" />
+    <None Remove="test\**" />
+  </ItemGroup>
 
 </Project>

@@ -21,6 +21,12 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Remove="TestAssembly\**" />
+    <EmbeddedResource Remove="TestAssembly\**" />
+    <None Remove="TestAssembly\**" />
+  </ItemGroup>
+
+  <ItemGroup>
     <None Include="fixtures\**\*.lua">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>

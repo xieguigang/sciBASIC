@@ -20,14 +20,14 @@ Namespace Runtime
     Public Structure LuaValue
         Public ReadOnly Kind As LuaValueKind
 
-        Private ReadOnly m_boolean As Boolean
-        Private ReadOnly m_integer As Long
-        Private ReadOnly m_number As Double
-        Private ReadOnly m_string As LuaString
-        Private ReadOnly m_table As LuaTable
-        Private ReadOnly m_callable As ILuaCallable
-        Private ReadOnly m_thread As LuaThread
-        Private ReadOnly m_userData As LuaUserData
+        Private m_boolean As Boolean
+        Private m_integer As Long
+        Private m_number As Double
+        Private m_string As LuaString
+        Private m_table As LuaTable
+        Private m_callable As ILuaCallable
+        Private m_thread As LuaThread
+        Private m_userData As LuaUserData
 
         Public Shared ReadOnly Property Nil As LuaValue
             Get
@@ -101,6 +101,13 @@ Namespace Runtime
 
         Public Shared Function FromNative(name As String, handler As LuaNativeFunction.NativeHandler) As LuaValue
             Return FromCallable(New LuaNativeFunction(name, handler))
+        End Function
+
+        Public Shared Function FromNative(name As String, handler As Func(Of LuaState, LuaValue(), LuaValue)) As LuaValue
+            Return FromCallable(New LuaNativeFunction(name,
+                Function(state As LuaState, arguments As LuaValue()) As LuaValue()
+                    Return New LuaValue() {handler(state, arguments)}
+                End Function))
         End Function
 
         Public Shared Function FromThread(value As LuaThread) As LuaValue
@@ -235,7 +242,7 @@ Namespace Runtime
                 Case LuaValueKind.Str
                     Return If(m_string Is Nothing, "", m_string.Text)
                 Case LuaValueKind.TableValue
-                    Return "table: " & RuntimeHelpers.GetHashCode(m_table).ToString("X", CultureInfo.InvariantCulture)
+                    Return "table: " & System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(m_table).ToString("X", CultureInfo.InvariantCulture)
                 Case LuaValueKind.FunctionValue
                     Return If(m_callable Is Nothing, "function", m_callable.ToString())
                 Case LuaValueKind.ThreadValue
@@ -261,13 +268,13 @@ Namespace Runtime
                 Case LuaValueKind.Str
                     Return If(m_string Is Nothing, 0, m_string.GetHashCode())
                 Case LuaValueKind.TableValue
-                    Return If(m_table Is Nothing, 0, RuntimeHelpers.GetHashCode(m_table))
+                    Return If(m_table Is Nothing, 0, System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(m_table))
                 Case LuaValueKind.FunctionValue
-                    Return If(m_callable Is Nothing, 0, RuntimeHelpers.GetHashCode(m_callable))
+                    Return If(m_callable Is Nothing, 0, System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(m_callable))
                 Case LuaValueKind.ThreadValue
-                    Return If(m_thread Is Nothing, 0, RuntimeHelpers.GetHashCode(m_thread))
+                    Return If(m_thread Is Nothing, 0, System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(m_thread))
                 Case LuaValueKind.UserDataValue
-                    Return If(m_userData Is Nothing, 0, RuntimeHelpers.GetHashCode(m_userData))
+                    Return If(m_userData Is Nothing, 0, System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(m_userData))
                 Case Else
                     Return 0
             End Select
@@ -318,12 +325,55 @@ Namespace Runtime
             Return a = b
         End Function
 
+
         Public Shared Operator =(left As LuaValue, right As LuaValue) As Boolean
             Return SameValue(left, right)
         End Operator
 
         Public Shared Operator <>(left As LuaValue, right As LuaValue) As Boolean
             Return Not SameValue(left, right)
+        End Operator
+
+        Public Shared Widening Operator CType(value As Boolean) As LuaValue
+            Return FromBoolean(value)
+        End Operator
+
+        Public Shared Widening Operator CType(value As Long) As LuaValue
+            Return FromInteger(value)
+        End Operator
+
+        Public Shared Widening Operator CType(value As Integer) As LuaValue
+            Return FromInteger(CLng(value))
+        End Operator
+
+        Public Shared Widening Operator CType(value As Double) As LuaValue
+            Return FromNumber(value)
+        End Operator
+
+        Public Shared Widening Operator CType(value As String) As LuaValue
+            Return FromString(value)
+        End Operator
+
+        Public Shared Widening Operator CType(value As LuaString) As LuaValue
+            Return FromString(value)
+        End Operator
+
+        Public Shared Widening Operator CType(value As LuaTable) As LuaValue
+            Return FromTable(value)
+        End Operator
+
+
+        Public Shared Widening Operator CType(value As LuaThread) As LuaValue
+            Return FromThread(value)
+        End Operator
+
+        Public Shared Widening Operator CType(value As LuaUserData) As LuaValue
+            Return FromUserData(value)
+        End Operator
+
+        ''' <summary>Convenience conversion used by native functions that return one value.</summary>
+        Public Shared Widening Operator CType(value As LuaValue) As LuaValue()
+            Return New LuaValue() {value}
         End Operator
     End Structure
 
