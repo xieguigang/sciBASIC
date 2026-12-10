@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <RootNamespace>Lua.Cli</RootNamespace>
+    <RootNamespace>LuaShell</RootNamespace>
     <AssemblyName>lua</AssemblyName>
     <TargetFramework>net10.0</TargetFramework>
     <LangVersion>latest</LangVersion>

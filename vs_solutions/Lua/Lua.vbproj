@@ -1,8 +1,8 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <RootNamespace>Lua</RootNamespace>
-    <AssemblyName>Lua.Engine</AssemblyName>
+    <RootNamespace>Microsoft.VisualBasic.ApplicationServices.VM.Lua</RootNamespace>
+    <AssemblyName>Microsoft.VisualBasic.ApplicationServices.VM.Lua</AssemblyName>
     <TargetFramework>net10.0</TargetFramework>
     <LangVersion>latest</LangVersion>
     <OptionStrict>On</OptionStrict>
