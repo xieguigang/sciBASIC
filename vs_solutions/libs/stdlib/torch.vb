@@ -206,7 +206,7 @@ Public Module torch
             Throw New ArgumentOutOfRangeException(NameOf(batchSize), "batchSize must be at least one")
         End If
 
-        Dim labelName As String = LabelName(table, label)
+        Dim labelName As String = RequireLabelName(table, label)
         Dim truth As Double() = table.GetLabel(labelName)
         Dim x As Double()() = table.features
         Dim width As Integer = table.nfeatures
@@ -299,11 +299,11 @@ Public Module torch
 
     ''' <summary>单样本的预测类别标签（模型未训练过类别时返回 argmax 编号）。</summary>
     Public Function predictLabel(model As TorchModel, x As Double()) As Double
-        Dim probability = Me.probability(model, x)
+        Dim posterior As Double() = probability(model, x)
         Dim best As Integer = 0
 
-        For i As Integer = 1 To probability.Length - 1
-            If probability(i) > probability(best) Then
+        For i As Integer = 1 To posterior.Length - 1
+            If posterior(i) > posterior(best) Then
                 best = i
             End If
         Next
@@ -343,7 +343,7 @@ Public Module torch
 
     ''' <summary>分类准确率（在给定表格上重新前向计算）。</summary>
     Public Function accuracy(model As TorchModel, table As NumericTable, Optional label As String = Nothing) As Double
-        Dim truth As Double() = table.GetLabel(LabelName(table, label))
+        Dim truth As Double() = table.GetLabel(RequireLabelName(table, label))
         Dim prediction As Double() = predictTable(model, table)
 
         If truth.Length = 0 OrElse prediction.Length <> truth.Length Then
@@ -375,10 +375,10 @@ Public Module torch
         End If
 
         Dim full As String = Path.GetFullPath(file)
-        Dim directory As String = Path.GetDirectoryName(full)
+        Dim folder As String = Path.GetDirectoryName(full)
 
-        If Not String.IsNullOrEmpty(directory) AndAlso Not Directory.Exists(directory) Then
-            Call Directory.CreateDirectory(directory)
+        If Not String.IsNullOrEmpty(folder) AndAlso Not Directory.Exists(folder) Then
+            Call Directory.CreateDirectory(folder)
         End If
 
         Call Engine.Save(full, model.inner)
@@ -481,7 +481,7 @@ Public Module torch
         Return If(value.Length = 0, fallback, value)
     End Function
 
-    Private Function LabelName(table As NumericTable, label As String) As String
+    Private Function RequireLabelName(table As NumericTable, label As String) As String
         If table Is Nothing Then
             Throw New ArgumentNullException(NameOf(table))
         End If

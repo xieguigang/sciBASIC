@@ -736,7 +736,7 @@ Public Class BorutaResult
     End Property
 
     ''' <summary>直接选出确认相关的特征列，返回新表（标签列全部保留）。</summary>
-    Public Function select(source As NumericTable) As NumericTable
+    Public Function [select](source As NumericTable) As NumericTable
         Dim keep As String() = selected
 
         If keep.Length = 0 Then
