@@ -1,5 +1,7 @@
 Option Strict On
 Imports System.IO
+Imports System.Runtime.InteropServices
+Imports System.Runtime.Loader
 Imports System.Text
 Imports Microsoft.VisualBasic.ApplicationServices.VM.Lua
 Imports Microsoft.VisualBasic.ApplicationServices.VM.Lua.Language
@@ -22,6 +24,8 @@ Module Program
     End Class
 
     Sub Main(args As String())
+        Call InstallNativeLibraryResolver()
+
         Dim options As CliOptions = ParseArgs(args)
         If options Is Nothing Then Return
 
@@ -34,6 +38,49 @@ Module Program
             Return
         End If
         Call RunRepl(options)
+    End Sub
+
+    ''' <summary>
+    ''' 让本宿主也能加载 ``runtimes/&lt;rid&gt;/native`` 下的原生库。
+    ''' <para>
+    ''' 脚本通过 ``import ... from "dll"`` 加载的托管程序集不在本程序的 deps.json 里，
+    ''' 它们的原生依赖（例如绘图用的 SkiaSharp 的 ``libSkiaSharp.dll``）不会被运行时自动定位；
+    ''' 这里挂一个全局回调，按 nuget 的 runtime 布局再找一次。
+    ''' </para>
+    ''' </summary>
+    Private Sub InstallNativeLibraryResolver()
+        Dim root As String = AppContext.BaseDirectory
+        Dim packages As String = Path.Combine(root, "runtimes")
+        Dim ridFolder As String = Path.Combine(packages, RuntimeInformation.RuntimeIdentifier, "native")
+
+        ' 先把 nuget runtime 布局里属于当前 RID 的原生库加载进来：脚本加载的托管程序集
+        ' 不在本程序的 deps.json 里，DllImport 只会按 PATH 搜索，很容易命中系统里
+        ' 另一个不兼容的旧版本（例如 SkiaSharp 的 native 88.x vs managed 3.x）。
+        If Directory.Exists(ridFolder) Then
+            For Each library As String In Directory.EnumerateFiles(ridFolder, "*.dll")
+                Try
+                    Call NativeLibrary.Load(library)
+                Catch ex As Exception
+                    ' 个别原生库可能缺少系统依赖，加载失败不影响其它库
+                End Try
+            Next
+        End If
+
+        AddHandler AssemblyLoadContext.Default.ResolvingUnmanagedDll,
+            Function(assembly As Reflection.Assembly, libraryName As String) As IntPtr
+                If Not Directory.Exists(packages) Then Return IntPtr.Zero
+
+                Dim candidate As String = Path.Combine(ridFolder, libraryName & ".dll")
+                If File.Exists(candidate) Then Return NativeLibrary.Load(candidate)
+
+                For Each folder As String In Directory.EnumerateDirectories(packages)
+                    candidate = Path.Combine(folder, "native", libraryName & ".dll")
+
+                    If File.Exists(candidate) Then Return NativeLibrary.Load(candidate)
+                Next
+
+                Return IntPtr.Zero
+            End Function
     End Sub
 
     ' ===================== command line =====================
@@ -211,6 +258,17 @@ Module Program
         Dim original As Exception = LuaInterop.ToHostException(ex)
         If original IsNot Nothing AndAlso Not Object.ReferenceEquals(original, ex) Then
             Call Console.Error.WriteLine("clr: " & original.GetType().Name & ": " & original.Message)
+
+            ' 内部异常往往才是真正的原因（例如原生库加载失败、依赖版本冲突），
+            ' 这里把异常链逐层打印出来，脚本排错时不必再猜
+            Dim inner As Exception = original.InnerException
+            Dim depth As Integer = 1
+
+            While inner IsNot Nothing AndAlso depth <= 4
+                Call Console.Error.WriteLine($"clr#{depth}: {inner.GetType().Name}: {inner.Message}")
+                inner = inner.InnerException
+                depth += 1
+            End While
         End If
     End Sub
 

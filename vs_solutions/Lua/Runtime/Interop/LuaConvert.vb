@@ -65,7 +65,7 @@ Namespace Runtime.Interop
             End If
 
             Dim sequence = TryCast(value, IEnumerable)
-            If sequence IsNot Nothing AndAlso t IsNot GetType(String) Then
+            If sequence IsNot Nothing AndAlso ShouldConvertToTable(t) Then
                 Dim table As New LuaTable()
                 Dim index As Long = 1L
                 For Each item As Object In sequence
@@ -76,6 +76,28 @@ Namespace Runtime.Interop
             End If
 
             Return LuaInterop.WrapObject(state, value)
+        End Function
+
+        ''' <summary>
+        ''' Whether a CLR value that implements <see cref="IEnumerable"/> should be materialised into a
+        ''' Lua table instead of being exposed as an object proxy.
+        ''' </summary>
+        ''' <remarks>
+        ''' <para>
+        ''' Only BCL collections (arrays and <c>System.*</c> sequences, e.g. <c>List(Of T)</c>,
+        ''' LINQ iterators) are converted. Application domain objects that merely happen to implement
+        ''' <see cref="IEnumerable"/> — the standard library's <c>NumericTable</c>, graph objects,
+        ''' model classes — stay an opaque proxy, because a script that receives a plain copy of such
+        ''' an object can never pass it back to the library api (the api expects the real instance).
+        ''' </para>
+        ''' </remarks>
+        Private Function ShouldConvertToTable(t As Type) As Boolean
+            If t Is GetType(String) Then Return False
+            If t.IsArray Then Return True
+
+            Dim scope As String = If(t.Namespace, "")
+
+            Return scope.StartsWith("System.", StringComparison.Ordinal)
         End Function
 
         Private Function TaskToLua(state As LuaState, task As Task) As LuaValue

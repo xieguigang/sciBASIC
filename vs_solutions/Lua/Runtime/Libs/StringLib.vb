@@ -18,6 +18,9 @@ Namespace Runtime.Libs
             metatable.RawSet(LuaValue.FromString("__index"), LuaValue.FromTable(library))
             library.Metatable = metatable
 
+            ' every string value shares this metatable, so `s:upper()` resolves to string.upper
+            state.StringMetatable = metatable
+
             LibHelpers.AddFunction(library, "len",
                 Function(host As LuaState, args As LuaValue()) As LuaValue()
                     Return LibHelpers.IntegerValue(RuntimeHelpers.StringAt(args, 1).Length)
