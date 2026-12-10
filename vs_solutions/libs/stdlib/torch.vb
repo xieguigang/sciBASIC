@@ -317,11 +317,11 @@ Public Module torch
 
     ''' <summary>逐个特征向量预测类别标签。</summary>
     Public Function predictBatch(model As TorchModel, features As Double()()) As Double()
-        Dim probability As Double()() = Forward(model, features)
+        Dim logits As Double()() = Forward(model, features)
         Dim out(features.Length - 1) As Double
 
         For i As Integer = 0 To features.Length - 1
-            Dim p As Double() = SoftmaxValues(probability(i))
+            Dim p As Double() = SoftmaxValues(logits(i))
             Dim best As Integer = 0
 
             For j As Integer = 1 To p.Length - 1
