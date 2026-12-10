@@ -12,8 +12,8 @@
     <IncludeSymbols>True</IncludeSymbols>
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
     <AssemblyName>Microsoft.VisualBasic.MachineLearning.GLMNet</AssemblyName>
-    <Version>10.8.9818.14504</Version>
-    <AssemblyVersion>1.0.9818.14504</AssemblyVersion>
+    <Version>10.8.9840.27444</Version>
+    <AssemblyVersion>1.0.9840.27444</AssemblyVersion>
     <Configurations>Debug;Release;nuget_release;Rsharp_app_release</Configurations>
     <Authors>xieguigang &lt;I@xieguigang.me&gt;</Authors>
     <Company>sciBASIC.NET Foundation</Company>

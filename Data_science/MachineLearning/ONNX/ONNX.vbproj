@@ -4,6 +4,15 @@
     <RootNamespace>Microsoft.VisualBasic.MachineLearning.DataStorage.ONNX</RootNamespace>
     <TargetFramework>net10.0</TargetFramework>
     <AssemblyName>Microsoft.VisualBasic.MachineLearning.DataStorage.ONNX</AssemblyName>
+    <Version>10.8.9840.27444</Version>
+    <AssemblyVersion>1.0.9840.27444</AssemblyVersion>
+    <Configurations>Debug;Release;nuget_release</Configurations>
+    <Platforms>AnyCPU;x64</Platforms>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='nuget_release|x64'">
+    <PlatformTarget>x64</PlatformTarget>
+    <OutputPath>../../../.nuget/</OutputPath>
   </PropertyGroup>
 
   <ItemGroup>

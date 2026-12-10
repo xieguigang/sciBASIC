@@ -6,6 +6,15 @@
     <AssemblyTitle>Raster Image Generative Model</AssemblyTitle>
     <AssemblyName>Microsoft.VisualBasic.MachineVision.RasterGene</AssemblyName>
     <UseSystemDrawing>true</UseSystemDrawing>
+    <Version>10.8.9840.27444</Version>
+    <AssemblyVersion>1.0.9840.27444</AssemblyVersion>
+    <Configurations>Debug;Release;nuget_release</Configurations>
+    <Platforms>AnyCPU;x64</Platforms>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='nuget_release|x64'">
+    <PlatformTarget>x64</PlatformTarget>
+    <OutputPath>../../../.nuget/</OutputPath>
   </PropertyGroup>
 
   <ItemGroup>

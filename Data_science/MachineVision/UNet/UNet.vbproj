@@ -12,8 +12,8 @@
     <GeneratePackageOnBuild>True</GeneratePackageOnBuild>
     <Title>U-Net: Convolutional Networks for Biomedical Image Segmentation</Title>
     <Configurations>Debug;Release;nuget_release</Configurations>
-    <Version>10.8.9818.14504</Version>
-    <AssemblyVersion>1.0.9818.14504</AssemblyVersion>
+    <Version>10.8.9840.27444</Version>
+    <AssemblyVersion>1.0.9840.27444</AssemblyVersion>
     <Description>A U-Net semantic segmentation model built on the sciBASIC# CNN layers: symmetric encoder-decoder with skip connections, mini-batch Adam / SGD training, DSB2018 dataset loading and RLE mask codec, and IoU / Dice evaluation metrics.</Description>
     <Authors>xieguigang &lt;I@xieguigang.me&gt;</Authors>
     <Company>sciBASIC.NET Foundation</Company>

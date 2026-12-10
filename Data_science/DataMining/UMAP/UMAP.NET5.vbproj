@@ -6,7 +6,7 @@
 		<AssemblyName>Microsoft.VisualBasic.DataMining.UMAP</AssemblyName>
 		<Authors>xieguigang &lt;I@xieguigang.me&gt;</Authors>
 		<Company>sciBASIC.NET Foundation</Company>
-		<Version>10.8.9818.14504</Version>
+		<Version>10.8.9840.27444</Version>
 		<Copyright>Copyright (c) sciBASIC.NET Foundation</Copyright>
 		<PackageProjectUrl>http://scibasic.net/</PackageProjectUrl>
 		<PackageIcon>logo-knot.png</PackageIcon>
@@ -20,7 +20,7 @@
 		<AutoGenerateBindingRedirects>True</AutoGenerateBindingRedirects>
 		<GenerateDocumentationFile>True</GenerateDocumentationFile>
 		<Title>UMAP Uniform Manifold Approximation and Projection</Title>
-		<AssemblyVersion>1.0.9818.14504</AssemblyVersion>
+		<AssemblyVersion>1.0.9840.27444</AssemblyVersion>
 		<AssemblyTitle>Microsoft.VisualBasic.DataMining.UMAP</AssemblyTitle>
 		<PackageTags>scibasic;umap;dimensionality-reduction;manifold-learning;nearest-neighbor</PackageTags>
     <PackageReleaseNotes>This cycle: Enable optimization; Fixed the scripting extension method; Added bugs fixed in the bitmap library.</PackageReleaseNotes>

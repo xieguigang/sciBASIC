@@ -8,8 +8,8 @@
     <Platforms>AnyCPU;x64</Platforms>
     <Configurations>Debug;Release;nuget_release</Configurations>
     <OutputPath>../../.nuget/</OutputPath>
-    <Version>10.8.9818.14504</Version>
-    <AssemblyVersion>1.0.9818.14504</AssemblyVersion>
+    <Version>10.8.9840.27444</Version>
+    <AssemblyVersion>1.0.9840.27444</AssemblyVersion>
     <Title>JavaScript-to-CUDA Kernel Translator and GPU Host Runtime</Title>
     <Description>Bridges the sciBASIC# JavaScript VM and ILCuda runtime: decompiles a script function into a typed intermediate AST, translates it into CUDA C through the IL-to-CUDA emitter, and exposes a script-callable host wrapper for argument marshalling and kernel launch.</Description>
     <Authors>xieguigang &lt;I@xieguigang.me&gt;</Authors>

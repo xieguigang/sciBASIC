@@ -12,8 +12,8 @@
     <PackageProjectUrl>http://scibasic.net/</PackageProjectUrl>
     <RepositoryUrl>https://github.com/xieguigang/sciBASIC</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
-    <Version>10.8.9818.14504</Version>
-    <AssemblyVersion>1.0.9818.14504</AssemblyVersion>
+    <Version>10.8.9840.27444</Version>
+    <AssemblyVersion>1.0.9840.27444</AssemblyVersion>
     <Title>Statistics Toolkit: Distributions, Hypothesis Tests, Meta-Analysis and SHAP</Title>
     <Description>A statistics toolkit for sciBASIC#: high precision normal distribution functions (erf/erfc, CDF/CCDF, inverse CDF), probability distributions with method-of-moments and L-moment estimation, t-test, F-test, chi-square, Fisher exact, Mantel and Moran's I hypothesis tests, Wilcoxon rank-sum (Mann-Whitney U) tests with order-statistics caching, order statistics and quantile mapping, DerSimonian-Laird random-effects meta-analysis with Stouffer/Liptak evidence combination, integer apportionment with exact mass conservation, Gaussian copula rank correlation, single-cell count statistics (chunked CPM, jackknife moments), plus FastICA, RANSAC and Shapley/TreeSHAP feature attribution.</Description>
     <PackageTags>scibasic;statistics;hypothesis-testing;wilcoxon;rank-sum;order-statistics;meta-analysis;random-effects;copula;apportionment;sparse;single-cell;distributions;fastica;ransac;shapley-value</PackageTags>
