@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Lua.Tests</RootNamespace>
+    <AssemblyName>Lua.SelfTest</AssemblyName>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <OptionStrict>On</OptionStrict>
+    <OptionExplicit>On</OptionExplicit>
+    <OptionInfer>On</OptionInfer>
+    <Platforms>AnyCPU;x64</Platforms>
+    <IsPackable>false</IsPackable>
+    <NoWarn>$(NoWarn);BC42356</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Microsoft.VisualBasic.Core\src\Core.vbproj" />
+    <ProjectReference Include="..\Lua.vbproj" />
+    <ProjectReference Include="TestAssembly\TestAssembly.vbproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Remove="TestAssembly\**" />
+    <EmbeddedResource Remove="TestAssembly\**" />
+    <None Remove="TestAssembly\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="fixtures\**\*.lua">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+</Project>
