@@ -60,7 +60,7 @@ vbs.exe <脚本文件路径> [--参数名=参数值 ...] [--verbose]
 ### 1.4 试跑全部示例
 
 示例脚本现在只依赖 `stdlib` / `stdio` 两个标准库（见 [`vs_solutions\libs\readme.md`](../../vs_solutions/libs/readme.md)），
-每个 demo 目录里都有一份 vbs 版本和一份等价的 njs 版本：
+每个 demo 目录里都有一份 vbs 版本，以及等价的 njs 版本和 lua 版本：
 
 ```bat
 cd .nuget\net10.0
@@ -72,6 +72,7 @@ vbs.exe <repo>\tutorials\VBS\scripts\word2vec\word2vector.vb
 vbs.exe <repo>\tutorials\VBS\scripts\hola_layout\hola_layout.vb
 vbs.exe <repo>\tutorials\VBS\scripts\cuda\cuda.vb
 vbs.exe <repo>\tutorials\VBS\scripts\spiking_nn\spiking_nn.vb
+vbs.exe <repo>\tutorials\VBS\scripts\ensemble\ensemble.vb
 vbs.exe <repo>\tutorials\VBS\scripts\mnist_umap\mnist_umap.vb --data=<MNIST dir>
 vbs.exe <repo>\tutorials\VBS\scripts\mnist_cnn\mnist_cnn.vb --mnist-data=<MNIST dir>
 vbs.exe <repo>\tutorials\VBS\scripts\tuple\tuple.vb
@@ -80,13 +81,26 @@ vbs.exe <repo>\tutorials\VBS\scripts\dynamic_type\dynamic_type.vb
 cd ..\tools
 njs.exe <repo>\tutorials\VBS\scripts\linear_regression\linear_regression.js
 ...
+
+cd ..\net10.0
+lua.exe <repo>\tutorials\VBS\scripts\linear_regression\linear_regression.lua
+lua.exe <repo>\tutorials\VBS\scripts\ensemble\ensemble.lua
+...
 ```
 
 > * 所有结果图、结果表、报告都写到脚本所在目录（`here("...")` / `path.join(__dirname, ...)`）；
-> * `kmeans` / `hierarchical_clustering` / `word2vec` / `tf-idf` 读取 `tutorials\VBS\data\` 下的示例数据；
+>   lua 宿主没有 `here()` 这个语法糖，脚本自己在头部用 `System.IO.Path` 拼出脚本目录：
+>   `local scriptDir = Path.GetDirectoryName(arg[0])`；
+> * `kmeans` / `hierarchical_clustering` / `word2vec` / `tf-idf` / `ensemble` 读取 `tutorials\VBS\data\` 下的示例数据；
 > * `mnist_umap` / `mnist_cnn` 在没有 MNIST 数据目录时会自动切换到 `ml.syntheticDigits` 生成的
 >   合成数据，因此任何机器上都能跑通（`--data=` / `--mnist-data=` 指定真实数据目录即可切换）；
-> * `cuda` 在没有 CUDA 环境时会打印探测报告并回退到 CPU 参考实现。
+> * `cuda` 在没有 CUDA 环境时会打印探测报告并回退到 CPU 参考实现；lua 版本只演示设备探测与显存
+>   数据往返，自定义内核的翻译（IL / JS AST → CUDA）请参见 `cuda.vb` 与 `cuda.js`；
+> * `cuda.js` 的 CPU 对拍参考实现是解释执行的 JavaScript，512×512 需要约 2.7 亿次解释运算，
+>   因此该版本改用 96×96 矩阵（GPU api 的用法与 `cuda.vb` 完全一致）；
+> * 三个宿主加载标准库的方式不同：vbs 用 `#include "stdlib.dll"`，njs / lua 用
+>   `import stdlib from '../../../../.nuget/net10.0/stdlib.dll'`（相对脚本所在目录解析，
+>   因此从哪里启动 `njs.exe` / `lua.exe` 都能跑）。
 
 ---
 
@@ -391,23 +405,31 @@ console.writeLine(a+b)
 
 ## 5. 示例脚本导览
 
-每个 demo 目录里都有一份 **vbs** 脚本和一份**等价**的 **njs** 脚本，两者只使用
-`stdlib` / `stdio` 两个标准库的 api，输出与产物一一对应。按"由浅入深"的顺序阅读效果最好：
+每个 demo 目录里都有一份 **vbs** 脚本，以及**等价**的 **njs** 与 **lua** 脚本：三者只使用
+`stdlib` / `stdio` 两个标准库的 api，输出与产物一一对应（`stdout.txt` 是 vbs 版本的运行记录，
+另外两个版本的数值与之一致）。按"由浅入深"的顺序阅读效果最好：
 
-| demo | vbs / js | 演示内容 | 主要标准库 api |
+| demo | vbs / js / lua | 演示内容 | 主要标准库 api |
 | --- | --- | --- | --- |
-| `tuple` | `tuple.vb` / `tuple.js` | 元组分解后打印，再把元组数据做成表 | `table.fromColumns`、`stats.sum`、`write.csv` |
-| `dynamic_type` | `dynamic_type.vb` / `.js` | `Dim` 强类型与 `let` 动态类型，把动态值交给标准库 | `table.fromColumns`、`stats.mean`、`write.csv` |
-| `linear_regression` | `linear_regression.vb` / `.js` | 合成数据 → 线性/二次回归 → 预测与残差写回 → 散点+拟合线 → 六种格式报告 | `fit.linear/poly/setPrediction`、`plot.scatter/save`、`report.*` |
-| `kmeans` | `kmeans.vb` / `.js` | 读 CSV → kmeans 聚类 → PCA → 散点图 → 导出 CSV | `read.csv`、`cluster.kmeans`、`dimreduce.pcaScore`、`write.csv` |
-| `hierarchical_clustering` | `...vb` / `.js` | 读 CSV → 距离矩阵 → `hca`/`hcut` → 与真实物种交叉表 → PCA 散点图 | `table.uniqueRowNames`、`cluster.distanceMatrix/hcut/crossTable` |
-| `tf-idf` | `tfidf.vb` / `.js` | TF-IDF 文档距离矩阵 + 热力图 | `nlp.tfidfTable`、`plot.heatmap` |
-| `word2vec` | `word2vector.vb` / `.js` | 文本 → word2vec → UMAP → kmeans → 散点图 | `nlp.word2vec`、`dimreduce.umap`、`cluster.kmeans` |
-| `hola_layout` | `hola_layout.vb` / `.js` | HOLA 正交布局，45 节点 / 61 边，出图 + 坐标导出 | `net.create/addNode/addEdge/hola/draw` |
-| `cuda` | `cuda.vb` / `.js` | **→ AST → CUDA**：脚本内写数学内核（VB 版走 IL 反编译，JS 版走 JS AST 翻译），GPU 上算相关/距离矩阵并与 CPU 对拍 | `cuda.compile/launch1D/launch2D/read`、`JsCudaHost.translate/launch*` |
-| `spiking_nn` | `spiking_nn.vb` / `.js` | LIF 脉冲网络训练 3 类高斯团簇，栅格/火花线可视化 + 报告 | `ml.snnTrain`、`ml.sparkline`、`report.*` |
-| `mnist_umap` | `mnist_umap.vb` / `.js` | MNIST（或合成数字）→ UMAP 降维可视化 | `read.mnist`、`ml.syntheticDigits`、`dimreduce.umap` |
-| `mnist_cnn` | `mnist_cnn.vb` / `.js` | CNN 训练 + CUDA 后端对比 + 逐算子后端表 | `ml.cnnTrainTable/useCuda/cnnOperatorTable` |
+| `tuple` | `tuple.vb` / `.js` / `.lua` | 元组分解后打印，再把元组数据做成表 | `table.fromColumns`、`stats.sum`、`write.csv` |
+| `dynamic_type` | `dynamic_type.vb` / `.js` / `.lua` | `Dim` 强类型与 `let` 动态类型，把动态值交给标准库 | `table.fromColumns`、`stats.mean`、`write.csv` |
+| `linear_regression` | `linear_regression.vb` / `.js` / `.lua` | 合成数据 → 线性/二次回归 → 预测与残差写回 → 散点+拟合线 → 六种格式报告 | `fit.linear/poly/setPrediction`、`plot.scatter/save`、`report.*` |
+| `kmeans` | `kmeans.vb` / `.js` / `.lua` | 读 CSV → kmeans 聚类 → PCA → 散点图 → 导出 CSV | `read.csv`、`cluster.kmeans`、`dimreduce.pcaScore`、`write.csv` |
+| `hierarchical_clustering` | `hierarchical_clustering.vb` / `.js` / `.lua` | 读 CSV → 距离矩阵 → `hca`/`hcut` → 与真实物种交叉表 → PCA 散点图 | `table.uniqueRowNames`、`cluster.distanceMatrix/hcut/crossTable` |
+| `tf-idf` | `tfidf.vb` / `.js` / `.lua` | TF-IDF 文档距离矩阵 + 热力图 | `nlp.tfidfTable`、`plot.heatmap` |
+| `word2vec` | `word2vector.vb` / `.js` / `.lua` | 文本 → word2vec → UMAP → kmeans → 散点图 | `nlp.word2vec`、`dimreduce.umap`、`cluster.kmeans` |
+| `hola_layout` | `hola_layout.vb` / `.js` / `.lua` | HOLA 正交布局，45 节点 / 61 边，出图 + 坐标导出 | `net.create/addNode/addEdge/hola/draw` |
+| `cuda` | `cuda.vb` / `.js` / `.lua` | **→ AST → CUDA**：脚本内写数学内核（VB 版走 IL 反编译，JS 版走 JS AST 翻译），GPU 上算相关/距离矩阵并与 CPU 对拍；lua 版演示设备探测与显存往返 | `cuda.compile/launch1D/launch2D/read`、`JsCudaHost.translate/launch*` |
+| `spiking_nn` | `spiking_nn.vb` / `.js` / `.lua` | LIF 脉冲网络训练 3 类高斯团簇，栅格/火花线可视化 + 报告 | `ml.snnTrain`、`ml.sparkline`、`report.*` |
+| `ensemble` | `ensemble.vb` / `.js` / `.lua` | bezdek-Iris（versicolor vs virginica）→ Voting / Bagging / Stacking 三个集成器 → Boruta 特征筛选 → 模型包保存与重载 → 报告 | `ensemble.voting/bagging/stacking/accuracy/boruta/save/load`、`report.*` |
+| `mnist_umap` | `mnist_umap.vb` / `.js` / `.lua` | MNIST（或合成数字）→ UMAP 降维可视化 | `read.mnist`、`ml.syntheticDigits`、`dimreduce.umap` |
+| `mnist_cnn` | `mnist_cnn.vb` / `.js` / `.lua` | CNN 训练 + CUDA 后端对比 + 逐算子后端表 | `ml.cnnTrainTable/useCuda/cnnOperatorTable` |
+
+> **关于 `ensemble` demo**：数据来自 `tutorials\VBS\data\bezdekIris.csv`。脚本把物种名从行名转成
+> `species` 标签列，并按"每 5 个样本留 1 个"切出训练 / 测试集；三个集成器各训练一次后打印训练集与
+> 测试集准确率，再用 Boruta 判断四个测量指标里哪些真正有用，最后把投票模型保存成"清单 + CSV"的
+> 模型包并重新加载验证。两点提示：`logistic` 与 `xgboost` 只支持**二分类**，`bayes` 需要**离散**特征，
+> 因此二分类用 `logistic` + `svm`，多分类用 `svm`（`ensemble.classifiers()` 可以随时查看可用名称）。
 
 > **关于 `cuda` demo**：数学内核写在**脚本自己**里，标准库只提供与业务无关的管线。
 > * `cuda.vb`：脚本内 `Public Class PearsonMetrics` 写普通 VB.NET 函数，`cuda.compile(GetType(...).GetMethod("RowSum"))`
@@ -415,7 +437,7 @@ console.writeLine(a+b)
 > * `cuda.js`：脚本内用**普通 JavaScript 函数**写同一组内核，`jscuda.JsCudaHost.translate(fn)` 把 JS AST
 >   翻译成 `.cu`（见 `cuda\JsCuda\README.md`）；其中 `distanceCell` 演示了 `ctx` 写法。
 >
-> 两个版本都完整演示「翻译 → `.cu` 源码 → NVRTC → GPU 计算 → 与 CPU 对拍」，各自的 CPU 参考实现
+> vbs / njs 两个版本都完整演示「翻译 → `.cu` 源码 → NVRTC → GPU 计算 → 与 CPU 对拍」，各自的 CPU 参考实现
 > 就是脚本里的同一个函数（JS 直接在宿主上调用它，VB 用 `CudaReference` 的双精度版本）。
 >
 > **VB 内核的形状约束**：IL 反编译器要求设备函数**单一出口**，并且不支持

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Ensemble learning on bezdek-Iris</title>
+<style>
+body{max-width:960px;margin:2.5rem auto;padding:0 1.25rem;font-family:"Segoe UI",Helvetica,Arial,sans-serif;line-height:1.65;color:#1f2933;}
+h1,h2,h3,h4{line-height:1.25;margin-top:2rem;}
+h1{border-bottom:2px solid #e4e7eb;padding-bottom:.5rem;}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.92rem;}
+th,td{border:1px solid #cbd2d9;padding:.35rem .6rem;}
+th{background:#f5f7fa;text-align:left;}
+tr:nth-child(even){background:#fafbfc;}
+pre{background:#0f172a;color:#e2e8f0;padding:1rem;border-radius:6px;overflow:auto;}
+code{font-family:Consolas,monospace;}
+img{max-width:100%;height:auto;}
+blockquote{border-left:4px solid #cbd2d9;margin-left:0;padding-left:1rem;color:#52606d;}
+hr{border:none;border-top:1px solid #e4e7eb;margin:2rem 0;}
+</style>
+</head>
+<body>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>data report</title>
+<style>
+body{max-width:960px;margin:2.5rem auto;padding:0 1.25rem;font-family:"Segoe UI",Helvetica,Arial,sans-serif;line-height:1.65;color:#1f2933;}
+h1,h2,h3,h4{line-height:1.25;margin-top:2rem;}
+h1{border-bottom:2px solid #e4e7eb;padding-bottom:.5rem;}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.92rem;}
+th,td{border:1px solid #cbd2d9;padding:.35rem .6rem;}
+th{background:#f5f7fa;text-align:left;}
+tr:nth-child(even){background:#fafbfc;}
+pre{background:#0f172a;color:#e2e8f0;padding:1rem;border-radius:6px;overflow:auto;}
+code{font-family:Consolas,monospace;}
+img{max-width:100%;height:auto;}
+blockquote{border-left:4px solid #cbd2d9;margin-left:0;padding-left:1rem;color:#52606d;}
+hr{border:none;border-top:1px solid #e4e7eb;margin:2rem 0;}
+</style>
+</head>
+<body>
+<h1>1. Dataset</h1>
+
+<p>100 samples x 4 features, two classes (Iris-versicolor vs Iris-virginica); train = 80, test = 20.</p>
+
+<h1>2. Integrators</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>integrator</th>
+      <th>train accuracy</th>
+      <th>test accuracy</th>
+      <th>base models</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>voting</td>
+      <td>0.9750</td>
+      <td>0.9500</td>
+      <td>2</td>
+    </tr>
+    <tr>
+      <td>bagging</td>
+      <td>0.9875</td>
+      <td>0.9500</td>
+      <td>10</td>
+    </tr>
+    <tr>
+      <td>stacking</td>
+      <td>0.9875</td>
+      <td>0.9500</td>
+      <td>2</td>
+    </tr>
+  </tbody>
+</table>
+
+<h1>3. Boruta feature selection</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>feature</th>
+      <th>decision</th>
+      <th>Z score</th>
+      <th>importance</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>D1</td>
+      <td>Confirmed</td>
+      <td>1.055</td>
+      <td>0.033</td>
+    </tr>
+    <tr>
+      <td>D2</td>
+      <td>Rejected</td>
+      <td>-0.239</td>
+      <td>0.001</td>
+    </tr>
+    <tr>
+      <td>D3</td>
+      <td>Confirmed</td>
+      <td>0.966</td>
+      <td>0.142</td>
+    </tr>
+    <tr>
+      <td>D4</td>
+      <td>Confirmed</td>
+      <td>1.912</td>
+      <td>0.166</td>
+    </tr>
+  </tbody>
+</table>
+
+<h1>4. Model bundle</h1>
+
+<p>The voting model is saved as `manifest + csv` in `G:\GCModeller\src\runtime\sciBASIC#\tutorials\VBS\scripts\ensemble\models\vote` and reloads as a plain classifier.</p></body>
+</html>
+
+</body>
+</html>
