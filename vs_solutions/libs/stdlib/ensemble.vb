@@ -13,6 +13,12 @@ Imports Microsoft.VisualBasic.MachineLearning.Bootstrapping.Ensemble.Persistence
 ''' 因此同一段脚本逻辑在 VBS / NJS / LUA 中调用的是完全相同的 API。
 ''' </para>
 ''' <para>
+''' 基学习器按名称挑选：分类用 ``logistic`` / ``svm`` / ``bayes`` / ``xgboost``（其中 ``logistic``
+''' 仅支持二分类），回归用 ``forest`` / ``bayes`` / ``svm`` / ``ridge`` / ``mlr`` / ``lasso`` / ``xgboost``。
+''' 每个入口都有一个 ``...Matrix`` 版本直接接收特征矩阵与标签向量，供把 <see cref="NumericTable"/>
+''' 转换成普通表的宿主（Lua）使用。
+''' </para>
+''' <para>
 ''' 分类任务的标签值会先做类别编码（升序去重）再送入集成框架，训练完成后的预测结果
 ''' 又会还原成原始的标签值，脚本不需要关心内部的 0..k-1 编号。
 ''' </para>

@@ -8,7 +8,8 @@ script written against `stdlib` / `stdio` runs unchanged on either of them.
 libs/
 ├── stdio/    data file io          (read.* / write.*)
 └── stdlib/   data science api      (table / fit / stats / cluster / dimreduce /
-                                     plot / net / report / nlp / ml / cuda / lapack)
+                                     plot / net / report / nlp / ml / cuda / lapack /
+                                     ensemble / torch)
 ```
 
 The assemblies are built into `sciBASIC#\.nuget\net10.0\` (the `vbs.exe` folder).
@@ -282,6 +283,93 @@ dim sums = cuda.read(out)
 
 > The JavaScript side of the same idea lives in `cuda\JsCuda` (`JsCudaHost.translate(fn)` turns a
 > **JavaScript function** into a kernel of the same shape).
+
+### 4.9 `ensemble` — ensemble learning and feature selection
+
+```
+classifiers() / regressors() / algorithms()          taskOf(t, labelname?)
+voting(t, labelname?, learners?, weights?, soft?)
+bagging(t, labelname?, learner?, modelCount?, ratio?, seed?)
+stacking(t, labelname?, learners?, meta?, folds?, seed?)
+votingRegressor(t, labelname?, learners?, weights?)
+baggingRegressor(t, labelname?, learner?, modelCount?, ratio?, seed?)
+stackingRegressor(t, labelname?, learners?, meta?, folds?, seed?)
+train(t, kind?, task?, labelname?, learners?, meta?, modelCount?, folds?, seed?)
+accuracy(model, t, labelname?)            rmse(model, t, labelname?)
+save(model, dir) → path                   load(dir) → EnsembleModel
+boruta(t, labelname?, maxIter?, estimators?, alpha?, seed?, task?, twoStepCorrection?)
+```
+
+Base learners are picked **by name** (`classifiers()` / `regressors()` list them), so a script never
+touches a CLR type: `logistic` / `svm` / `bayes` / `xgboost` for classification and `forest` / `bayes`
+/ `svm` / `ridge` / `mlr` / `lasso` / `xgboost` for regression. `logistic` is binary-only; use `bayes`
+or `svm` for multi-class data. The task is inferred from the label column (`auto`): an integer-like
+label column with at most 10 distinct values means classification.
+
+```vbnet
+dim vote = ensemble.voting(table, "class", learners:={"bayes", "svm"})
+call console.WriteLine($"accuracy = {ensemble.accuracy(vote, table)}")
+
+' model bundle (manifest + csv) that reloads as a plain predictor
+dim dir = ensemble.save(vote, here("models/vote"))
+dim restored = ensemble.load(dir)
+```
+
+`EnsembleModel`: `kind`, `task`, `classes`, `learners`, `baseModels`, `featureWidth`,
+`predict(x)`, `probability(x)`, `predictBatch(x)`, `predictTable(t)`, `save(dir)`, `describe()`.
+
+`BorutaResult`: `selected` (confirmed feature names), `decisions`, `support`, `ranking`, `zScores`,
+`importances`, `iterations`, `task`, `confirmedCount`, `table()` (a result table), `select(t)`
+(project the confirmed columns).
+
+> Every entry point has a `...Matrix` twin taking `(x, y)` / `(x, y, featureNames)` instead of a table
+> (`votingMatrix`, `baggingMatrix`, `stackingMatrix`, `borutaMatrix`, `accuracyMatrix`, `rmseMatrix`, …).
+> They exist for the **Lua** host, which turns a `NumericTable` into a plain Lua table; there, build the
+> arguments with `table.matrix(t)` and `table.label(t, "class")` or pass Lua tables directly.
+
+### 4.10 `torch` — PyTorch-compatible networks
+
+```
+layers()
+linear(in, out, bias?)                conv2d(in, out, k, stride?, padding?, bias?)
+maxPool2d(k, stride?, padding?)       embedding(numEmbeddings, dim)
+relu() leakyRelu(slope?) elu(alpha?) gelu() sigmoid() tanh()
+softmax(axis?) logSoftmax(axis?) flatten(start?, end?) identity() dropout(p?) layerNorm(shape, eps?)
+sequential(layer, ...) → TorchModel   sequential({layer, ...}) → TorchModel
+train(model, t, labelname?, epochs?, batchSize?, lr?, optimizer?, seed?, weightDecay?)
+trainMatrix(model, x, y, ...)         accuracy(model, t, labelname?)    accuracyMatrix(model, x, y)
+probability(model, x)                 predictLabel(model, x)            predictTable(model, t)
+save(model, file) → path              load(file) → TorchState            loadInto(model, file, strict?)
+```
+
+Layer names, parameter names (`0.weight`, `2.bias`) and weight layouts match `torch.nn`, so `save()`
+produces a `.pt` file that Python `torch.load` accepts, and `loadInto()` reads checkpoints written by
+PyTorch. `optimizer` is `adam` (default) / `adamw` / `sgd`; training uses cross-entropy loss and
+encodes the label column internally, so predictions come back as the original label values.
+
+```vbnet
+dim net = torch.sequential(torch.linear(8, 16), torch.relu(), torch.linear(16, 3))
+dim report = torch.train(net, table, "class", epochs:=200, learningRate:=0.01)
+
+call console.WriteLine($"loss = {report.loss}, accuracy = {report.accuracy}")
+call console.WriteLine(torch.save(net, here("mlp.pt")))
+
+' inspect / restore a checkpoint
+dim state = torch.load(here("mlp.pt"))
+call console.WriteLine($"{state.count} tensors, 0.weight = {join(state.shape("0.weight"))}")
+call torch.loadInto(net, here("mlp.pt"), strict:=True)
+```
+
+```javascript
+const net = stdlib.torch.sequential(
+  stdlib.torch.linear(8, 16), stdlib.torch.relu(), stdlib.torch.linear(16, 3));
+
+const report = stdlib.torch.train(net, table, 'class', 200, 32, 0.01);
+console.log('loss=' + report.loss + ' accuracy=' + report.accuracy);
+```
+
+`TorchModel`: `layerCount`, `parameterCount`, `parameterNames()`, `summary()`, `classes`, `inputSize`.
+`TorchState`: `count`, `names`, `shape(name)`, `dtype(name)`, `values(name)`, `summary()`.
 
 ---
 
