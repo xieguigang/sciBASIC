@@ -5,9 +5,9 @@
 
 Namespace Surrogate
 
-	Public Enum KernelKind
-		RBF
-		Matern52
-	End Enum
+    Public Enum KernelKind
+        RBF
+        Matern52
+    End Enum
 
 End Namespace
