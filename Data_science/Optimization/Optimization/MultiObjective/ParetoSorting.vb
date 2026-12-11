@@ -21,8 +21,8 @@ Namespace MultiObjective
 
 		<Extension>
 		Public Function Dominates(a As Double(), b As Double()) As Boolean
-			If a Is Nothing Then Throw New ArgumentException(NameOf(a))
-			If b Is Nothing Then Throw New ArgumentException(NameOf(b))
+			If a Is Nothing Then Throw New argumentnullexception(NameOf(a))
+			If b Is Nothing Then Throw New argumentnullexception(NameOf(b))
 			If a.Length <> b.Length Then Throw New ArgumentException("目标向量长度不一致")
 
 			Dim strictlyBetter As Boolean = False
@@ -40,7 +40,7 @@ Namespace MultiObjective
 
 		''' <summary>返回按 rank升序排列的前沿集合；每个元素是解的下标数组。</summary>
 		Public Function FastNonDominatedSort(objectives As Double()()) As List(Of Integer())
-			If objectives Is Nothing Then Throw New ArgumentException(NameOf(objectives))
+			If objectives Is Nothing Then Throw New argumentnullexception(NameOf(objectives))
 
 			Dim n As Integer = objectives.Length
 			Dim dominates As New List(Of List(Of Integer))(n)

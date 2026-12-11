@@ -13,7 +13,7 @@ Namespace MultiObjective
 
 		Public Function Compute(points As Double()(), reference As Double(),
 								Optional samples As Integer =4096, Optional seed As Integer =42) As Double
-			If points Is Nothing OrElse points.Length =0 Then Return	0.0
+			If points Is Nothing OrElse points.Length =0 Then Return (0.0)
 
 			Dim m As Integer = reference.Length
 
@@ -43,7 +43,7 @@ Namespace MultiObjective
 				.OrderBy(Function(p) p(0)) _
 				.ToArray()
 
-			If list.Length =0 Then Return	0.0
+			If list.Length =0 Then Return (0.0)
 
 			Dim area As Double =0
 			Dim bestY As Double = reference(1)
@@ -64,7 +64,7 @@ Namespace MultiObjective
 				.Where(Function(p) p(0) <= reference(0) AndAlso p(1) <= reference(1) AndAlso p(2) <= reference(2)) _
 				.ToArray()
 
-			If list.Length =0 Then Return	0.0
+			If list.Length =0 Then Return (0.0)
 
 			Dim levels As Double() = list _
 				.Select(Function(p) p(2)) _
@@ -114,7 +114,7 @@ Namespace MultiObjective
 				lower(i) = std.Min(0.0, min)
 				span(i) = reference(i) - lower(i)
 
-				If span(i) <=0 Then Return	0.0
+				If span(i) <=0 Then Return (0.0)
 
 				volume *= span(i)
 			Next

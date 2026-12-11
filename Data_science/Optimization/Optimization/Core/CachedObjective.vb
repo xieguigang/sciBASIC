@@ -35,8 +35,8 @@ Namespace Core
 		End Property
 
 		Public Sub New(inner As IObjectiveFunction(Of T), key As Func(Of T, String))
-			If inner Is Nothing Then Throw New ArgumentException(NameOf(inner))
-			If key Is Nothing Then Throw New ArgumentException(NameOf(key))
+			If inner Is Nothing Then Throw New argumentnullexception(NameOf(inner))
+			If key Is Nothing Then Throw New argumentnullexception(NameOf(key))
 
 			_inner = inner
 			_key = key
@@ -51,13 +51,13 @@ Namespace Core
 		Public Function Evaluate(solution As T) As Double() Implements IObjectiveFunction(Of T).Evaluate
 			Dim id As String = _key(solution)
 
-			_requests = _requests +1
+			_requests +=1
 
 			SyncLock _sync
 				Dim cached As Double() = Nothing
 
 				If _cache.TryGetValue(id, cached) Then
-					_hits = _hits +1
+					_hits +=1
 					Return DirectCast(cached.Clone, Double())
 				End If
 			End SyncLock

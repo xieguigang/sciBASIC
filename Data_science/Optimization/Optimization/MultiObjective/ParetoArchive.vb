@@ -15,7 +15,7 @@ Namespace MultiObjective
 		Private ReadOnly _items As New Dictionary(Of String, EvaluatedSolution(Of T))(StringComparer.Ordinal)
 
 		Public Sub New(key As Func(Of T, String))
-			If key Is Nothing Then Throw New ArgumentException(NameOf(key))
+			If key Is Nothing Then Throw New argumentnullexception(NameOf(key))
 
 			_key = key
 		End Sub
