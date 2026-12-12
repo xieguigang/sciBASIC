@@ -289,7 +289,7 @@ Namespace Keras
 
         Public Overrides Sub OnEpochEnd(epoch As Integer, logs As IDictionary(Of String, Double))
             If OnEpochEndAction IsNot Nothing Then
-                Call OnEpochEndAction(epoch, logs)
+                Call OnEpochEndAction.Invoke(epoch, logs)
             End If
         End Sub
 

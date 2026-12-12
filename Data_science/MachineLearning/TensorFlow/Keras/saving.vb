@@ -241,17 +241,17 @@ Namespace Keras
                 Case "Dense"
                     layer = New layers.Dense(
                         JsonHelper.GetInt(config, "units"),
-                        LayerUtil.ReadActivationJson(JsonHelper.GetObject(config, "activation")),
+                        layers.LayerUtil.ReadActivationJson(JsonHelper.GetObject(config, "activation")),
                         JsonHelper.GetBool(config, "use_bias", True),
-                        LayerUtil.ReadInitializerJson(JsonHelper.GetObject(config, "kernel_initializer"),
+                        layers.LayerUtil.ReadInitializerJson(JsonHelper.GetObject(config, "kernel_initializer"),
                                                       New GlorotUniform()),
-                        LayerUtil.ReadInitializerJson(JsonHelper.GetObject(config, "bias_initializer"),
+                        layers.LayerUtil.ReadInitializerJson(JsonHelper.GetObject(config, "bias_initializer"),
                                                       New Zeros()),
-                        LayerUtil.ReadRegularizerJson(JsonHelper.GetObject(config, "kernel_regularizer")),
-                        LayerUtil.ReadRegularizerJson(JsonHelper.GetObject(config, "bias_regularizer")))
+                        layers.LayerUtil.ReadRegularizerJson(JsonHelper.GetObject(config, "kernel_regularizer")),
+                        layers.LayerUtil.ReadRegularizerJson(JsonHelper.GetObject(config, "bias_regularizer")))
                 Case "Activation"
                     layer = New layers.Activation(
-                        LayerUtil.ReadActivationJson(JsonHelper.GetObject(config, "activation")))
+                        layers.LayerUtil.ReadActivationJson(JsonHelper.GetObject(config, "activation")))
                 Case "Dropout"
                     layer = New layers.Dropout(JsonHelper.GetDouble(config, "rate", 0.5))
                 Case "Flatten"
@@ -431,7 +431,7 @@ Namespace Keras
                         $"文件为 [{String.Join(", ", tensor.Shape)}]")
                 End If
 
-                Call Array.Copy(tensor.Data, item.Value.Data, tensor.Length)
+                Call Array.Copy(tensor.Data, item.Value.Data.Data, tensor.Length)
                 Call item.Value.Data.MarkHostModified()
                 loaded += 1
             Next
