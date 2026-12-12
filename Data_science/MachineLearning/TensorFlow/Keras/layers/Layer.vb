@@ -373,8 +373,7 @@ Namespace Keras
 
             ''' <summary>本层及全部子层的权重（带路径）。</summary>
             ''' <param name="prefix">路径前缀</param>
-            Public Iterator Function CollectWeights(Optional prefix As String = "")
-                As IEnumerable(Of KeyValuePair(Of String, Weight))
+            Public Iterator Function CollectWeights(Optional prefix As String = "") As IEnumerable(Of KeyValuePair(Of String, Weight))
                 For Each weight As Weight In _weights
                     Yield New KeyValuePair(Of String, Weight)(prefix & weight.Name, weight)
                 Next

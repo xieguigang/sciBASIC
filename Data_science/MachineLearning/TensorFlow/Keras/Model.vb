@@ -311,13 +311,13 @@ Namespace Keras
 
                 Call SetTraining(True)
 
-                Dim stop As Boolean = False
+                Dim shouldStop As Boolean = False
 
                 For Each item As Callback In active
                     Call item.OnEpochEnd(epoch, epochLogs)
 
                     If item.StopTraining Then
-                        stop = True
+                        shouldStop = True
                     End If
                 Next
 
@@ -326,7 +326,7 @@ Namespace Keras
                         String.Join(" - ", epochLogs.Select(Function(x) $"{x.Key}: {x.Value:F6}")))
                 End If
 
-                If stop Then
+                If shouldStop Then
                     Exit For
                 End If
             Next
