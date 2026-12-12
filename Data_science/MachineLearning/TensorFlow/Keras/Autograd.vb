@@ -337,6 +337,9 @@ Namespace Keras
         ''' <summary>权重在模型中的完整路径（例如 <c>dense_1/kernel</c>）。</summary>
         Public Property Path As String
 
+        ''' <summary>是否可训练（<c>False</c> 的权重不进入优化器）。</summary>
+        Public Property Trainable As Boolean
+
         ''' <summary>附加在本权重上的正则化器（可为 <c>Nothing</c>）。</summary>
         Public Property Regularizer As Regularizer
 
@@ -351,6 +354,7 @@ Namespace Keras
             MyBase.New(value, trainable)
             Me.Name = name
             Me.Path = name
+            Me.Trainable = trainable
             Me.Regularizer = regularizer
         End Sub
 
