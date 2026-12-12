@@ -245,7 +245,7 @@ Namespace Keras
                                          initializer As Initializer, fanIn As Integer, fanOut As Integer,
                                          Optional regularizer As Regularizer = Nothing,
                                          Optional trainable As Boolean = True) As Weight
-                Dim init As Initializer = If(initializer, New initializers.GlorotUniform())
+                Dim init As Initializer = If(initializer, New GlorotUniform())
                 Return AddWeight(name, init.Call(shape, fanIn, fanOut), regularizer, trainable)
             End Function
 
@@ -419,6 +419,7 @@ Namespace Keras
 
             Private Function NextAutoName() As String
                 Dim baseName As String = Me.GetType().Name.ToLowerInvariant()
+                Dim candidate As String = baseName
 
                 SyncLock _nameLock
                     Dim counter As Integer = 0
@@ -427,7 +428,7 @@ Namespace Keras
                         counter = _nameCounters(baseName)
                     End If
 
-                    Dim candidate As String = If(counter = 0, baseName, $"{baseName}_{counter}")
+                    candidate = If(counter = 0, baseName, $"{baseName}_{counter}")
 
                     While _globalNames.Contains(candidate)
                         counter += 1

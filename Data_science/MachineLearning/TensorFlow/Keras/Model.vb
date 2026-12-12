@@ -107,11 +107,11 @@ Namespace Keras
 
             If metricNames IsNot Nothing Then
                 For Each item As String In metricNames
-                    Call list.Add(metrics.create(item))
+                    Call list.Add(Keras.metrics.create(item))
                 Next
             End If
 
-            Call Compile(optimizers.create(optimizerName), losses.create(lossName), list)
+            Call Compile(Keras.optimizers.create(optimizerName), Keras.losses.create(lossName), list)
         End Sub
 
         ''' <summary>追加一个训练回调。</summary>
@@ -323,7 +323,7 @@ Namespace Keras
 
                 If verbose Then
                     Call Console.WriteLine($"epoch {epoch + 1}/{epochs} - " &
-                        String.Join(" - ", epochLogs.Select(Function(x) $"{x.Key}: {x.Value:F6}")))
+                        String.Join(" - ", epochLogs.Select(Function(pair) $"{pair.Key}: {pair.Value:F6}")))
                 End If
 
                 If shouldStop Then
