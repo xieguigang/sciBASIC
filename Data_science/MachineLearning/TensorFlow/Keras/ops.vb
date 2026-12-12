@@ -32,7 +32,7 @@ Namespace Keras
 
         Private Function EnsureNumerical(v As Variable, opName As String) As Variable
             If v Is Nothing Then
-                Throw New ArgumentNullException(name)
+                Throw New ArgumentNullException(opName)
             End If
 
             If v.IsSymbolic Then
@@ -95,6 +95,11 @@ Namespace Keras
             Return subtract(a, Constant(Tensor.Scalar(scalar)))
         End Function
 
+        ''' <summary>逐元素减法（标量在前）。</summary>
+        Public Function subtract(scalar As Double, b As Variable) As Variable
+            Return subtract(Constant(Tensor.Scalar(scalar)), b)
+        End Function
+
         ''' <summary>逐元素乘法（支持广播）。</summary>
         Public Function multiply(a As Variable, b As Variable) As Variable
             Call EnsureNumerical(a, NameOf(a))
@@ -147,6 +152,11 @@ Namespace Keras
         ''' <summary>逐元素除法（标量）。</summary>
         Public Function divide(a As Variable, scalar As Double) As Variable
             Return divide(a, Constant(Tensor.Scalar(scalar)))
+        End Function
+
+        ''' <summary>逐元素除法（标量在分子）。</summary>
+        Public Function divide(scalar As Double, b As Variable) As Variable
+            Return divide(Constant(Tensor.Scalar(scalar)), b)
         End Function
 
         ''' <summary>逐元素取负。</summary>
@@ -1008,7 +1018,7 @@ Namespace Keras
             End If
 
             Dim result = New Tensor(n, outH, outW, c)
-            Dim src As Double() = x.Data
+            Dim src As Double() = x.Data.Data
             Dim dst As Double() = result.Data
             Dim counts(outH * outW) As Integer
 
@@ -1138,7 +1148,7 @@ Namespace Keras
 
             Dim picked As New Tensor(rows, 1)
             Dim dst As Double() = picked.Data
-            Dim src As Double() = a.Data
+            Dim src As Double() = a.Data.Data
             Dim idx(rows - 1) As Integer
 
             For r As Integer = 0 To rows - 1
@@ -1179,7 +1189,7 @@ Namespace Keras
             Dim dimension As Integer = table.Shape(1)
             Dim count As Integer = ids.Length
             Dim buffer(count * dimension - 1) As Double
-            Dim src As Double() = table.Data
+            Dim src As Double() = table.Data.Data
             Dim idx(count - 1) As Integer
 
             For i As Integer = 0 To count - 1
