@@ -35,6 +35,20 @@ Imports Microsoft.VisualBasic.ApplicationServices.Debugging
             End Try
 
             Try
+                Call suites.ConvNetTests.Run()
+            Catch ex As Exception
+                Call DebugAudit.Test(False, $"ConvNetTests 套件崩溃：{ex.Message}")
+                Call DebugAudit.Mark("conv.crash", ex.ToString())
+            End Try
+
+            Try
+                Call suites.RecurrentTests.Run()
+            Catch ex As Exception
+                Call DebugAudit.Test(False, $"RecurrentTests 套件崩溃：{ex.Message}")
+                Call DebugAudit.Mark("recurrent.crash", ex.ToString())
+            End Try
+
+            Try
                 Call suites.SerializationTests.Run()
             Catch ex As Exception
                 Call DebugAudit.Test(False, $"SerializationTests 套件崩溃：{ex.Message}")

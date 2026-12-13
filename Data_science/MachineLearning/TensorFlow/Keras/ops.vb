@@ -904,7 +904,7 @@ Namespace Keras
                         inner *= shape(i)
                     Next
 
-                    Dim d(shape.Length - 1) As Double
+                    Dim d(KerasBackend.SizeOf(shape) - 1) As Double
                     Dim src As Double() = g.Data
 
                     For o As Integer = 0 To outer - 1
@@ -1004,14 +1004,21 @@ Namespace Keras
         ''' <summary>二维平均池化（channel-last），补边区不计入分母。</summary>
         Public Function average_pool2d(x As Variable, size As Integer, stride As Integer,
                                        padding As Integer) As Variable
+            Return average_pool2d(x, size, stride, padding, padding, padding, padding)
+        End Function
+
+        ''' <summary>二维平均池化（支持不对称补边），补边区不计入分母。</summary>
+        Public Function average_pool2d(x As Variable, size As Integer, stride As Integer,
+                                       top As Integer, bottom As Integer,
+                                       left As Integer, right As Integer) As Variable
             If x.Rank <> 4 Then
                 Throw New ArgumentException($"平均池化要求 (N,H,W,C)，实际为 [{String.Join(", ", x.Shape)}]")
             End If
 
             Dim n As Integer = x.Shape(0), h As Integer = x.Shape(1)
             Dim w As Integer = x.Shape(2), c As Integer = x.Shape(3)
-            Dim outH As Integer = (h + 2 * padding - size) \ stride + 1
-            Dim outW As Integer = (w + 2 * padding - size) \ stride + 1
+            Dim outH As Integer = (h + top + bottom - size) \ stride + 1
+            Dim outW As Integer = (w + left + right - size) \ stride + 1
 
             If outH <= 0 OrElse outW <= 0 Then
                 Throw New ArgumentException($"平均池化输出尺寸非法：{outH}x{outW}")
@@ -1028,11 +1035,11 @@ Namespace Keras
                         Dim count As Integer = 0
 
                         For kh As Integer = 0 To size - 1
-                            Dim ih As Integer = oh * stride + kh - padding
+                            Dim ih As Integer = oh * stride + kh - top
                             If ih < 0 OrElse ih >= h Then Continue For
 
                             For kw As Integer = 0 To size - 1
-                                Dim iw As Integer = ow * stride + kw - padding
+                                Dim iw As Integer = ow * stride + kw - left
                                 If iw < 0 OrElse iw >= w Then Continue For
 
                                 count += 1
@@ -1045,11 +1052,11 @@ Namespace Keras
                             Dim sum As Double = 0.0
 
                             For kh As Integer = 0 To size - 1
-                                Dim ih As Integer = oh * stride + kh - padding
+                                Dim ih As Integer = oh * stride + kh - top
                                 If ih < 0 OrElse ih >= h Then Continue For
 
                                 For kw As Integer = 0 To size - 1
-                                    Dim iw As Integer = ow * stride + kw - padding
+                                    Dim iw As Integer = ow * stride + kw - left
                                     If iw < 0 OrElse iw >= w Then Continue For
 
                                     sum += src(((b * h + ih) * w + iw) * c + ch)
@@ -1078,11 +1085,11 @@ Namespace Keras
                                     Dim upstream As Double = gi(((b * outH + oh) * outW + ow) * c + ch) / count
 
                                     For kh As Integer = 0 To size - 1
-                                        Dim ih As Integer = oh * stride + kh - padding
+                                        Dim ih As Integer = oh * stride + kh - top
                                         If ih < 0 OrElse ih >= h Then Continue For
 
                                         For kw As Integer = 0 To size - 1
-                                            Dim iw As Integer = ow * stride + kw - padding
+                                            Dim iw As Integer = ow * stride + kw - left
                                             If iw < 0 OrElse iw >= w Then Continue For
 
                                             d(((b * h + ih) * w + iw) * c + ch) += upstream
@@ -1096,7 +1103,6 @@ Namespace Keras
                     x.AccumulateGradient(Tensor.Wrap(d, x.Shape))
                 End Sub)
         End Function
-
 #End Region
 
 #Region "丢弃、查表"

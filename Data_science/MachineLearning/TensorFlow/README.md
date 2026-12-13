@@ -20,6 +20,7 @@
 | `....TensorFlow.NumPy` | NumPy 风格 API（`np` 式的数组操作惯例） |
 | `....TensorFlow.Compute` | 张量计算引擎（`ITensorCompute` 后端契约，默认 `SIMDTensor`） |
 | `....TensorFlow.Math` / `nn` | 数值运算、激活函数与损失函数 |
+| `....TensorFlow.Keras` | Keras 风格高层 API：`Layer` / `Model`、`compile` / `fit` / `predict`、`.keras` 存档 |
 
 ## 快速上手
 
@@ -41,6 +42,100 @@ Dim l = nn.MeanSquaredError(c, target)
 ' 4. 切换计算后端（例如注册 CUDA 实现后整体走 GPU）
 ' Tensor.computeKernel = CudaTensor.Default
 ```
+
+## Keras 风格高层 API
+
+`Microsoft.VisualBasic.MachineLearning.TensorFlow.Keras` 在张量引擎之上复刻了 Keras 的建模方式：
+`Variable` + `GradientTape` 提供反向自动微分，层只需实现前向 `Call`，梯度自动得到。
+
+### 顺序模型
+
+```vbnet
+Imports Keras = Microsoft.VisualBasic.MachineLearning.TensorFlow.Keras
+
+Dim model = New Keras.Sequential({
+    New Keras.layers.Conv2D(32, 3, 1, "same", "relu"),
+    New Keras.layers.MaxPooling2D(2),
+    New Keras.layers.Flatten(),
+    New Keras.layers.Dense(10, "softmax")
+})
+
+Call model.Compile("adam", "sparse_categorical_crossentropy", {"accuracy"})
+Dim history = model.Fit(trainX, trainY, epochs:=10, batchSize:=32, validationSplit:=0.2)
+Dim prediction = model.Predict(testX)
+Call model.Summary()
+Call model.Save("mnist.keras")
+```
+
+### 函数式 API
+
+```vbnet
+Dim inputs = Keras.models.Input({784})
+Dim hidden = New Keras.layers.Dense(128, "relu").Invoke(inputs)
+Dim outputs = New Keras.layers.Dense(10, "softmax").Invoke(hidden)
+Dim model = New Keras.FunctionalModel({inputs}, {outputs})
+```
+
+多输入合并同样可用（`Add` / `Concatenate` / `Multiply` ...），同一层实例复用即为共享层。
+
+### 子类化模型与自定义层
+
+```vbnet
+Public Class MyBlock
+    Inherits Keras.layers.Layer
+
+    Private ReadOnly _kernel As Keras.Weight
+
+    Public Sub New(units As Integer)
+        _kernel = AddWeight("kernel", {units, units}, New Keras.initializers.GlorotUniform())
+    End Sub
+
+    Public Overrides Function Call(x As Keras.Variable) As Keras.Variable
+        Return Keras.ops.relu(Keras.ops.matmul(x, _kernel))
+    End Function
+
+    Public Overrides Function ComputeOutputShape(inputShape As Integer()) As Integer()
+        Return inputShape
+    End Function
+End Class
+```
+
+> 子类化模型必须用 `RegisterLayer("name", layer)` 显式注册子层——VB 没有 Python 的属性拦截。
+> 与 PyTorch 的 `nn.Module` 写法一致。
+
+### 已覆盖的组件
+
+| 类别 | 内容 |
+|---|---|
+| 层 | `Dense`、`Activation`、`Dropout`、`Flatten`、`Reshape`、`Identity`、`Lambda`、`Conv2D`、`MaxPooling2D`、`AveragePooling2D`、`GlobalAveragePooling2D`、`GlobalMaxPooling2D`、`BatchNormalization`、`LayerNormalization`、`Embedding`、`SimpleRNN`、`LSTM`、`GRU`、`Add` / `Subtract` / `Multiply` / `Average` / `Maximum` / `Minimum` / `Concatenate` |
+| 损失 | `MeanSquaredError`、`MeanAbsoluteError`、`Huber`、`BinaryCrossentropy`、`CategoricalCrossentropy`、`SparseCategoricalCrossentropy`（均支持 `from_logits`） |
+| 指标 | `Accuracy`、`CategoricalAccuracy`、`BinaryAccuracy`、`MeanSquaredErrorMetric`、`MeanAbsoluteErrorMetric`、`MeanMetric` |
+| 优化器 | `SGD`（动量 / Nesterov）、`Adam`、`AdamW`、`RMSprop` |
+| 回调 | `History`、`EarlyStopping`、`ModelCheckpoint`、`LambdaCallback` |
+| 初始化 / 正则 | `GlorotUniform`、`GlorotNormal`、`HeNormal`、`HeUniform`、`RandomNormal`、`RandomUniform`、`Zeros`、`Ones`、`Constant` / `L1`、`L2`、`L1L2` |
+
+### 存档格式
+
+`Save("model.keras")` 生成一个 **zip 容器**，内含 `config.json`（层结构、编译配置）与
+`weights.bin`（双精度小端权重）。格式名 `keras-vb`，与官方 Keras 的 `.keras`（HDF5 权重）**不二进制兼容**，
+只保持同样的「容器 + 配置 + 权重」结构。子类化模型请用 `SaveWeights` / `LoadWeights` 只保存权重。
+
+### 边界
+
+- 仅支持双精度 `Tensor`；`TensorF` / `TensorH` 不在这一层范围内。
+- 卷积只支持整数 `strides`、`valid` / `same` 补边、`groups=1`，不支持 dilation。
+- 循环层不支持 `stateful` / `Bidirectional`；`LSTM` / `GRU` 固定使用 Keras 默认门激活。
+- 样本权重、学习率调度器、`tf.data` 式数据集适配器尚未提供。
+
+### 测试
+
+```bash
+dotnet run --project TensorFlow/test/TensorFlowKerasTests.vbproj -c Debug
+```
+
+测试覆盖梯度校验（中心差分）、XOR 收敛、函数式/共享层、卷积分类、BatchNorm/LayerNorm、
+Embedding、SimpleRNN/LSTM/GRU 序列任务，以及 `.keras` 往返；报告写入
+`tensorflow-keras-test-report.json`。
 
 ## 实现要点
 

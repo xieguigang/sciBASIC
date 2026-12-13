@@ -99,7 +99,7 @@ Namespace Keras
                 Return fallback
             End If
 
-            Dim value As String
+            Dim value As String = Nothing
 
             If node.AsValue().TryGetValue(value) Then
                 Return value

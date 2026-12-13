@@ -205,6 +205,10 @@ Namespace Keras
                 trainX = x
                 trainY = y
                 trainOrder = New Integer(trainCount - 1) {}
+
+                For i As Integer = 0 To trainCount - 1
+                    trainOrder(i) = i
+                Next
             End If
 
             Dim history As New History()

@@ -131,7 +131,17 @@ Namespace Keras
                     shape(i + 1) = inputShape(i)
                 Next
 
-                Call model.Invoke(New Variable(shape, symbolic:=True))
+                Dim sequential As Sequential = TryCast(model, Sequential)
+
+                If sequential IsNot Nothing Then
+                    Dim tensor As New Variable(shape, symbolic:=True)
+
+                    For Each item As layers.Layer In sequential.Layers
+                        tensor = item.Invoke(tensor)
+                    Next
+                Else
+                    Call model.Invoke(New Variable(shape, symbolic:=True))
+                End If
             End If
 
             Dim weights As Dictionary(Of String, Tensor)
@@ -177,7 +187,12 @@ Namespace Keras
                     shape(i + 1) = inputShape(i)
                 Next
 
-                Call model.Invoke(New Variable(shape, symbolic:=True))
+                ' 逐层用符号张量走一遍，触发每个子层 Build（Sequential 自身的 Invoke 会短路）
+                Dim tensor As New Variable(shape, symbolic:=True)
+
+                For Each item As layers.Layer In layerList
+                    tensor = item.Invoke(tensor)
+                Next
             End If
 
             Return model
@@ -274,6 +289,75 @@ Namespace Keras
                     layer = New layers.Minimum()
                 Case "Concatenate"
                     layer = New layers.Concatenate(JsonHelper.GetInt(config, "axis", -1))
+                Case "Conv2D"
+                    layer = New layers.Conv2D(
+                        JsonHelper.GetInt(config, "filters"),
+                        JsonHelper.GetInt(config, "kernel_size"),
+                        JsonHelper.GetInt(config, "strides", 1),
+                        JsonHelper.GetString(config, "padding", "valid"),
+                        layers.LayerUtil.ReadActivationJson(JsonHelper.GetObject(config, "activation")),
+                        JsonHelper.GetBool(config, "use_bias", True),
+                        layers.LayerUtil.ReadInitializerJson(
+                            JsonHelper.GetObject(config, "kernel_initializer"), New initializers.GlorotUniform()),
+                        layers.LayerUtil.ReadInitializerJson(
+                            JsonHelper.GetObject(config, "bias_initializer"), New initializers.Zeros()),
+                        layers.LayerUtil.ReadRegularizerJson(JsonHelper.GetObject(config, "kernel_regularizer")),
+                        layers.LayerUtil.ReadRegularizerJson(JsonHelper.GetObject(config, "bias_regularizer")))
+                Case "MaxPooling2D"
+                    layer = New layers.MaxPooling2D(
+                        JsonHelper.GetInt(config, "pool_size", 2),
+                        JsonHelper.GetInt(config, "strides", -1),
+                        JsonHelper.GetString(config, "padding", "valid"))
+                Case "AveragePooling2D"
+                    layer = New layers.AveragePooling2D(
+                        JsonHelper.GetInt(config, "pool_size", 2),
+                        JsonHelper.GetInt(config, "strides", -1),
+                        JsonHelper.GetString(config, "padding", "valid"))
+                Case "GlobalAveragePooling2D"
+                    layer = New layers.GlobalAveragePooling2D()
+                Case "GlobalMaxPooling2D"
+                    layer = New layers.GlobalMaxPooling2D()
+                Case "BatchNormalization"
+                    layer = New layers.BatchNormalization(
+                        JsonHelper.GetInt(config, "axis", -1),
+                        JsonHelper.GetDouble(config, "momentum", 0.99),
+                        JsonHelper.GetDouble(config, "epsilon", 0.001),
+                        JsonHelper.GetBool(config, "center", True),
+                        JsonHelper.GetBool(config, "scale", True))
+                Case "LayerNormalization"
+                    layer = New layers.LayerNormalization(
+                        JsonHelper.GetInt(config, "axis", -1),
+                        JsonHelper.GetDouble(config, "epsilon", 0.001),
+                        JsonHelper.GetBool(config, "center", True),
+                        JsonHelper.GetBool(config, "scale", True))
+                Case "Embedding"
+                    layer = New layers.Embedding(
+                        JsonHelper.GetInt(config, "input_dim"),
+                        JsonHelper.GetInt(config, "output_dim"),
+                        layers.LayerUtil.ReadInitializerJson(
+                            JsonHelper.GetObject(config, "embeddings_initializer"),
+                            New initializers.RandomUniform(-0.05, 0.05)),
+                        layers.LayerUtil.ReadRegularizerJson(
+                            JsonHelper.GetObject(config, "embeddings_regularizer")))
+                Case "SimpleRNN"
+                    layer = New layers.SimpleRNN(
+                        JsonHelper.GetInt(config, "units"),
+                        layers.LayerUtil.ReadActivationJson(JsonHelper.GetObject(config, "activation")),
+                        JsonHelper.GetBool(config, "return_sequences", False),
+                        JsonHelper.GetBool(config, "go_backwards", False),
+                        JsonHelper.GetBool(config, "use_bias", True))
+                Case "LSTM"
+                    layer = New layers.LSTM(
+                        JsonHelper.GetInt(config, "units"),
+                        JsonHelper.GetBool(config, "return_sequences", False),
+                        JsonHelper.GetBool(config, "go_backwards", False),
+                        JsonHelper.GetBool(config, "use_bias", True))
+                Case "GRU"
+                    layer = New layers.GRU(
+                        JsonHelper.GetInt(config, "units"),
+                        JsonHelper.GetBool(config, "return_sequences", False),
+                        JsonHelper.GetBool(config, "go_backwards", False),
+                        JsonHelper.GetBool(config, "use_bias", True))
                 Case Else
                     Throw New NotSupportedException($"存档中出现了未知层类型：{className}")
             End Select
@@ -419,7 +503,7 @@ Namespace Keras
             For Each item As KeyValuePair(Of String, Weight) In model.CollectWeights("")
                 expected += 1
 
-                Dim tensor As Tensor
+                Dim tensor As Tensor = Nothing
 
                 If Not weights.TryGetValue(item.Key, tensor) Then
                     Continue For

@@ -23,4 +23,7 @@
   <Project Path="TensorFlow/TensorFlow.vbproj">
     <Platform Solution="*|x64" Project="x64" />
   </Project>
+  <Project Path="TensorFlow/test/TensorFlowKerasTests.vbproj">
+    <Platform Solution="*|x64" Project="x64" />
+  </Project>
 </Solution>

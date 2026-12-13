@@ -80,7 +80,7 @@ Namespace Keras
         ''' </summary>
         ''' <remarks>
         ''' <para>
-        ''' 自定义层只需要重写 <see cref="Call"/>（前向计算），可选的
+        ''' 自定义层只需要重写 <c>Call</c>（前向计算），可选的
         ''' <see cref="Build"/>（创建权重）与 <see cref="ComputeOutputShape"/>（形状推导）。
         ''' 反向传播由 <see cref="GradientTape"/> 自动完成。
         ''' </para>

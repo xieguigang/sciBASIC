@@ -132,7 +132,7 @@ Namespace suites
             Call Verify("embedding lookup", f, table0, shape)
         End Sub
 
-        Private Sub Verify(name As String, f As Func(Of Keras.Variable, Keras.Variable),
+        Friend Sub Verify(name As String, f As Func(Of Keras.Variable, Keras.Variable),
                            x0 As Double(), shape As Integer())
             Dim x As New Keras.Variable(New Tensor(x0, shape), requiresGrad:=True)
             Dim y As Keras.Variable = f(x)
@@ -164,7 +164,7 @@ Namespace suites
             Call DebugAudit.Test(ok, $"{name}: max|analytic-numeric|={maxDiff:E3} (解析梯度与数值梯度应一致)")
         End Sub
 
-        Private Function NumericGradient(f As Func(Of Keras.Variable, Keras.Variable),
+        Friend Function NumericGradient(f As Func(Of Keras.Variable, Keras.Variable),
                                           x0 As Double(), shape As Integer()) As Double()
             Dim result(x0.Length - 1) As Double
 

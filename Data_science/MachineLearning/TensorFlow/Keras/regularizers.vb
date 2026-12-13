@@ -46,7 +46,7 @@ Namespace Keras
         ''' 权重正则化器基类（对应 <c>keras.regularizers.Regularizer</c>）。
         ''' </summary>
         ''' <remarks>
-        ''' <see cref="Call"/> 返回标量 <see cref="Variable"/>；由于它由 <see cref="ops"/> 组合而成，
+        ''' <c>Call</c> 返回标量 <see cref="Variable"/>；由于它由 <see cref="ops"/> 组合而成，
         ''' 反向传播会同时把惩罚的梯度写回权重，因此不需要单独实现反向。
         ''' </remarks>
         Public MustInherit Class Regularizer

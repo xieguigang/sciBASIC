@@ -184,7 +184,7 @@ Namespace Keras
                 _units = units
                 _useBias = useBias
                 _kernelInitializer = LayerUtil.ResolveInitializer(kernelInitializer, New initializers.GlorotUniform())
-                _biasInitializer = LayerUtil.ResolveInitializer(biasInitializer, New Zeros())
+                _biasInitializer = LayerUtil.ResolveInitializer(biasInitializer, New initializers.Zeros())
                 _kernelRegularizer = LayerUtil.ResolveRegularizer(kernelRegularizer)
                 _biasRegularizer = LayerUtil.ResolveRegularizer(biasRegularizer)
 
