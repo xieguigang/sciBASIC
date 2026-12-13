@@ -8,6 +8,7 @@
 Imports System.Text.Json.Nodes
 
 Namespace Keras
+    Public Module losses
 
     ''' <summary>
     ''' 损失函数基类（对应 <c>keras.losses.Loss</c>）。
@@ -270,8 +271,6 @@ Namespace Keras
 
     End Class
 
-    ''' <summary>损失函数工厂。</summary>
-    Public Module losses
 
         ''' <summary>按名字取损失函数（支持 Keras 常见别名）。</summary>
         Public Function create(name As String) As LossFunction

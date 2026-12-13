@@ -124,7 +124,7 @@ Namespace Keras
             Public Property IsTraining As Boolean = True
 
             ''' <summary>可选的输出激活函数。</summary>
-            Public Property Activation As ActivationFunction
+            Public Property Activation As activations.ActivationFunction
 
             ''' <summary>是否已完成权重构建。</summary>
             Public ReadOnly Property Built As Boolean
@@ -224,7 +224,7 @@ Namespace Keras
             ''' <param name="regularizer">正则化器</param>
             ''' <param name="trainable">是否可训练</param>
             Protected Function AddWeight(name As String, value As Tensor,
-                                         Optional regularizer As Regularizer = Nothing,
+                                         Optional regularizer As regularizers.Regularizer = Nothing,
                                          Optional trainable As Boolean = True) As Weight
                 Dim weight As New Weight(value, name, regularizer, trainable)
                 Call _weights.Add(weight)
@@ -242,10 +242,10 @@ Namespace Keras
             ''' <param name="regularizer">正则化器</param>
             ''' <param name="trainable">是否可训练</param>
             Protected Function AddWeight(name As String, shape As Integer(),
-                                         initializer As Initializer, fanIn As Integer, fanOut As Integer,
-                                         Optional regularizer As Regularizer = Nothing,
+                                         initializer As initializers.Initializer, fanIn As Integer, fanOut As Integer,
+                                         Optional regularizer As regularizers.Regularizer = Nothing,
                                          Optional trainable As Boolean = True) As Weight
-                Dim init As Initializer = If(initializer, New GlorotUniform())
+                Dim init As initializers.Initializer = If(initializer, New initializers.GlorotUniform())
                 Return AddWeight(name, init.Call(shape, fanIn, fanOut), regularizer, trainable)
             End Function
 

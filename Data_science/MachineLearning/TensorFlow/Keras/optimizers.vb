@@ -10,6 +10,7 @@ Imports System.Text.Json.Nodes
 Imports std = System.Math
 
 Namespace Keras
+    Public Module optimizers
 
     ''' <summary>单个权重的优化器状态槽。</summary>
     Public Class OptimizerState
@@ -376,8 +377,6 @@ Namespace Keras
 
     End Class
 
-    ''' <summary>优化器工厂。</summary>
-    Public Module optimizers
 
         ''' <summary>按名字取优化器（<c>sgd</c> / <c>adam</c> / <c>adamw</c> / <c>rmsprop</c>）。</summary>
         Public Function create(name As String) As Optimizer

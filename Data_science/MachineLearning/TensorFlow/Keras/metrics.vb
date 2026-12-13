@@ -6,6 +6,7 @@
 ' /********************************************************************************/
 
 Namespace Keras
+    Public Module metrics
 
     ''' <summary>
     ''' 指标基类（对应 <c>keras.metrics.Metric</c>）。
@@ -311,8 +312,6 @@ Namespace Keras
 
     End Class
 
-    ''' <summary>指标工厂。</summary>
-    Public Module metrics
 
         ''' <summary>按名字取指标。</summary>
         Public Function create(name As String) As Metric

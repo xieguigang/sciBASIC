@@ -16,12 +16,12 @@ Namespace Keras
         Friend Module LayerUtil
 
             ''' <summary>把字符串 / 激活函数对象解析成 <see cref="ActivationFunction"/>。</summary>
-            Friend Function ResolveActivation(value As Object) As ActivationFunction
+            Friend Function ResolveActivation(value As Object) As activations.ActivationFunction
                 If value Is Nothing Then
                     Return Nothing
                 End If
 
-                Dim existing As ActivationFunction = TryCast(value, ActivationFunction)
+                Dim existing As activations.ActivationFunction = TryCast(value, ActivationFunction)
 
                 If existing IsNot Nothing Then
                     Return existing
@@ -37,12 +37,12 @@ Namespace Keras
             End Function
 
             ''' <summary>把字符串 / 初始化器对象解析成 <see cref="Initializer"/>。</summary>
-            Friend Function ResolveInitializer(value As Object, fallback As Initializer) As Initializer
+            Friend Function ResolveInitializer(value As Object, fallback As initializers.Initializer) As initializers.Initializer
                 If value Is Nothing Then
                     Return fallback
                 End If
 
-                Dim existing As Initializer = TryCast(value, Initializer)
+                Dim existing As initializers.Initializer = TryCast(value, Initializer)
 
                 If existing IsNot Nothing Then
                     Return existing
@@ -58,12 +58,12 @@ Namespace Keras
             End Function
 
             ''' <summary>把字符串 / 正则化器对象解析成 <see cref="Regularizer"/>。</summary>
-            Friend Function ResolveRegularizer(value As Object) As Regularizer
+            Friend Function ResolveRegularizer(value As Object) As regularizers.Regularizer
                 If value Is Nothing Then
                     Return Nothing
                 End If
 
-                Dim existing As Regularizer = TryCast(value, Regularizer)
+                Dim existing As regularizers.Regularizer = TryCast(value, Regularizer)
 
                 If existing IsNot Nothing Then
                     Return existing
@@ -78,7 +78,7 @@ Namespace Keras
                 Throw New ArgumentException($"无法解析正则化器：{value}")
             End Function
 
-            Friend Function ActivationJson(fn As ActivationFunction) As JsonObject
+            Friend Function ActivationJson(fn As activations.ActivationFunction) As JsonObject
                 If fn Is Nothing Then
                     Return Nothing
                 End If
@@ -93,7 +93,7 @@ Namespace Keras
                 Return config
             End Function
 
-            Friend Function InitializerJson(init As Initializer) As JsonObject
+            Friend Function InitializerJson(init As initializers.Initializer) As JsonObject
                 If init Is Nothing Then
                     Return Nothing
                 End If
@@ -108,7 +108,7 @@ Namespace Keras
                 Return config
             End Function
 
-            Friend Function RegularizerJson(reg As Regularizer) As JsonObject
+            Friend Function RegularizerJson(reg As regularizers.Regularizer) As JsonObject
                 If reg Is Nothing Then
                     Return Nothing
                 End If
@@ -123,7 +123,7 @@ Namespace Keras
                 Return config
             End Function
 
-            Friend Function ReadActivationJson(node As JsonObject) As ActivationFunction
+            Friend Function ReadActivationJson(node As JsonObject) As activations.ActivationFunction
                 If node Is Nothing Then
                     Return Nothing
                 End If
@@ -131,7 +131,7 @@ Namespace Keras
                 Return activations.from_config(JsonHelper.GetString(node, "class_name"), node)
             End Function
 
-            Friend Function ReadInitializerJson(node As JsonObject, fallback As Initializer) As Initializer
+            Friend Function ReadInitializerJson(node As JsonObject, fallback As initializers.Initializer) As initializers.Initializer
                 If node Is Nothing Then
                     Return fallback
                 End If
@@ -139,7 +139,7 @@ Namespace Keras
                 Return initializers.from_config(JsonHelper.GetString(node, "class_name"), node)
             End Function
 
-            Friend Function ReadRegularizerJson(node As JsonObject) As Regularizer
+            Friend Function ReadRegularizerJson(node As JsonObject) As regularizers.Regularizer
                 If node Is Nothing Then
                     Return Nothing
                 End If
@@ -155,10 +155,10 @@ Namespace Keras
 
             Private ReadOnly _units As Integer
             Private ReadOnly _useBias As Boolean
-            Private ReadOnly _kernelInitializer As Initializer
-            Private ReadOnly _biasInitializer As Initializer
-            Private ReadOnly _kernelRegularizer As Regularizer
-            Private ReadOnly _biasRegularizer As Regularizer
+            Private ReadOnly _kernelInitializer As initializers.Initializer
+            Private ReadOnly _biasInitializer As initializers.Initializer
+            Private ReadOnly _kernelRegularizer As regularizers.Regularizer
+            Private ReadOnly _biasRegularizer As regularizers.Regularizer
             Private _kernel As Weight
             Private _bias As Weight
 
@@ -183,7 +183,7 @@ Namespace Keras
 
                 _units = units
                 _useBias = useBias
-                _kernelInitializer = LayerUtil.ResolveInitializer(kernelInitializer, New GlorotUniform())
+                _kernelInitializer = LayerUtil.ResolveInitializer(kernelInitializer, New initializers.GlorotUniform())
                 _biasInitializer = LayerUtil.ResolveInitializer(biasInitializer, New Zeros())
                 _kernelRegularizer = LayerUtil.ResolveRegularizer(kernelRegularizer)
                 _biasRegularizer = LayerUtil.ResolveRegularizer(biasRegularizer)

@@ -9,6 +9,7 @@ Imports System.Text.Json.Nodes
 Imports std = System.Math
 
 Namespace Keras
+    Public Module initializers
 
     ''' <summary>
     ''' 权重初始化器基类（对应 <c>keras.initializers</c>）。
@@ -261,8 +262,6 @@ Namespace Keras
 
     End Class
 
-    ''' <summary>初始化器工厂。</summary>
-    Public Module initializers
 
         ''' <summary>按名字取初始化器。</summary>
         Public Function create(name As String) As Initializer

@@ -34,7 +34,7 @@ Namespace suites
                 New Keras.layers.Dense(1, "sigmoid"))
 
             Call model.Compile(New Keras.optimizers.Adam(0.05), Keras.losses.create("mse"),
-                               New Keras.Metric() {New Keras.MeanSquaredErrorMetric()})
+                               New Keras.metrics.Metric() {New Keras.metrics.MeanSquaredErrorMetric()})
             Call model.Fit(x, y, epochs:=200, batchSize:=4, shuffle:=False, verbose:=False)
 
             Dim before As Tensor = model.Predict(x)

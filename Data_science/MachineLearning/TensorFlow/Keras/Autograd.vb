@@ -341,7 +341,7 @@ Namespace Keras
         Public Property Trainable As Boolean
 
         ''' <summary>附加在本权重上的正则化器（可为 <c>Nothing</c>）。</summary>
-        Public Property Regularizer As Regularizer
+        Public Property Regularizer As regularizers.Regularizer
 
         ''' <summary>包装一个已有张量。</summary>
         ''' <param name="value">数值张量</param>
@@ -349,7 +349,7 @@ Namespace Keras
         ''' <param name="regularizer">正则化器</param>
         ''' <param name="trainable">是否可训练</param>
         Public Sub New(value As Tensor, name As String,
-                       Optional regularizer As Regularizer = Nothing,
+                       Optional regularizer As regularizers.Regularizer = Nothing,
                        Optional trainable As Boolean = True)
             MyBase.New(value, trainable)
             Me.Name = name

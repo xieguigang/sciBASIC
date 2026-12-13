@@ -8,6 +8,7 @@
 Imports System.Text.Json.Nodes
 
 Namespace Keras
+    Public Module activations
 
     ''' <summary>
     ''' 激活函数基类（对应 <c>keras.activations</c> 与 <c>keras.layers.Activation</c> 的参数）。
@@ -271,8 +272,6 @@ Namespace Keras
 
     End Class
 
-    ''' <summary>激活函数工厂与函数式入口。</summary>
-    Public Module activations
 
         ''' <summary>按名字取激活函数（支持 Keras 常见别名）。</summary>
         Public Function create(name As String) As ActivationFunction
@@ -343,45 +342,6 @@ Namespace Keras
             End Select
         End Function
 
-        ''' <summary>relu(x)。</summary>
-        Public Function relu(x As Variable) As Variable
-            Return ops.relu(x)
-        End Function
-
-        ''' <summary>sigmoid(x)。</summary>
-        Public Function sigmoid(x As Variable) As Variable
-            Return ops.sigmoid(x)
-        End Function
-
-        ''' <summary>tanh(x)。</summary>
-        Public Function tanh(x As Variable) As Variable
-            Return ops.tanh(x)
-        End Function
-
-        ''' <summary>softmax(x)。</summary>
-        Public Function softmax(x As Variable, Optional axis As Integer = -1) As Variable
-            Return ops.softmax(x, axis)
-        End Function
-
-        ''' <summary>gelu(x)。</summary>
-        Public Function gelu(x As Variable) As Variable
-            Return ops.gelu(x)
-        End Function
-
-        ''' <summary>swish(x)。</summary>
-        Public Function swish(x As Variable) As Variable
-            Return ops.swish(x)
-        End Function
-
-        ''' <summary>elu(x)。</summary>
-        Public Function elu(x As Variable, Optional alpha As Double = 1.0) As Variable
-            Return ops.elu(x, alpha)
-        End Function
-
-        ''' <summary>leaky_relu(x)。</summary>
-        Public Function leaky_relu(x As Variable, Optional alpha As Double = 0.3) As Variable
-            Return ops.leaky_relu(x, alpha)
-        End Function
 
     End Module
 

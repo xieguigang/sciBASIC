@@ -119,7 +119,7 @@ Namespace suites
 
             Call model.Compile(New Keras.optimizers.Adam(0.02),
                                Keras.losses.create("sparse_categorical_crossentropy"),
-                               New Keras.Metric() {New Keras.Accuracy()})
+                               New Keras.metrics.Metric() {New Keras.metrics.Accuracy()})
 
             Dim history As Keras.History = model.Fit(x, labels, epochs:=60, batchSize:=32,
                                                     validationSplit:=0.2, verbose:=False)

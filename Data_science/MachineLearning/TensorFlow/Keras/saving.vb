@@ -57,7 +57,7 @@ Namespace Keras
 
                 Dim names As New JsonArray()
 
-                For Each metric As Metric In model.CompiledMetrics
+                For Each metric As metrics.Metric In model.CompiledMetrics
                     names.Add(JsonValue.Create(metric.Name))
                 Next
 
@@ -244,9 +244,9 @@ Namespace Keras
                         layers.LayerUtil.ReadActivationJson(JsonHelper.GetObject(config, "activation")),
                         JsonHelper.GetBool(config, "use_bias", True),
                         layers.LayerUtil.ReadInitializerJson(JsonHelper.GetObject(config, "kernel_initializer"),
-                                                      New GlorotUniform()),
+                                                      New initializers.GlorotUniform()),
                         layers.LayerUtil.ReadInitializerJson(JsonHelper.GetObject(config, "bias_initializer"),
-                                                      New Zeros()),
+                                                      New initializers.Zeros()),
                         layers.LayerUtil.ReadRegularizerJson(JsonHelper.GetObject(config, "kernel_regularizer")),
                         layers.LayerUtil.ReadRegularizerJson(JsonHelper.GetObject(config, "bias_regularizer")))
                 Case "Activation"
@@ -315,11 +315,11 @@ Namespace Keras
                 Return
             End If
 
-            Dim optimizer As Optimizer = optimizers.from_config(
+            Dim optimizer As optimizers.Optimizer = optimizers.from_config(
                 JsonHelper.GetString(optimizerNode, "class_name"), optimizerNode)
-            Dim loss As LossFunction = losses.from_config(
+            Dim loss As losses.LossFunction = losses.from_config(
                 JsonHelper.GetString(lossNode, "class_name"), lossNode)
-            Dim metricList As New List(Of Metric)()
+            Dim metricList As New List(Of metrics.Metric)()
             Dim names As String() = JsonHelper.GetStrings(compile, "metrics")
 
             If names IsNot Nothing Then

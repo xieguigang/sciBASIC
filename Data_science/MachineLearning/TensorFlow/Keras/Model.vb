@@ -25,33 +25,33 @@ Namespace Keras
     Public MustInherit Class Model
         Inherits layers.Layer
 
-        Private _optimizer As Optimizer
-        Private _loss As LossFunction
-        Private _metrics As New List(Of Metric)()
+        Private _optimizer As optimizers.Optimizer
+        Private _loss As losses.LossFunction
+        Private _metrics As New List(Of metrics.Metric)()
         Private ReadOnly _callbacks As New List(Of Callback)()
 
         ''' <summary>优化器（<c>Compile</c> 之后可用）。</summary>
-        Public Property Optimizer As Optimizer
+        Public Property Optimizer As optimizers.Optimizer
             Get
                 Return _optimizer
             End Get
-            Set(value As Optimizer)
+            Set(value As optimizers.Optimizer)
                 _optimizer = value
             End Set
         End Property
 
         ''' <summary>损失函数（<c>Compile</c> 之后可用）。</summary>
-        Public Property Loss As LossFunction
+        Public Property Loss As losses.LossFunction
             Get
                 Return _loss
             End Get
-            Set(value As LossFunction)
+            Set(value As losses.LossFunction)
                 _loss = value
             End Set
         End Property
 
         ''' <summary>已编译的指标集合。</summary>
-        Public ReadOnly Property CompiledMetrics As IReadOnlyList(Of Metric)
+        Public ReadOnly Property CompiledMetrics As IReadOnlyList(Of metrics.Metric)
             Get
                 Return _metrics
             End Get
@@ -77,8 +77,8 @@ Namespace Keras
         ''' <param name="optimizer">优化器</param>
         ''' <param name="loss">损失函数</param>
         ''' <param name="metricList">指标集合</param>
-        Public Sub Compile(optimizer As Optimizer, loss As LossFunction,
-                           Optional metricList As IEnumerable(Of Metric) = Nothing)
+        Public Sub Compile(optimizer As optimizers.Optimizer, loss As losses.LossFunction,
+                           Optional metricList As IEnumerable(Of metrics.Metric) = Nothing)
             If optimizer Is Nothing Then
                 Throw New ArgumentNullException(NameOf(optimizer))
             End If
@@ -89,7 +89,7 @@ Namespace Keras
 
             _optimizer = optimizer
             _loss = loss
-            _metrics = New List(Of Metric)()
+            _metrics = New List(Of metrics.Metric)()
 
             If metricList IsNot Nothing Then
                 Call _metrics.AddRange(metricList)
@@ -103,7 +103,7 @@ Namespace Keras
         Public Sub Compile(Optional optimizerName As String = "adam",
                            Optional lossName As String = "mse",
                            Optional metricNames As String() = Nothing)
-            Dim list As New List(Of Metric)()
+            Dim list As New List(Of metrics.Metric)()
 
             If metricNames IsNot Nothing Then
                 For Each item As String In metricNames
@@ -280,7 +280,7 @@ Namespace Keras
                     Call total.Backward()
                     Call _optimizer.ApplyGradients(weights)
 
-                    For Each metric As Metric In _metrics
+                    For Each metric As metrics.Metric In _metrics
                         Call metric.UpdateState(by, yPred.Data)
                     Next
 
@@ -297,7 +297,7 @@ Namespace Keras
 
                 epochLogs("loss") = lossSum / std.Max(sampleCount, 1)
 
-                For Each metric As Metric In _metrics
+                For Each metric As metrics.Metric In _metrics
                     epochLogs(metric.Name) = metric.Result()
                 Next
 
@@ -370,8 +370,8 @@ Namespace Keras
             Next
         End Sub
 
-        Private Shared Sub ResetMetrics(list As IReadOnlyList(Of Metric))
-            For Each metric As Metric In list
+        Private Shared Sub ResetMetrics(list As IReadOnlyList(Of metrics.Metric))
+            For Each metric As metrics.Metric In list
                 Call metric.ResetState()
             Next
         End Sub
@@ -430,7 +430,7 @@ Namespace Keras
 
             Call values.Add(result("loss"))
 
-            For Each metric As Metric In _metrics
+            For Each metric As metrics.Metric In _metrics
                 Call values.Add(result(metric.Name))
             Next
 
@@ -468,7 +468,7 @@ Namespace Keras
                         Dim yPred As Variable = Me.Invoke(New Variable(bx))
                         Dim batchLoss As Variable = _loss.[Call](by, yPred)
 
-                        For Each metric As Metric In _metrics
+                        For Each metric As metrics.Metric In _metrics
                             Call metric.UpdateState(by, yPred.Data)
                         Next
 
@@ -480,7 +480,7 @@ Namespace Keras
                     Dim result As New Dictionary(Of String, Double)()
                     result("loss") = lossSum / std.Max(sampleCount, 1)
 
-                    For Each metric As Metric In _metrics
+                    For Each metric As metrics.Metric In _metrics
                         result(metric.Name) = metric.Result()
                     Next
 
