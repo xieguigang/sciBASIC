@@ -95,7 +95,7 @@ Namespace optim
 
         ''' <summary>取形如 <c>{index}.{suffix}</c> 的状态张量；不存在时返回 <c>Nothing</c>。</summary>
         Protected Shared Function TryGetState(state As PtStateDict, index As Integer, suffix As String) As Tensor
-            Dim value As Tensor
+            Dim value As Tensor = Nothing
 
             If state.TryGetTensor($"{index}.{suffix}", value) Then
                 Return value

@@ -75,7 +75,7 @@ Namespace PT
         ''' <returns>是否为本工厂重建的张量</returns>
         Public Function TryGetMetadata(tensor As Tensor, ByRef elementType As PtElementType,
                                        ByRef requiresGrad As Boolean) As Boolean
-            Dim entry As PtTensorEntry
+            Dim entry As PtTensorEntry = Nothing
 
             If tensor IsNot Nothing AndAlso _metadata.TryGetValue(tensor, entry) Then
                 elementType = entry.ElementType
@@ -233,7 +233,7 @@ Namespace PT
             Dim declaredCount As Long = ToInteger(items(4), "numel")
             Dim elementType As PtElementType = PtDataType.Parse(typeToken)
 
-            Dim storage As PtStorage
+            Dim storage As PtStorage = Nothing
 
             If _storages.TryGetValue(key, storage) Then
                 ' 同一块存储被多个张量引用时直接复用（视图 / 权重绑定）

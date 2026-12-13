@@ -98,7 +98,7 @@ Namespace nn
 
         ''' <summary>按序号取子模块。</summary>
         ''' <param name="index">序号</param>
-        Default Public ReadOnly Property Item(index As Integer) As [Module]
+        Default Public Overloads ReadOnly Property Item(index As Integer) As [Module]
             Get
                 Return Me(index.ToString(CultureInfo.InvariantCulture))
             End Get
