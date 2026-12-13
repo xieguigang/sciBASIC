@@ -6,8 +6,6 @@
 
 Imports Microsoft.VisualBasic.ApplicationServices.Debugging
 
-Namespace test
-
     Module Program
 
         Function Main(args As String()) As Integer
@@ -54,5 +52,3 @@ Namespace test
         End Function
 
     End Module
-
-End Namespace
