@@ -20,7 +20,8 @@ Namespace Keras
     ''' <c>callbacks</c>、<c>saving</c>、<c>models</c>。
     ''' </para>
     ''' <para>
-    ''' 本层只支持双精度 <see cref="Tensor"/>；<c>TensorF</c> / <c>TensorH</c> 不在此范围内。
+    ''' 支持双精度 <see cref="Tensor"/>（默认）与单精度 <see cref="TensorF"/>；
+    ''' 用 <see cref="backend.set_floatx"/> 或模型 / 层的 <c>DType</c> 选择精度。
     ''' </para>
     ''' </remarks>
     Friend Class NamespaceDoc

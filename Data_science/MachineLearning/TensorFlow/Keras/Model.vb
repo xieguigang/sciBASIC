@@ -551,7 +551,7 @@ Namespace Keras
 
         ''' <summary>打印 Keras 风格模型摘要。</summary>
         Public Overridable Sub Summary()
-            Call Console.WriteLine($"Model: ""{Name}""")
+            Call Console.WriteLine($"Model: ""{Name}"" ({backend.name(Me.DType)})")
             Call Console.WriteLine(New String("_"c, 65))
             Call Console.WriteLine($"{"Layer (type)",-32}{"Output Shape",-24}{"Param #",12}")
             Call Console.WriteLine(New String("="c, 65))

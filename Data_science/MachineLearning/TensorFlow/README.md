@@ -114,6 +114,27 @@ End Class
 | 回调 | `History`、`EarlyStopping`、`ModelCheckpoint`、`LambdaCallback` |
 | 初始化 / 正则 | `GlorotUniform`、`GlorotNormal`、`HeNormal`、`HeUniform`、`RandomNormal`、`RandomUniform`、`Zeros`、`Ones`、`Constant` / `L1`、`L2`、`L1L2` |
 
+### 精度（FP64 / FP32）
+
+默认双精度；单精度通过 `backend.set_floatx("float32")` 或显式 `DType.Float32` 启用：
+
+```vbnet
+Keras.backend.set_floatx(Keras.DType.Float32)   ' 之后构造的模型默认 FP32
+
+Dim model = New Keras.Sequential(Keras.DType.Float32, {
+    New Keras.layers.Dense(128, "relu"),
+    New Keras.layers.Dense(10, "softmax")
+})
+
+Dim inputs = Keras.models.Input({784}, dtype:=Keras.DType.Float32)
+```
+
+- 权重存放为 `TensorF`；矩阵乘、卷积、池化、softmax 直接走 `ITensorComputeF`（`SIMDTensorF`），
+  后端缺失的算子（LeakyReLU / ELU / GELU / Swish / Pow / Slice / Concat）用 `Single()` 主机循环补齐。
+- `Fit` / `Predict` 自动把输入与标签转换到模型精度；指标仍以双精度统计。
+- `.keras` 的 `config.json` 记录每层 `dtype`，权重统一按双精度数值落盘，加载时再舍入回单精度。
+- 同一个模型内不支持双精度与单精度张量混算。
+
 ### 存档格式
 
 `Save("model.keras")` 生成一个 **zip 容器**，内含 `config.json`（层结构、编译配置）与
@@ -122,7 +143,7 @@ End Class
 
 ### 边界
 
-- 仅支持双精度 `Tensor`；`TensorF` / `TensorH` 不在这一层范围内。
+- 精度默认双精度，可用 `keras.backend.set_floatx("float32")` 或显式 `dtype` 切换到单精度；半精度 `TensorH` 尚未接入。
 - 卷积只支持整数 `strides`、`valid` / `same` 补边、`groups=1`，不支持 dilation。
 - 循环层不支持 `stateful` / `Bidirectional`；`LSTM` / `GRU` 固定使用 Keras 默认门激活。
 - 样本权重、学习率调度器、`tf.data` 式数据集适配器尚未提供。
@@ -134,8 +155,8 @@ dotnet run --project TensorFlow/test/TensorFlowKerasTests.vbproj -c Debug
 ```
 
 测试覆盖梯度校验（中心差分）、XOR 收敛、函数式/共享层、卷积分类、BatchNorm/LayerNorm、
-Embedding、SimpleRNN/LSTM/GRU 序列任务，以及 `.keras` 往返；报告写入
-`tensorflow-keras-test-report.json`。
+Embedding、SimpleRNN/LSTM/GRU 序列任务、`.keras` 往返，以及 FP32 的 dtype 分派、XOR、
+卷积、LSTM、函数式与存档往返；报告写入 `tensorflow-keras-test-report.json`。
 
 ## 实现要点
 
