@@ -55,6 +55,13 @@ Imports Microsoft.VisualBasic.ApplicationServices.Debugging
                 Call DebugAudit.Mark("serialization.crash", ex.ToString())
             End Try
 
+            Try
+                Call suites.Fp32Tests.Run()
+            Catch ex As Exception
+                Call DebugAudit.Test(False, $"Fp32Tests 套件崩溃：{ex.Message}")
+                Call DebugAudit.Mark("fp32.crash", ex.ToString())
+            End Try
+
             Dim report As String = IO.Path.Combine(AppContext.BaseDirectory, "tensorflow-keras-test-report.json")
             Call DebugAudit.SaveReport(report)
 

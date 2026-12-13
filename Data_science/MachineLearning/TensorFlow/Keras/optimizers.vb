@@ -17,6 +17,8 @@ Namespace Keras
 
         Friend Momentum As Tensor
         Friend Velocity As Tensor
+        Friend MomentumF As TensorF
+        Friend VelocityF As TensorF
 
     End Class
 
@@ -81,6 +83,11 @@ Namespace Keras
             Return Tensor.Zeros(CType(weight.Shape.Clone(), Integer()))
         End Function
 
+        ''' <summary>按参数形状创建单精度零张量。</summary>
+        Protected Shared Function ZerosF(weight As Weight) As TensorF
+            Return TensorF.Zeros(CType(weight.Shape.Clone(), Integer()))
+        End Function
+
         ''' <summary>就地应用 <c>p -= delta</c> 并失效设备缓存。</summary>
         Protected Shared Sub ApplyDelta(weight As Weight, delta As Double())
             Dim values As Double() = weight.Data.Data
@@ -95,6 +102,22 @@ Namespace Keras
             Next
 
             Call weight.Data.MarkHostModified()
+        End Sub
+
+        ''' <summary>就地应用 <c>p -= delta</c>（单精度）。</summary>
+        Protected Shared Sub ApplyDeltaF(weight As Weight, delta As Single())
+            Dim values As Single() = weight.DataF.Data
+
+            If values.Length <> delta.Length Then
+                Throw New ArgumentException(
+                    $"权重 '{weight.Path}' 共 {values.Length} 个元素，但更新量有 {delta.Length} 个")
+            End If
+
+            For i As Integer = 0 To values.Length - 1
+                values(i) -= delta(i)
+            Next
+
+            Call weight.DataF.MarkHostModified()
         End Sub
 
         Public Overrides Function ToString() As String
@@ -145,6 +168,11 @@ Namespace Keras
                     Continue For
                 End If
 
+                If weight.DType = DType.Float32 Then
+                    Call ApplySgdF(weight)
+                    Continue For
+                End If
+
                 Dim gradient As Double() = weight.Gradient.Data
                 Dim update(gradient.Length - 1) As Double
 
@@ -180,6 +208,47 @@ Namespace Keras
                 Call ApplyDelta(weight, update)
                 Call weight.ZeroGrad()
             Next
+        End Sub
+
+        Private Sub ApplySgdF(weight As Weight)
+            Dim gradient As Single() = weight.GradientF.Data
+            Dim update(gradient.Length - 1) As Single
+
+            If Momentum > 0.0 Then
+                Dim state As OptimizerState = GetState(weight)
+
+                If state.MomentumF Is Nothing Then
+                    state.MomentumF = ZerosF(weight)
+                End If
+
+                Dim velocity As Single() = state.MomentumF.Data
+                Dim momentum As Single = CSng(Momentum)
+
+                For i As Integer = 0 To update.Length - 1
+                    velocity(i) = momentum * velocity(i) + gradient(i)
+                Next
+
+                If Nesterov Then
+                    For i As Integer = 0 To update.Length - 1
+                        update(i) = gradient(i) + momentum * velocity(i)
+                    Next
+                Else
+                    Call Array.Copy(velocity, update, update.Length)
+                End If
+            Else
+                Call Array.Copy(gradient, update, update.Length)
+            End If
+
+            Dim lr As Single = CSng(LearningRate)
+            Dim decay As Single = CSng(WeightDecay)
+            Dim values As Single() = weight.DataF.Data
+
+            For i As Integer = 0 To update.Length - 1
+                update(i) = lr * (update(i) + If(decay > 0.0F, decay * values(i), 0.0F))
+            Next
+
+            Call ApplyDeltaF(weight, update)
+            Call weight.ZeroGrad()
         End Sub
 
         Public Overrides Function GetConfig() As JsonObject
@@ -244,6 +313,11 @@ Namespace Keras
                     Continue For
                 End If
 
+                If weight.DType = DType.Float32 Then
+                    Call ApplyAdamF(weight, bc1, bc2)
+                    Continue For
+                End If
+
                 Dim state As OptimizerState = GetState(weight)
 
                 If state.Momentum Is Nothing Then
@@ -283,6 +357,52 @@ Namespace Keras
 
                 Call weight.ZeroGrad()
             Next
+        End Sub
+
+        Private Sub ApplyAdamF(weight As Weight, bc1 As Double, bc2 As Double)
+            Dim state As OptimizerState = GetState(weight)
+
+            If state.MomentumF Is Nothing Then
+                state.MomentumF = ZerosF(weight)
+                state.VelocityF = ZerosF(weight)
+            End If
+
+            Dim handled As Boolean = TensorF.computeKernelF.TryAdamWStep(
+                weight.DataF, weight.GradientF, state.MomentumF, state.VelocityF,
+                LearningRate, Beta1, Beta2, Epsilon, bc1, bc2, WeightDecay)
+
+            If Not handled Then
+                Dim gradient As Single() = weight.GradientF.Data
+                Dim m As Single() = state.MomentumF.Data
+                Dim v As Single() = state.VelocityF.Data
+                Dim p As Single() = weight.DataF.Data
+                Dim update(gradient.Length - 1) As Single
+                Dim b1 As Single = CSng(Beta1)
+                Dim b2 As Single = CSng(Beta2)
+                Dim eps As Single = CSng(Epsilon)
+                Dim lr As Single = CSng(LearningRate)
+                Dim wd As Single = CSng(WeightDecay)
+                Dim c1 As Single = CSng(bc1)
+                Dim c2 As Single = CSng(bc2)
+
+                For i As Integer = 0 To gradient.Length - 1
+                    Dim g As Single = gradient(i)
+                    m(i) = b1 * m(i) + (1.0F - b1) * g
+                    v(i) = b2 * v(i) + (1.0F - b2) * g * g
+
+                    Dim upd As Single = lr * (m(i) / c1) / (CSng(std.Sqrt(v(i) / c2)) + eps)
+
+                    If wd > 0.0F Then
+                        upd += lr * wd * p(i)
+                    End If
+
+                    update(i) = upd
+                Next
+
+                Call ApplyDeltaF(weight, update)
+            End If
+
+            Call weight.ZeroGrad()
         End Sub
 
         Public Overrides Function GetConfig() As JsonObject
@@ -338,6 +458,11 @@ Namespace Keras
                     Continue For
                 End If
 
+                If weight.DType = DType.Float32 Then
+                    Call ApplyRmspropF(weight)
+                    Continue For
+                End If
+
                 Dim state As OptimizerState = GetState(weight)
 
                 If state.Velocity Is Nothing Then
@@ -365,6 +490,39 @@ Namespace Keras
                 Call ApplyDelta(weight, update)
                 Call weight.ZeroGrad()
             Next
+        End Sub
+
+        Private Sub ApplyRmspropF(weight As Weight)
+            Dim state As OptimizerState = GetState(weight)
+
+            If state.VelocityF Is Nothing Then
+                state.VelocityF = ZerosF(weight)
+            End If
+
+            Dim gradient As Single() = weight.GradientF.Data
+            Dim v As Single() = state.VelocityF.Data
+            Dim p As Single() = weight.DataF.Data
+            Dim update(gradient.Length - 1) As Single
+            Dim rho As Single = CSng(Rho)
+            Dim eps As Single = CSng(Epsilon)
+            Dim lr As Single = CSng(LearningRate)
+            Dim wd As Single = CSng(WeightDecay)
+
+            For i As Integer = 0 To gradient.Length - 1
+                Dim g As Single = gradient(i)
+                v(i) = rho * v(i) + (1.0F - rho) * g * g
+
+                Dim upd As Single = lr * g / (CSng(std.Sqrt(v(i))) + eps)
+
+                If wd > 0.0F Then
+                    upd += lr * wd * p(i)
+                End If
+
+                update(i) = upd
+            Next
+
+            Call ApplyDeltaF(weight, update)
+            Call weight.ZeroGrad()
         End Sub
 
         Public Overrides Function GetConfig() As JsonObject

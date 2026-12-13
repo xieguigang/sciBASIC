@@ -51,6 +51,7 @@ Namespace Keras
 
         ''' <summary>逐元素加法（支持广播）。</summary>
         Public Function add(a As Variable, b As Variable) As Variable
+            If a.DType = DType.Float32 AndAlso b.DType = DType.Float32 Then Return opsF.add(a, b)
             Call EnsureNumerical(a, NameOf(a))
             Call EnsureNumerical(b, NameOf(b))
 
@@ -68,11 +69,13 @@ Namespace Keras
 
         ''' <summary>逐元素加法（标量）。</summary>
         Public Function add(a As Variable, scalar As Double) As Variable
+            If a.DType = DType.Float32 Then Return opsF.add(a, scalar)
             Return add(a, Constant(Tensor.Scalar(scalar)))
         End Function
 
         ''' <summary>逐元素减法（支持广播）。</summary>
         Public Function subtract(a As Variable, b As Variable) As Variable
+            If a.DType = DType.Float32 AndAlso b.DType = DType.Float32 Then Return opsF.subtract(a, b)
             Call EnsureNumerical(a, NameOf(a))
             Call EnsureNumerical(b, NameOf(b))
 
@@ -92,16 +95,19 @@ Namespace Keras
 
         ''' <summary>逐元素减法（标量）。</summary>
         Public Function subtract(a As Variable, scalar As Double) As Variable
+            If a.DType = DType.Float32 Then Return opsF.subtract(a, scalar)
             Return subtract(a, Constant(Tensor.Scalar(scalar)))
         End Function
 
         ''' <summary>逐元素减法（标量在前）。</summary>
         Public Function subtract(scalar As Double, b As Variable) As Variable
+            If b.DType = DType.Float32 Then Return opsF.subtract(scalar, b)
             Return subtract(Constant(Tensor.Scalar(scalar)), b)
         End Function
 
         ''' <summary>逐元素乘法（支持广播）。</summary>
         Public Function multiply(a As Variable, b As Variable) As Variable
+            If a.DType = DType.Float32 AndAlso b.DType = DType.Float32 Then Return opsF.multiply(a, b)
             Call EnsureNumerical(a, NameOf(a))
             Call EnsureNumerical(b, NameOf(b))
 
@@ -123,11 +129,13 @@ Namespace Keras
 
         ''' <summary>逐元素乘法（标量）。</summary>
         Public Function multiply(a As Variable, scalar As Double) As Variable
+            If a.DType = DType.Float32 Then Return opsF.multiply(a, scalar)
             Return multiply(a, Constant(Tensor.Scalar(scalar)))
         End Function
 
         ''' <summary>逐元素除法（支持广播）。</summary>
         Public Function divide(a As Variable, b As Variable) As Variable
+            If a.DType = DType.Float32 AndAlso b.DType = DType.Float32 Then Return opsF.divide(a, b)
             Call EnsureNumerical(a, NameOf(a))
             Call EnsureNumerical(b, NameOf(b))
 
@@ -151,16 +159,19 @@ Namespace Keras
 
         ''' <summary>逐元素除法（标量）。</summary>
         Public Function divide(a As Variable, scalar As Double) As Variable
+            If a.DType = DType.Float32 Then Return opsF.divide(a, scalar)
             Return divide(a, Constant(Tensor.Scalar(scalar)))
         End Function
 
         ''' <summary>逐元素除法（标量在分子）。</summary>
         Public Function divide(scalar As Double, b As Variable) As Variable
+            If b.DType = DType.Float32 Then Return opsF.divide(scalar, b)
             Return divide(Constant(Tensor.Scalar(scalar)), b)
         End Function
 
         ''' <summary>逐元素取负。</summary>
         Public Function negative(a As Variable) As Variable
+            If a.DType = DType.Float32 Then Return opsF.negative(a)
             Dim result As New Variable(Kernel().Negate(a.Data))
 
             Return GradientTape.Attach(result, {a}, "Negate",
@@ -173,6 +184,7 @@ Namespace Keras
 
         ''' <summary>逐元素取最大值。</summary>
         Public Function maximum(a As Variable, b As Variable) As Variable
+            If a.DType = DType.Float32 AndAlso b.DType = DType.Float32 Then Return opsF.maximum(a, b)
             Dim shape As Integer() = KerasBackend.BroadcastShape(a.Shape, b.Shape)
             Dim ca As Tensor = KerasBackend.BroadcastTo(a.Data, shape)
             Dim cb As Tensor = KerasBackend.BroadcastTo(b.Data, shape)
@@ -199,6 +211,7 @@ Namespace Keras
 
         ''' <summary>逐元素取最小值。</summary>
         Public Function minimum(a As Variable, b As Variable) As Variable
+            If a.DType = DType.Float32 AndAlso b.DType = DType.Float32 Then Return opsF.minimum(a, b)
             Dim shape As Integer() = KerasBackend.BroadcastShape(a.Shape, b.Shape)
             Dim ca As Tensor = KerasBackend.BroadcastTo(a.Data, shape)
             Dim cb As Tensor = KerasBackend.BroadcastTo(b.Data, shape)
@@ -229,6 +242,7 @@ Namespace Keras
 
         ''' <summary>exp(x)。</summary>
         Public Function exp(a As Variable) As Variable
+            If a.DType = DType.Float32 Then Return opsF.exp(a)
             Dim y As Tensor = Kernel().Exp(a.Data)
             Dim result As New Variable(y)
 
@@ -240,6 +254,7 @@ Namespace Keras
 
         ''' <summary>log(x)。</summary>
         Public Function log(a As Variable) As Variable
+            If a.DType = DType.Float32 Then Return opsF.log(a)
             Dim result As New Variable(Kernel().Log(a.Data))
 
             Return GradientTape.Attach(result, {a}, "Log",
@@ -250,6 +265,7 @@ Namespace Keras
 
         ''' <summary>sqrt(x)。</summary>
         Public Function sqrt(a As Variable) As Variable
+            If a.DType = DType.Float32 Then Return opsF.sqrt(a)
             Dim y As Tensor = Kernel().Sqrt(a.Data)
             Dim result As New Variable(y)
 
@@ -263,6 +279,7 @@ Namespace Keras
 
         ''' <summary>x²。</summary>
         Public Function square(a As Variable) As Variable
+            If a.DType = DType.Float32 Then Return opsF.square(a)
             Dim result As New Variable(Kernel().Square(a.Data))
 
             Return GradientTape.Attach(result, {a}, "Square",
@@ -275,6 +292,7 @@ Namespace Keras
 
         ''' <summary>|x|。</summary>
         Public Function abs(a As Variable) As Variable
+            If a.DType = DType.Float32 Then Return opsF.abs(a)
             Dim result As New Variable(Kernel().Abs(a.Data))
             Dim x As Double() = a.Data.Data
 
@@ -294,6 +312,7 @@ Namespace Keras
 
         ''' <summary>x^p。</summary>
         Public Function power(a As Variable, exponent As Double) As Variable
+            If a.DType = DType.Float32 Then Return opsF.power(a, exponent)
             Dim result As New Variable(Kernel().Pow(a.Data, exponent))
             Dim x As Double() = a.Data.Data
             Dim p1 As Double() = New Double(x.Length - 1) {}
@@ -312,6 +331,7 @@ Namespace Keras
 
         ''' <summary>把数值裁剪到 [low, high]。</summary>
         Public Function clip(a As Variable, low As Double, high As Double) As Variable
+            If a.DType = DType.Float32 Then Return opsF.clip(a, low, high)
             Dim result As New Variable(Kernel().Clip(a.Data, low, high))
             Dim x As Double() = a.Data.Data
 
@@ -337,6 +357,7 @@ Namespace Keras
 
         ''' <summary>ReLU。</summary>
         Public Function relu(a As Variable) As Variable
+            If a.DType = DType.Float32 Then Return opsF.relu(a)
             Dim y As Tensor = Kernel().Relu(a.Data)
             Dim mask As Tensor = Kernel().Heaviside(a.Data)
             Dim result As New Variable(y)
@@ -349,6 +370,7 @@ Namespace Keras
 
         ''' <summary>LeakyReLU：负半轴斜率为 <paramref name="alpha"/>。</summary>
         Public Function leaky_relu(a As Variable, Optional alpha As Double = 0.01) As Variable
+            If a.DType = DType.Float32 Then Return opsF.leaky_relu(a, alpha)
             Dim result As New Variable(Kernel().LeakyRelu(a.Data, alpha))
             Dim x As Double() = a.Data.Data
 
@@ -368,6 +390,7 @@ Namespace Keras
 
         ''' <summary>ELU：负半轴 alpha*(exp(x)-1)。</summary>
         Public Function elu(a As Variable, Optional alpha As Double = 1.0) As Variable
+            If a.DType = DType.Float32 Then Return opsF.elu(a, alpha)
             Dim y As Tensor = Kernel().Elu(a.Data, alpha)
             Dim result As New Variable(y)
             Dim x As Double() = a.Data.Data
@@ -389,6 +412,7 @@ Namespace Keras
 
         ''' <summary>GELU（tanh 近似）。</summary>
         Public Function gelu(a As Variable) As Variable
+            If a.DType = DType.Float32 Then Return opsF.gelu(a)
             Const c As Double = 0.7978845608028654      ' sqrt(2/pi)
             Const k As Double = 0.044715
 
@@ -412,6 +436,7 @@ Namespace Keras
 
         ''' <summary>Swish / SiLU：x*sigmoid(x)。</summary>
         Public Function swish(a As Variable) As Variable
+            If a.DType = DType.Float32 Then Return opsF.swish(a)
             Dim result As New Variable(Kernel().Swish(a.Data))
             Dim x As Double() = a.Data.Data
             Dim s As Double() = Kernel().Sigmoid(a.Data).Data
@@ -431,6 +456,7 @@ Namespace Keras
 
         ''' <summary>sigmoid。</summary>
         Public Function sigmoid(a As Variable) As Variable
+            If a.DType = DType.Float32 Then Return opsF.sigmoid(a)
             Dim y As Tensor = Kernel().Sigmoid(a.Data)
             Dim result As New Variable(y)
 
@@ -445,6 +471,7 @@ Namespace Keras
 
         ''' <summary>tanh。</summary>
         Public Function tanh(a As Variable) As Variable
+            If a.DType = DType.Float32 Then Return opsF.tanh(a)
             Dim y As Tensor = Kernel().Tanh(a.Data)
             Dim result As New Variable(y)
 
@@ -460,6 +487,7 @@ Namespace Keras
 
         ''' <summary>softplus：log(1+exp(x))（数值稳定写法）。</summary>
         Public Function softplus(a As Variable) As Variable
+            If a.DType = DType.Float32 Then Return opsF.softplus(a)
             Dim x As Double() = a.Data.Data
             Dim y(x.Length - 1) As Double
             Dim d(x.Length - 1) As Double
@@ -481,6 +509,7 @@ Namespace Keras
 
         ''' <summary>沿指定轴的 softmax。</summary>
         Public Function softmax(a As Variable, Optional axis As Integer = -1) As Variable
+            If a.DType = DType.Float32 Then Return opsF.softmax(a, axis)
             Dim ax As Integer = KerasBackend.NormalizeAxis(axis, a.Rank)
             Dim y As Tensor = Kernel().Softmax(a.Data, ax)
             Dim result As New Variable(y)
@@ -498,6 +527,7 @@ Namespace Keras
 
         ''' <summary>沿指定轴的 log-softmax。</summary>
         Public Function log_softmax(a As Variable, Optional axis As Integer = -1) As Variable
+            If a.DType = DType.Float32 Then Return opsF.log_softmax(a, axis)
             Dim ax As Integer = KerasBackend.NormalizeAxis(axis, a.Rank)
             Dim y As Tensor = Kernel().LogSoftmax(a.Data, ax)
             Dim result As New Variable(y)
@@ -521,6 +551,7 @@ Namespace Keras
         ''' 矩阵乘法：<c>[..., K] × [K, N] → [..., N]</c>（前导维自动展平）。
         ''' </summary>
         Public Function matmul(a As Variable, b As Variable) As Variable
+            If a.DType = DType.Float32 AndAlso b.DType = DType.Float32 Then Return opsF.matmul(a, b)
             Call EnsureNumerical(a, NameOf(a))
             Call EnsureNumerical(b, NameOf(b))
 
@@ -567,6 +598,7 @@ Namespace Keras
 
         ''' <summary>二维转置。</summary>
         Public Function transpose(a As Variable) As Variable
+            If a.DType = DType.Float32 Then Return opsF.transpose(a)
             If a.Rank <> 2 Then
                 Throw New ArgumentException($"transpose 目前只支持二维张量，实际为 [{String.Join(", ", a.Shape)}]")
             End If
@@ -581,6 +613,7 @@ Namespace Keras
 
         ''' <summary>重排形状（<c>-1</c> 表示自动推断），零拷贝。</summary>
         Public Function reshape(a As Variable, ParamArray shape As Integer()) As Variable
+            If a.DType = DType.Float32 Then Return opsF.reshape(a, shape)
             Dim resolved As Integer() = ResolveShape(a.Length, shape)
             Dim result As New Variable(Tensor.Wrap(a.Data, resolved))
 
@@ -638,6 +671,7 @@ Namespace Keras
         ''' <summary>求和；<paramref name="axis"/> 为 <c>Nothing</c> 时整体求和。</summary>
         Public Function sum(a As Variable, Optional axis As Integer? = Nothing,
                             Optional keepdims As Boolean = False) As Variable
+            If a.DType = DType.Float32 Then Return opsF.sum(a, axis, keepdims)
             Dim y As Tensor = Kernel().Sum(a.Data, axis, keepdims)
             Dim result As New Variable(y)
 
@@ -657,6 +691,7 @@ Namespace Keras
         ''' <summary>求均值；<paramref name="axis"/> 为 <c>Nothing</c> 时整体求均值。</summary>
         Public Function mean(a As Variable, Optional axis As Integer? = Nothing,
                              Optional keepdims As Boolean = False) As Variable
+            If a.DType = DType.Float32 Then Return opsF.mean(a, axis, keepdims)
             Dim y As Tensor = Kernel().Mean(a.Data, axis, keepdims)
             Dim result As New Variable(y)
 
@@ -686,6 +721,7 @@ Namespace Keras
         ''' <summary>沿轴取最大值。</summary>
         Public Function max(a As Variable, Optional axis As Integer? = Nothing,
                             Optional keepdims As Boolean = False) As Variable
+            If a.DType = DType.Float32 Then Return opsF.max(a, axis, keepdims)
             Dim y As Tensor = Kernel().Max(a.Data, axis, keepdims)
             Dim result As New Variable(y)
 
@@ -722,6 +758,7 @@ Namespace Keras
         ''' <summary>沿轴取最小值。</summary>
         Public Function min(a As Variable, Optional axis As Integer? = Nothing,
                             Optional keepdims As Boolean = False) As Variable
+            If a.DType = DType.Float32 Then Return opsF.min(a, axis, keepdims)
             Dim y As Tensor = Kernel().Min(a.Data, axis, keepdims)
             Dim result As New Variable(y)
 
@@ -819,6 +856,7 @@ Namespace Keras
 
         ''' <summary>沿指定轴拼接若干张量。</summary>
         Public Function concatenate(values As Variable(), Optional axis As Integer = -1) As Variable
+            If values(0).DType = DType.Float32 Then Return opsF.concatenate(values, axis)
             If values Is Nothing OrElse values.Length = 0 Then
                 Throw New ArgumentException("拼接至少需要一个输入", NameOf(values))
             End If
@@ -856,6 +894,7 @@ Namespace Keras
 
         ''' <summary>沿新轴堆叠（结果秩 +1）。</summary>
         Public Function stack(values As Variable(), Optional axis As Integer = 0) As Variable
+            If values(0).DType = DType.Float32 Then Return opsF.stack(values, axis)
             If values Is Nothing OrElse values.Length = 0 Then
                 Throw New ArgumentException("堆叠至少需要一个输入", NameOf(values))
             End If
@@ -885,6 +924,7 @@ Namespace Keras
 
         ''' <summary>沿指定轴截取连续区间。</summary>
         Public Function slice(a As Variable, axis As Integer, start As Integer, length As Integer) As Variable
+            If a.DType = DType.Float32 Then Return opsF.slice(a, axis, start, length)
             Dim ax As Integer = KerasBackend.NormalizeAxis(axis, a.Rank)
             Dim result As New Variable(Kernel().Slice(a.Data, ax, start, length))
             Dim shape As Integer() = a.Shape
@@ -933,6 +973,7 @@ Namespace Keras
         ''' <param name="value">填充值（池化 <c>same</c> 传 <c>-inf</c>）</param>
         Public Function pad(x As Variable, top As Integer, bottom As Integer,
                             left As Integer, right As Integer, Optional value As Double = 0.0) As Variable
+            If x.DType = DType.Float32 Then Return opsF.pad(x, top, bottom, left, right, value)
             Dim result As New Variable(KerasBackend.PadTensor(x.Data, top, bottom, left, right, value))
 
             Return GradientTape.Attach(result, {x}, "Pad",
@@ -957,6 +998,7 @@ Namespace Keras
         ''' <param name="padding">四周零填充宽度（对称）</param>
         Public Function conv2d(x As Variable, filters As Variable, bias As Variable,
                                stride As Integer, padding As Integer) As Variable
+            If x.DType = DType.Float32 AndAlso filters.DType = DType.Float32 Then Return opsF.conv2d(x, filters, bias, stride, padding)
             Dim y As Tensor = Kernel().Conv2D(x.Data, filters.Data,
                                               If(bias Is Nothing, Nothing, bias.Data), stride, padding)
             Dim result As New Variable(y)
@@ -989,6 +1031,7 @@ Namespace Keras
         ''' <summary>二维最大池化（channel-last），越界位置按 -inf 处理。</summary>
         Public Function max_pool2d(x As Variable, size As Integer, stride As Integer,
                                    padding As Integer) As Variable
+            If x.DType = DType.Float32 Then Return opsF.max_pool2d(x, size, stride, padding)
             Dim argMax As Tensor = Nothing
             Dim y As Tensor = Kernel().MaxPool2D(x.Data, size, stride, padding, argMax)
             Dim result As New Variable(y)
@@ -1004,6 +1047,7 @@ Namespace Keras
         ''' <summary>二维平均池化（channel-last），补边区不计入分母。</summary>
         Public Function average_pool2d(x As Variable, size As Integer, stride As Integer,
                                        padding As Integer) As Variable
+            If x.DType = DType.Float32 Then Return opsF.average_pool2d(x, size, stride, padding)
             Return average_pool2d(x, size, stride, padding, padding, padding, padding)
         End Function
 
@@ -1011,6 +1055,7 @@ Namespace Keras
         Public Function average_pool2d(x As Variable, size As Integer, stride As Integer,
                                        top As Integer, bottom As Integer,
                                        left As Integer, right As Integer) As Variable
+            If x.DType = DType.Float32 Then Return opsF.average_pool2d(x, size, stride, top, bottom, left, right)
             If x.Rank <> 4 Then
                 Throw New ArgumentException($"平均池化要求 (N,H,W,C)，实际为 [{String.Join(", ", x.Shape)}]")
             End If
@@ -1109,6 +1154,7 @@ Namespace Keras
 
         ''' <summary>Inverted dropout：训练时按 <paramref name="rate"/> 置零并放大 <c>1/(1-rate)</c>。</summary>
         Public Function dropout(x As Variable, rate As Double, training As Boolean) As Variable
+            If x.DType = DType.Float32 Then Return opsF.dropout(x, rate, training)
             If Not training OrElse rate <= 0.0 Then
                 Return x
             End If
@@ -1141,6 +1187,7 @@ Namespace Keras
         ''' <param name="a">形状 <c>[rows, cols]</c></param>
         ''' <param name="indices">长度 <c>rows</c> 的整数下标</param>
         Public Function gather_last(a As Variable, indices As Double()) As Variable
+            If a.DType = DType.Float32 Then Return opsF.gather_last(a, indices)
             If a.Rank <> 2 Then
                 Throw New ArgumentException($"gather_last 要求二维张量，实际为 [{String.Join(", ", a.Shape)}]")
             End If
@@ -1187,6 +1234,7 @@ Namespace Keras
         ''' <param name="table">嵌入矩阵</param>
         ''' <param name="ids">整数下标（形状任意，结果在其后追加 outputDim）</param>
         Public Function embedding_lookup(table As Variable, ids As Double()) As Variable
+            If table.DType = DType.Float32 Then Return opsF.embedding_lookup(table, ids)
             If table.Rank <> 2 Then
                 Throw New ArgumentException($"embedding 表必须二维，实际为 [{String.Join(", ", table.Shape)}]")
             End If

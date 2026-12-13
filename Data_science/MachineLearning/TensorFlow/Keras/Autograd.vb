@@ -3,8 +3,7 @@
 '  Keras/Autograd.vb
 '
 '  自动微分内核：Variable（数值 + 梯度 + 产生它的算子节点）与 GradientTape。
-'  设计与同仓库 Microsoft.VisualBasic.MachineLearning.PyTorch.autograd 一致，
-'  但独立实现（PyTorch.vbproj 依赖本工程，不能反向引用）。
+'  同时支持双精度 Tensor 与单精度 TensorF。
 ' /********************************************************************************/
 
 Namespace Keras
@@ -23,8 +22,11 @@ Namespace Keras
         ''' <summary>前向输出。</summary>
         Friend Property Output As Variable
 
-        ''' <summary>反向闭包：接收输出梯度，把各输入的梯度累加进去。</summary>
+        ''' <summary>双精度反向闭包：接收输出梯度，把各输入的梯度累加进去。</summary>
         Friend Property Backward As Action(Of Tensor)
+
+        ''' <summary>单精度反向闭包。</summary>
+        Friend Property BackwardF As Action(Of TensorF)
 
         ''' <summary>创建序号，用于拓扑排序（越大越靠近损失）。</summary>
         Friend Property Order As Long
@@ -36,29 +38,31 @@ Namespace Keras
     End Class
 
     ''' <summary>
-    ''' 参与自动求导的张量：<see cref="Tensor"/> 的持有者 + 梯度 + 产生它的算子节点。
+    ''' 参与自动求导的张量：数值（<see cref="Tensor"/> 或 <see cref="TensorF"/>）+ 梯度 + 产生它的算子节点。
     ''' </summary>
     ''' <remarks>
     ''' <para>
     ''' 本类型<b>不</b>重新实现数值存储，所有数值与运算都落在
-    ''' <see cref="Microsoft.VisualBasic.MachineLearning.TensorFlow.Tensor"/> 与其
-    ''' <c>computeKernel</c> 上；它只负责回答三个问题：数值是什么（<see cref="Data"/>）、
-    ''' 梯度累加到哪里（<see cref="Gradient"/>）、反向时调用哪个算子（<see cref="Creator"/>）。
+    ''' <see cref="Microsoft.VisualBasic.MachineLearning.TensorFlow.Tensor"/> /
+    ''' <see cref="TensorF"/> 及其 <c>computeKernel</c> 上；它只负责回答三个问题：
+    ''' 数值是什么、梯度累加到哪里、反向时调用哪个算子。
     ''' </para>
     ''' <para>
     ''' 叶子张量（<see cref="IsLeaf"/>）是训练参数或用户显式声明需要梯度的输入；
-    ''' 非叶子张量由 <see cref="ops"/> 中的算子创建，其梯度在反传完成后会被释放
-    ''' （与 PyTorch 一样，只保留叶子节点的 <c>.grad</c>）。
+    ''' 非叶子张量由 <see cref="ops"/> 中的算子创建，其梯度在反传完成后会被释放。
     ''' </para>
     ''' <para>
-    ''' 符号张量（<see cref="IsSymbolic"/> 为 <c>True</c>）只有形状、没有数值，
-    ''' 供函数式 API 建图使用；对它调用任何算子都会抛异常。
+    ''' 符号张量（<see cref="IsSymbolic"/> 为 <c>True</c>）只有形状与精度、没有数值，
+    ''' 供函数式 API 建图使用。
     ''' </para>
     ''' </remarks>
     Public Class Variable
 
         Private ReadOnly _data As Tensor
+        Private ReadOnly _dataF As TensorF
+        Private ReadOnly _dtype As DType
         Private _gradient As Tensor
+        Private _gradientF As TensorF
         Private _creator As TapeNode
         Private _requiresGrad As Boolean
         Private ReadOnly _isSymbolic As Boolean
@@ -66,7 +70,7 @@ Namespace Keras
         ''' <summary>名字（诊断 / 建图标识用）。</summary>
         Public Property Name As String
 
-        ''' <summary>包装一个已有张量。</summary>
+        ''' <summary>包装一个双精度张量。</summary>
         ''' <param name="data">数值张量</param>
         ''' <param name="requiresGrad">是否需要梯度</param>
         Public Sub New(data As Tensor, Optional requiresGrad As Boolean = False)
@@ -75,10 +79,24 @@ Namespace Keras
             End If
 
             _data = data
+            _dtype = DType.Float64
             Me.RequiresGrad = requiresGrad
         End Sub
 
-        ''' <summary>由数值数组构造张量（数组会被克隆）。</summary>
+        ''' <summary>包装一个单精度张量。</summary>
+        ''' <param name="data">数值张量</param>
+        ''' <param name="requiresGrad">是否需要梯度</param>
+        Public Sub New(data As TensorF, Optional requiresGrad As Boolean = False)
+            If data Is Nothing Then
+                Throw New ArgumentNullException(NameOf(data))
+            End If
+
+            _dataF = data
+            _dtype = DType.Float32
+            Me.RequiresGrad = requiresGrad
+        End Sub
+
+        ''' <summary>由数值数组构造双精度张量（数组会被克隆）。</summary>
         ''' <param name="data">数值</param>
         ''' <param name="shape">形状</param>
         ''' <param name="requiresGrad">是否需要梯度</param>
@@ -86,25 +104,42 @@ Namespace Keras
             Me.New(New Tensor(data, shape), requiresGrad)
         End Sub
 
-        ''' <summary>构造符号张量（只有形状，没有数值）。</summary>
+        ''' <summary>构造符号张量（只有形状与精度，没有数值）。</summary>
         ''' <param name="shape">形状</param>
         ''' <param name="symbolic">必须为 <c>True</c></param>
-        Friend Sub New(shape As Integer(), symbolic As Boolean)
+        ''' <param name="dtype">元素类型</param>
+        Friend Sub New(shape As Integer(), symbolic As Boolean, Optional dtype As DType = DType.Float64)
             If Not symbolic Then
                 Throw New ArgumentException("该重载仅用于构造符号张量", NameOf(symbolic))
             End If
 
             _data = Nothing
+            _dataF = Nothing
+            _dtype = dtype
             _isSymbolic = True
             _shape = CType(shape.Clone(), Integer())
         End Sub
 
         Private ReadOnly _shape As Integer()
 
-        ''' <summary>数值张量；符号张量为 <c>Nothing</c>。</summary>
+        ''' <summary>元素类型。</summary>
+        Public ReadOnly Property DType As DType
+            Get
+                Return _dtype
+            End Get
+        End Property
+
+        ''' <summary>双精度数值张量；单精度或符号张量为 <c>Nothing</c>。</summary>
         Public ReadOnly Property Data As Tensor
             Get
                 Return _data
+            End Get
+        End Property
+
+        ''' <summary>单精度数值张量；双精度或符号张量为 <c>Nothing</c>。</summary>
+        Public ReadOnly Property DataF As TensorF
+            Get
+                Return _dataF
             End Get
         End Property
 
@@ -115,7 +150,11 @@ Namespace Keras
                     Return _shape
                 End If
 
-                Return _data.Shape
+                If _data IsNot Nothing Then
+                    Return _data.Shape
+                End If
+
+                Return _dataF.Shape
             End Get
         End Property
 
@@ -133,7 +172,11 @@ Namespace Keras
                     Return KerasBackend.SizeOf(_shape)
                 End If
 
-                Return _data.Length
+                If _data IsNot Nothing Then
+                    Return _data.Length
+                End If
+
+                Return _dataF.Length
             End Get
         End Property
 
@@ -158,17 +201,24 @@ Namespace Keras
             End Set
         End Property
 
-        ''' <summary>梯度（尚未反传时为 <c>Nothing</c>）。</summary>
+        ''' <summary>双精度梯度（尚未反传时为 <c>Nothing</c>）。</summary>
         Public ReadOnly Property Gradient As Tensor
             Get
                 Return _gradient
             End Get
         End Property
 
+        ''' <summary>单精度梯度（尚未反传时为 <c>Nothing</c>）。</summary>
+        Public ReadOnly Property GradientF As TensorF
+            Get
+                Return _gradientF
+            End Get
+        End Property
+
         ''' <summary>是否已有梯度。</summary>
         Public ReadOnly Property HasGradient As Boolean
             Get
-                Return _gradient IsNot Nothing
+                Return _gradient IsNot Nothing OrElse _gradientF IsNot Nothing
             End Get
         End Property
 
@@ -192,20 +242,108 @@ Namespace Keras
         ''' <summary>从计算图分离：共享同一份数值、但不再参与反向传播。</summary>
         Public Function Detach() As Variable
             If _isSymbolic Then
-                Return New Variable(_shape, symbolic:=True)
+                Return New Variable(_shape, symbolic:=True, dtype:=_dtype)
             End If
 
-            Return New Variable(Tensor.Wrap(_data.Data, _data.Shape), requiresGrad:=False)
+            If _data IsNot Nothing Then
+                Return New Variable(Tensor.Wrap(_data.Data, _data.Shape), requiresGrad:=False)
+            End If
+
+            Return New Variable(TensorF.Wrap(_dataF.Data, _dataF.Shape), requiresGrad:=False)
         End Function
 
-        ''' <summary>取回底层数值张量（符号张量返回 <c>Nothing</c>）。</summary>
+        ''' <summary>取回双精度张量（单精度时转换，符号张量返回 <c>Nothing</c>）。</summary>
         Public Function ToTensor() As Tensor
-            Return _data
+            If _data IsNot Nothing Then
+                Return _data
+            End If
+
+            If _dataF IsNot Nothing Then
+                Return New Tensor(_dataF.ToDoubles(), _dataF.Shape)
+            End If
+
+            Return Nothing
         End Function
+
+        ''' <summary>取回双精度数值（单精度时转换）。</summary>
+        Public Function ToDoubles() As Double()
+            If _data IsNot Nothing Then
+                Return _data.Data
+            End If
+
+            If _dataF IsNot Nothing Then
+                Return _dataF.ToDoubles()
+            End If
+
+            Return Nothing
+        End Function
+
+        ''' <summary>取回单精度数值（双精度时转换）。</summary>
+        Public Function ToSingles() As Single()
+            If _dataF IsNot Nothing Then
+                Return _dataF.Data
+            End If
+
+            If _data IsNot Nothing Then
+                Dim source As Double() = _data.Data
+                Dim result(source.Length - 1) As Single
+
+                For i As Integer = 0 To source.Length - 1
+                    result(i) = CSng(source(i))
+                Next
+
+                Return result
+            End If
+
+            Return Nothing
+        End Function
+
+        ''' <summary>转换到指定精度（同精度返回自身）。</summary>
+        ''' <param name="dtype">目标精度</param>
+        Public Function Cast(dtype As DType) As Variable
+            If _dtype = dtype Then
+                Return Me
+            End If
+
+            Dim values As Double() = ToDoubles()
+
+            If dtype = DType.Float32 Then
+                Return New Variable(TensorF.FromDoubles(values, Shape), RequiresGrad)
+            End If
+
+            Return New Variable(New Tensor(values, Shape), RequiresGrad)
+        End Function
+
+        ''' <summary>用双精度数值就地覆盖本张量（自动按精度舍入）。</summary>
+        ''' <param name="values">新数值</param>
+        Friend Sub CopyFromDoubles(values As Double())
+            If values Is Nothing Then
+                Throw New ArgumentNullException(NameOf(values))
+            End If
+
+            If values.Length <> Me.Length Then
+                Throw New ArgumentException(
+                    $"数值长度 {values.Length} 与张量元素数 {Me.Length} 不一致", NameOf(values))
+            End If
+
+            If _dtype = DType.Float32 Then
+                Dim target As Single() = _dataF.Data
+
+                For i As Integer = 0 To values.Length - 1
+                    target(i) = CSng(values(i))
+                Next
+
+                Call _dataF.MarkHostModified()
+            Else
+                Call Array.Copy(values, _data.Data, values.Length)
+                Call _data.MarkHostModified()
+            End If
+        End Sub
 
         ''' <summary>清空梯度。</summary>
         Public Sub ZeroGrad()
             _gradient = Nothing
+            _gradientF = Nothing
         End Sub
 
         ''' <summary>
@@ -213,6 +351,15 @@ Namespace Keras
         ''' </summary>
         ''' <param name="gradient">上游梯度；省略则使用全 1</param>
         Public Sub Backward(Optional gradient As Tensor = Nothing)
+            If _dtype = DType.Float32 Then
+                If gradient IsNot Nothing Then
+                    Throw New ArgumentException("单精度张量请使用 BackwardF，或省略梯度")
+                End If
+
+                Call BackwardF(Nothing)
+                Return
+            End If
+
             If Not _requiresGrad Then
                 Throw New InvalidOperationException("该张量的 RequiresGrad = False，无法反向传播")
             End If
@@ -242,7 +389,42 @@ Namespace Keras
             End If
         End Sub
 
-        ''' <summary>把梯度累加进本张量。</summary>
+        ''' <summary>单精度反向传播。</summary>
+        ''' <param name="gradient">上游梯度；省略则使用全 1</param>
+        Public Sub BackwardF(Optional gradient As TensorF = Nothing)
+            If _dtype <> DType.Float32 Then
+                Throw New InvalidOperationException("该张量不是单精度，请使用 Backward")
+            End If
+
+            If Not _requiresGrad Then
+                Throw New InvalidOperationException("该张量的 RequiresGrad = False，无法反向传播")
+            End If
+
+            Dim seed As TensorF
+
+            If gradient IsNot Nothing Then
+                If Not gradient.Shape.SequenceEqual(Me.Shape) Then
+                    Throw New ArgumentException(
+                        $"上游梯度形状 [{String.Join(", ", gradient.Shape)}] 与张量形状 " &
+                        $"[{String.Join(", ", Me.Shape)}] 不一致", NameOf(gradient))
+                End If
+
+                seed = gradient
+            ElseIf Me.Length = 1 Then
+                seed = TensorF.Ones(Me.Shape)
+            Else
+                Throw New InvalidOperationException(
+                    $"只有单元素张量可以省略 gradient 直接反向传播（当前形状 [{String.Join(", ", Me.Shape)}]）")
+            End If
+
+            Call AccumulateGradientF(seed)
+
+            If _creator IsNot Nothing Then
+                Call GradientTape.ExecuteBackward(Me)
+            End If
+        End Sub
+
+        ''' <summary>把双精度梯度累加进本张量。</summary>
         ''' <param name="g">要累加的梯度（不会被就地修改）</param>
         Friend Sub AccumulateGradient(g As Tensor)
             If g Is Nothing Then
@@ -256,17 +438,32 @@ Namespace Keras
             End If
         End Sub
 
+        ''' <summary>把单精度梯度累加进本张量。</summary>
+        ''' <param name="g">要累加的梯度（不会被就地修改）</param>
+        Friend Sub AccumulateGradientF(g As TensorF)
+            If g Is Nothing Then
+                Return
+            End If
+
+            If _gradientF Is Nothing Then
+                _gradientF = g
+            Else
+                _gradientF = TensorF.computeKernelF.Add(_gradientF, g)
+            End If
+        End Sub
+
         ''' <summary>释放中间梯度（反传结束后由 <see cref="GradientTape"/> 调用）。</summary>
         Friend Sub ClearGradient()
             _gradient = Nothing
+            _gradientF = Nothing
         End Sub
 
         Public Overrides Function ToString() As String
             If _isSymbolic Then
-                Return $"Symbolic[{String.Join(", ", _shape)}]"
+                Return $"Symbolic[{String.Join(", ", _shape)}]({backend.name(_dtype)})"
             End If
 
-            Return $"Variable[{String.Join(", ", Shape)}]{(If(_requiresGrad, " grad", ""))}"
+            Return $"Variable[{String.Join(", ", Shape)}]({backend.name(_dtype)}){(If(_requiresGrad, " grad", ""))}"
         End Function
 
 #Region "运算符（全部为逐元素语义，矩阵乘请用 ops.matmul）"
@@ -343,7 +540,7 @@ Namespace Keras
         ''' <summary>附加在本权重上的正则化器（可为 <c>Nothing</c>）。</summary>
         Public Property Regularizer As regularizers.Regularizer
 
-        ''' <summary>包装一个已有张量。</summary>
+        ''' <summary>包装一个双精度张量。</summary>
         ''' <param name="value">数值张量</param>
         ''' <param name="name">权重名</param>
         ''' <param name="regularizer">正则化器</param>
@@ -358,8 +555,23 @@ Namespace Keras
             Me.Regularizer = regularizer
         End Sub
 
+        ''' <summary>包装一个单精度张量。</summary>
+        ''' <param name="value">数值张量</param>
+        ''' <param name="name">权重名</param>
+        ''' <param name="regularizer">正则化器</param>
+        ''' <param name="trainable">是否可训练</param>
+        Public Sub New(value As TensorF, name As String,
+                       Optional regularizer As regularizers.Regularizer = Nothing,
+                       Optional trainable As Boolean = True)
+            MyBase.New(value, trainable)
+            Me.Name = name
+            Me.Path = name
+            Me.Trainable = trainable
+            Me.Regularizer = regularizer
+        End Sub
+
         Public Overrides Function ToString() As String
-            Return $"Weight {Path}[{String.Join(", ", Me.Shape)}]"
+            Return $"Weight {Path}[{String.Join(", ", Me.Shape)}]({backend.name(Me.DType)})"
         End Function
 
     End Class
@@ -368,13 +580,9 @@ Namespace Keras
     ''' 记录计算图并在 <see cref="Variable.Backward"/> 时按拓扑逆序执行反向闭包。
     ''' </summary>
     ''' <remarks>
-    ''' <para>
     ''' 排序依据是节点的创建序号：一条边总是从「先创建」流向「后创建」，
     ''' 因此按序号降序处理，每个节点的输出梯度在被消费之前一定已经累加完毕。
-    ''' </para>
-    ''' <para>
-    ''' 录制开关是线程静态的；<see cref="NoGrad"/> 返回的作用域用于推理/评估时关闭录制。
-    ''' </para>
+    ''' 录制开关是线程静态的；<see cref="NoGrad"/> 用于推理/评估时关闭录制。
     ''' </remarks>
     Friend Module GradientTape
 
@@ -417,6 +625,18 @@ Namespace Keras
         ''' </summary>
         Friend Function Attach(result As Variable, inputs As Variable(), op As String,
                                backward As Action(Of Tensor)) As Variable
+            Return AttachCommon(result, inputs, op, backward, Nothing)
+        End Function
+
+        ''' <summary>挂载单精度反向闭包。</summary>
+        Friend Function AttachF(result As Variable, inputs As Variable(), op As String,
+                                backward As Action(Of TensorF)) As Variable
+            Return AttachCommon(result, inputs, op, Nothing, backward)
+        End Function
+
+        Private Function AttachCommon(result As Variable, inputs As Variable(), op As String,
+                                      backward As Action(Of Tensor),
+                                      backwardF As Action(Of TensorF)) As Variable
             If Not Recording OrElse result Is Nothing OrElse result.IsSymbolic Then
                 Return result
             End If
@@ -440,6 +660,7 @@ Namespace Keras
                 .Inputs = inputs,
                 .Output = result,
                 .Backward = backward,
+                .BackwardF = backwardF,
                 .Order = NextOrder()
             }
 
@@ -480,19 +701,26 @@ Namespace Keras
 
             For Each node As TapeNode In nodes
                 Dim gradient As Tensor = node.Output.Gradient
+                Dim gradientF As TensorF = node.Output.GradientF
 
-                If gradient Is Nothing Then
+                If gradient IsNot Nothing Then
+                    If node.Backward IsNot Nothing Then
+                        Call node.Backward.Invoke(gradient)
+                    End If
+                ElseIf gradientF IsNot Nothing Then
+                    If node.BackwardF IsNot Nothing Then
+                        Call node.BackwardF.Invoke(gradientF)
+                    End If
+                Else
                     Continue For
                 End If
-
-                Call node.Backward.Invoke(gradient)
 
                 ' 中间结果的梯度用完即释放，避免重复反传时静默翻倍
                 Call node.Output.ClearGradient()
             Next
         End Sub
 
-        ''' <summary>关闭梯度录制的作用域（对应 <c>tf.GradientTape</c> 之外的推理路径）。</summary>
+        ''' <summary>关闭梯度录制的作用域（推理 / 评估路径）。</summary>
         Friend Function NoGrad() As IDisposable
             Return New NoGradScope()
         End Function

@@ -371,6 +371,219 @@ Namespace Keras
             Return result
         End Function
 
+        ''' <summary>把张量包装成指定精度的 Variable。</summary>
+        Friend Function AsVariable(t As Tensor, dtype As DType) As Variable
+            If dtype = DType.Float32 Then
+                Return New Variable(TensorF.FromDoubles(t.Data, t.Shape))
+            End If
+
+            Return New Variable(t)
+        End Function
+
+        ''' <summary>按精度创建零张量 Variable。</summary>
+        Friend Function Zeros(shape As Integer(), dtype As DType) As Variable
+            If dtype = DType.Float32 Then
+                Return New Variable(TensorF.Zeros(shape))
+            End If
+
+            Return New Variable(Tensor.Zeros(shape))
+        End Function
+
+        ''' <summary>沿最后一维求 argmax（按扁平数据）。</summary>
+        Friend Function ArgMaxLastAxis(data As Double(), cols As Integer) As Integer()
+            Dim rows As Integer = data.Length \ cols
+            Dim result(rows - 1) As Integer
+
+            For r As Integer = 0 To rows - 1
+                Dim best As Integer = 0
+                Dim bestValue As Double = data(r * cols)
+
+                For c As Integer = 1 To cols - 1
+                    Dim v As Double = data(r * cols + c)
+
+                    If v > bestValue Then
+                        bestValue = v
+                        best = c
+                    End If
+                Next
+
+                result(r) = best
+            Next
+
+            Return result
+        End Function
+
+#Region "单精度广播与形状"
+
+        ''' <summary>单精度广播展开。</summary>
+        Friend Function BroadcastToF(t As TensorF, shape As Integer()) As TensorF
+            If t.Shape.SequenceEqual(shape) Then
+                Return t
+            End If
+
+            Dim sourceShape As Integer() = t.Shape
+
+            If shape.Length < sourceShape.Length Then
+                Throw New ArgumentException(
+                    $"无法把形状 [{String.Join(", ", sourceShape)}] 广播到更低秩的 [{String.Join(", ", shape)}]")
+            End If
+
+            Dim total As Integer = SizeOf(shape)
+            Dim result(total - 1) As Single
+            Dim source As Single() = t.Data
+            Dim strides As Integer() = StridesOf(sourceShape)
+            Dim offset As Integer = shape.Length - sourceShape.Length
+            Dim coords(shape.Length - 1) As Integer
+
+            For i As Integer = 0 To total - 1
+                Dim rest As Integer = i
+
+                For d As Integer = shape.Length - 1 To 0 Step -1
+                    coords(d) = rest Mod shape(d)
+                    rest \= shape(d)
+                Next
+
+                Dim sourceIndex As Integer = 0
+
+                For d As Integer = 0 To sourceShape.Length - 1
+                    Dim c As Integer = If(sourceShape(d) = 1, 0, coords(offset + d))
+                    sourceIndex += c * strides(d)
+                Next
+
+                result(i) = source(sourceIndex)
+            Next
+
+            Return TensorF.Wrap(result, shape)
+        End Function
+
+        ''' <summary>单精度梯度归约回原始形状。</summary>
+        Friend Function SumToShapeF(gradient As TensorF, shape As Integer()) As TensorF
+            If gradient.Shape.SequenceEqual(shape) Then
+                Return gradient
+            End If
+
+            Dim sourceShape As Integer() = gradient.Shape
+            Dim rank As Integer = sourceShape.Length
+
+            If shape.Length > rank Then
+                Throw New ArgumentException(
+                    $"无法把形状 [{String.Join(", ", sourceShape)}] 的梯度归约到更高秩的 [{String.Join(", ", shape)}]")
+            End If
+
+            Dim result(SizeOf(shape) - 1) As Single
+            Dim source As Single() = gradient.Data
+            Dim targetStrides As Integer() = StridesOf(shape)
+            Dim offset As Integer = rank - shape.Length
+            Dim coords(rank - 1) As Integer
+
+            For i As Integer = 0 To source.Length - 1
+                Dim rest As Integer = i
+
+                For d As Integer = rank - 1 To 0 Step -1
+                    coords(d) = rest Mod sourceShape(d)
+                    rest \= sourceShape(d)
+                Next
+
+                Dim targetIndex As Integer = 0
+
+                For d As Integer = 0 To shape.Length - 1
+                    Dim c As Integer = If(shape(d) = 1, 0, coords(offset + d))
+                    targetIndex += c * targetStrides(d)
+                Next
+
+                result(targetIndex) += source(i)
+            Next
+
+            Return TensorF.Wrap(result, shape)
+        End Function
+
+        ''' <summary>单精度版本：把归约梯度还原成输入形状。</summary>
+        Friend Function ExpandAxisF(gradient As TensorF, axis As Integer, shape As Integer()) As TensorF
+            If gradient.Rank = shape.Length Then
+                Return BroadcastToF(gradient, shape)
+            End If
+
+            Dim expanded(gradient.Rank) As Integer
+            Dim cursor As Integer = 0
+
+            For i As Integer = 0 To shape.Length - 1
+                If i = axis Then
+                    expanded(i) = 1
+                Else
+                    expanded(i) = gradient.Shape(cursor)
+                    cursor += 1
+                End If
+            Next
+
+            Return BroadcastToF(TensorF.Wrap(gradient.Data, expanded), shape)
+        End Function
+
+        ''' <summary>单精度四维补边。</summary>
+        Friend Function PadTensorF(t As TensorF, top As Integer, bottom As Integer,
+                                   left As Integer, right As Integer, value As Single) As TensorF
+            Dim n As Integer = t.Shape(0), h As Integer = t.Shape(1)
+            Dim w As Integer = t.Shape(2), c As Integer = t.Shape(3)
+            Dim outH As Integer = h + top + bottom
+            Dim outW As Integer = w + left + right
+
+            Dim result = TensorF.Filled({n, outH, outW, c}, value)
+            Dim src As Single() = t.Data
+            Dim dst As Single() = result.Data
+
+            For b As Integer = 0 To n - 1
+                For y As Integer = 0 To h - 1
+                    Dim srcRow As Integer = ((b * h + y) * w) * c
+                    Dim dstRow As Integer = ((b * outH + y + top) * outW + left) * c
+                    Call Array.Copy(src, srcRow, dst, dstRow, w * c)
+                Next
+            Next
+
+            Return result
+        End Function
+
+        ''' <summary>单精度四维裁剪（补边的反向）。</summary>
+        Friend Function CropTensorF(t As TensorF, top As Integer, bottom As Integer,
+                                    left As Integer, right As Integer) As TensorF
+            Dim n As Integer = t.Shape(0), h As Integer = t.Shape(1)
+            Dim w As Integer = t.Shape(2), c As Integer = t.Shape(3)
+            Dim outH As Integer = h - top - bottom
+            Dim outW As Integer = w - left - right
+
+            Dim result = New TensorF(n, outH, outW, c)
+            Dim src As Single() = t.Data
+            Dim dst As Single() = result.Data
+
+            For b As Integer = 0 To n - 1
+                For y As Integer = 0 To outH - 1
+                    Dim srcRow As Integer = ((b * h + y + top) * w + left) * c
+                    Dim dstRow As Integer = ((b * outH + y) * outW) * c
+                    Call Array.Copy(src, srcRow, dst, dstRow, outW * c)
+                Next
+            Next
+
+            Return result
+        End Function
+
+        ''' <summary>单精度按行取子集。</summary>
+        Friend Function TakeRowsF(t As TensorF, indices As Integer()) As TensorF
+            Dim rows As Integer = t.Shape(0)
+            Dim rowSize As Integer = t.Length \ rows
+            Dim shape As Integer() = CType(t.Shape.Clone(), Integer())
+            shape(0) = indices.Length
+
+            Dim result = New TensorF(shape)
+            Dim src As Single() = t.Data
+            Dim dst As Single() = result.Data
+
+            For i As Integer = 0 To indices.Length - 1
+                Call Array.Copy(src, indices(i) * rowSize, dst, i * rowSize, rowSize)
+            Next
+
+            Return result
+        End Function
+
+#End Region
+
 #Region "随机数"
 
         <ThreadStatic>

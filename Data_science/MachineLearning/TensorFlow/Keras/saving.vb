@@ -134,7 +134,7 @@ Namespace Keras
                 Dim sequential As Sequential = TryCast(model, Sequential)
 
                 If sequential IsNot Nothing Then
-                    Dim tensor As New Variable(shape, symbolic:=True)
+                    Dim tensor As New Variable(shape, symbolic:=True, dtype:=model.DType)
 
                     For Each item As layers.Layer In sequential.Layers
                         tensor = item.Invoke(tensor)
@@ -176,7 +176,8 @@ Namespace Keras
                                            JsonHelper.GetObject(node, "config"))
             Next
 
-            Dim model As New Sequential(layerList)
+            Dim dtype As DType = backend.parse(JsonHelper.GetString(config, "dtype", "float64"))
+            Dim model As New Sequential(dtype, layerList)
             Dim inputShape As Integer() = JsonHelper.GetShape(config, "input_shape")
 
             If inputShape IsNot Nothing Then
@@ -188,7 +189,7 @@ Namespace Keras
                 Next
 
                 ' 逐层用符号张量走一遍，触发每个子层 Build（Sequential 自身的 Invoke 会短路）
-                Dim tensor As New Variable(shape, symbolic:=True)
+                Dim tensor As New Variable(shape, symbolic:=True, dtype:=dtype)
 
                 For Each item As layers.Layer In layerList
                     tensor = item.Invoke(tensor)
@@ -205,7 +206,7 @@ Namespace Keras
 
             For i As Integer = 0 To inputArray.Count - 1
                 Dim item As JsonObject = inputArray(i).AsObject()
-                Dim tensor As Variable = models.Input(JsonHelper.GetShape(item, "shape"))
+                Dim tensor As Variable = models.Input(JsonHelper.GetShape(item, "shape"), dtype:=backend.parse(JsonHelper.GetString(item, "dtype", "float64")))
                 inputTensors(i) = tensor
                 env(JsonHelper.GetInt(item, "id")) = tensor
             Next
@@ -368,6 +369,7 @@ Namespace Keras
                 layer.Name = name
             End If
 
+            layer.DType = backend.parse(JsonHelper.GetString(config, "dtype", "float64"))
             layer.Trainable = JsonHelper.GetBool(config, "trainable", True)
             Return layer
         End Function
@@ -440,15 +442,16 @@ Namespace Keras
                 writer.Write(list.Length)
 
                 For Each item As KeyValuePair(Of String, Weight) In list
-                    Dim tensor As Tensor = item.Value.Data
+                    Dim shape As Integer() = item.Value.Shape
+                    Dim data As Double() = item.Value.ToDoubles()
                     writer.Write(item.Key)
-                    writer.Write(tensor.Rank)
+                    writer.Write(shape.Length)
 
-                    For Each size As Integer In tensor.Shape
+                    For Each size As Integer In shape
                         writer.Write(size)
                     Next
 
-                    For Each value As Double In tensor.Data
+                    For Each value As Double In data
                         writer.Write(value)
                     Next
                 Next
@@ -515,8 +518,7 @@ Namespace Keras
                         $"文件为 [{String.Join(", ", tensor.Shape)}]")
                 End If
 
-                Call Array.Copy(tensor.Data, item.Value.Data.Data, tensor.Length)
-                Call item.Value.Data.MarkHostModified()
+                Call item.Value.CopyFromDoubles(tensor.Data)
                 loaded += 1
             Next
 

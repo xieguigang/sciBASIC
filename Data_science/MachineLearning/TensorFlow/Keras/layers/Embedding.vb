@@ -87,7 +87,7 @@ Namespace Keras
             End Function
 
             Public Overrides Function [Call](x As Variable) As Variable
-                Dim looked As Variable = ops.embedding_lookup(_embeddings, x.Data.Data)
+                Dim looked As Variable = ops.embedding_lookup(_embeddings, x.ToDoubles())
                 Dim result(x.Rank) As Integer
 
                 For i As Integer = 0 To x.Rank - 1

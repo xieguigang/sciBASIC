@@ -139,7 +139,7 @@ Namespace Keras
                 Dim source As Variable = RecurrentUtil.AsTimeMajor(x)
                 Dim batch As Integer = source.Shape(0)
                 Dim steps As Integer = source.Shape(1)
-                Dim h As Variable = New Variable(Tensor.Zeros({batch, _units}))
+                Dim h As Variable = KerasBackend.Zeros({batch, _units}, x.DType)
                 Dim outputs As New List(Of Variable)()
 
                 For Each t As Integer In RecurrentUtil.StepOrder(steps, _goBackwards)
@@ -240,8 +240,8 @@ Namespace Keras
                 Dim source As Variable = RecurrentUtil.AsTimeMajor(x)
                 Dim batch As Integer = source.Shape(0)
                 Dim steps As Integer = source.Shape(1)
-                Dim h As Variable = New Variable(Tensor.Zeros({batch, _units}))
-                Dim c As Variable = New Variable(Tensor.Zeros({batch, _units}))
+                Dim h As Variable = KerasBackend.Zeros({batch, _units}, x.DType)
+                Dim c As Variable = KerasBackend.Zeros({batch, _units}, x.DType)
                 Dim outputs As New List(Of Variable)()
 
                 For Each t As Integer In RecurrentUtil.StepOrder(steps, _goBackwards)
@@ -350,7 +350,7 @@ Namespace Keras
                 Dim source As Variable = RecurrentUtil.AsTimeMajor(x)
                 Dim batch As Integer = source.Shape(0)
                 Dim steps As Integer = source.Shape(1)
-                Dim h As Variable = New Variable(Tensor.Zeros({batch, _units}))
+                Dim h As Variable = KerasBackend.Zeros({batch, _units}, x.DType)
                 Dim outputs As New List(Of Variable)()
 
                 For Each t As Integer In RecurrentUtil.StepOrder(steps, _goBackwards)

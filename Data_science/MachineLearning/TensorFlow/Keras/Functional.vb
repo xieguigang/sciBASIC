@@ -20,7 +20,9 @@ Namespace Keras
         ''' </summary>
         ''' <param name="shape">不含批次维的输入形状，例如 <c>{784}</c> 或 <c>{28, 28, 1}</c></param>
         ''' <param name="name">输入名（诊断用）</param>
-        Public Function Input(shape As Integer(), Optional name As String = Nothing) As Variable
+        ''' <param name="dtype">输入精度</param>
+        Public Function Input(shape As Integer(), Optional name As String = Nothing,
+                              Optional dtype As DType = DType.Float64) As Variable
             If shape Is Nothing OrElse shape.Length = 0 Then
                 Throw New ArgumentException("输入形状不能为空", NameOf(shape))
             End If
@@ -37,7 +39,7 @@ Namespace Keras
             Next
 
             Dim graph As FunctionGraph = GraphBuilding.Current()
-            Dim tensor As New Variable(full, symbolic:=True)
+            Dim tensor As New Variable(full, symbolic:=True, dtype:=dtype)
             tensor.Name = If(name, $"input_{graph.Nodes.Count}")
             Call GraphBuilding.Attach(tensor, graph)
 
@@ -91,6 +93,7 @@ Namespace Keras
 
             _inputs = CType(inputs.Clone(), Variable())
             _outputs = CType(outputs.Clone(), Variable())
+            Me.DType = _inputs(0).DType
             _nodes = graph.Nodes.ToArray()
 
             Dim nextId As Integer = 0
@@ -196,6 +199,7 @@ Namespace Keras
                 Dim item As New JsonObject()
                 item("id") = JsonValue.Create(_tensorIds(tensor))
                 JsonHelper.SetShape(item, "shape", CType(tensor.Shape.Skip(1).ToArray(), Integer()))
+                item("dtype") = JsonValue.Create(backend.name(tensor.DType))
                 Call inArray.Add(item)
             Next
 

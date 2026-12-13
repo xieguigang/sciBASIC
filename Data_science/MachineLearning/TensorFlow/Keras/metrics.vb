@@ -186,7 +186,7 @@ Namespace Keras
                 Throw New ArgumentException($"标签数 {labels.Length} 与预测行数 {rows} 不一致")
             End If
 
-            Dim predicted As Integer() = KerasBackend.ArgMaxLastAxis(yPred)
+            Dim predicted As Integer() = KerasBackend.ArgMaxLastAxis(yPred.Data, cols)
 
             For r As Integer = 0 To rows - 1
                 If predicted(r) = CInt(System.Math.Round(labels(r))) Then
@@ -228,8 +228,8 @@ Namespace Keras
         Public Overrides Sub UpdateState(yTrue As Tensor, yPred As Tensor)
             Dim cols As Integer = yPred.Shape(yPred.Rank - 1)
             Dim rows As Integer = yPred.Length \ cols
-            Dim expected As Integer() = KerasBackend.ArgMaxLastAxis(yTrue)
-            Dim predicted As Integer() = KerasBackend.ArgMaxLastAxis(yPred)
+            Dim expected As Integer() = KerasBackend.ArgMaxLastAxis(yTrue.Data, yTrue.Shape(yTrue.Rank - 1))
+            Dim predicted As Integer() = KerasBackend.ArgMaxLastAxis(yPred.Data, cols)
 
             For r As Integer = 0 To rows - 1
                 If expected(r) = predicted(r) Then

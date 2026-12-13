@@ -32,6 +32,19 @@ Namespace Keras
             End If
         End Sub
 
+        ''' <summary>用指定精度和一组层创建顺序模型。</summary>
+        ''' <param name="dtype">权重精度</param>
+        ''' <param name="layerList">层（按前向顺序）</param>
+        Public Sub New(dtype As DType, ParamArray layerList As layers.Layer())
+            Me.DType = dtype
+
+            If layerList IsNot Nothing Then
+                For Each item As layers.Layer In layerList
+                    Call Add(item)
+                Next
+            End If
+        End Sub
+
         ''' <summary>已添加的层。</summary>
         Public ReadOnly Property Layers As IReadOnlyList(Of layers.Layer)
             Get
@@ -46,6 +59,7 @@ Namespace Keras
             End If
 
             Dim key As String = MakeUniqueKey(layer.Name)
+            layer.DType = Me.DType
             Call _keys.Add(key)
             Call _layers.Add(layer)
             Call RegisterLayer(key, layer)

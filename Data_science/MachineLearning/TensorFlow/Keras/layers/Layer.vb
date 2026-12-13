@@ -120,6 +120,9 @@ Namespace Keras
             ''' <summary>是否参与训练（<c>False</c> 时权重不进入优化器）。</summary>
             Public Property Trainable As Boolean = True
 
+            ''' <summary>本层权重的元素类型。首次构建时会跟随输入张量的精度。</summary>
+            Public Property DType As DType = backend.floatx()
+
             ''' <summary>是否处于训练模式（影响 Dropout / BatchNorm）。</summary>
             Public Property IsTraining As Boolean = True
 
@@ -226,6 +229,27 @@ Namespace Keras
             Protected Function AddWeight(name As String, value As Tensor,
                                          Optional regularizer As regularizers.Regularizer = Nothing,
                                          Optional trainable As Boolean = True) As Weight
+                Dim weight As Weight
+
+                If Me.DType = DType.Float32 Then
+                    weight = New Weight(TensorF.FromDoubles(value.Data, value.Shape),
+                                        name, regularizer, trainable)
+                Else
+                    weight = New Weight(value, name, regularizer, trainable)
+                End If
+
+                Call _weights.Add(weight)
+                Return weight
+            End Function
+
+            ''' <summary>创建并注册一个单精度权重。</summary>
+            ''' <param name="name">权重名</param>
+            ''' <param name="value">初始数值</param>
+            ''' <param name="regularizer">正则化器</param>
+            ''' <param name="trainable">是否可训练</param>
+            Protected Function AddWeight(name As String, value As TensorF,
+                                         Optional regularizer As regularizers.Regularizer = Nothing,
+                                         Optional trainable As Boolean = True) As Weight
                 Dim weight As New Weight(value, name, regularizer, trainable)
                 Call _weights.Add(weight)
                 Return weight
@@ -318,6 +342,10 @@ Namespace Keras
                 Next
 
                 If Not _built Then
+                    If inputs(0).DType <> Me.DType Then
+                        Me.DType = inputs(0).DType
+                    End If
+
                     Call Build(inputs(0).Shape)
                     _built = True
                 End If
@@ -326,7 +354,7 @@ Namespace Keras
 
                 If inputs(0).IsSymbolic Then
                     Dim outShape As Integer() = ComputeOutputShape(inputs(0).Shape)
-                    Dim result As New Variable(outShape, symbolic:=True)
+                    Dim result As New Variable(outShape, symbolic:=True, dtype:=Me.DType)
                     result.Name = $"{Name}:out"
                     _outputShape = CType(outShape.Clone(), Integer())
 
@@ -410,6 +438,7 @@ Namespace Keras
                 Dim config As New JsonObject()
                 config("name") = JsonValue.Create(Name)
                 config("trainable") = JsonValue.Create(Trainable)
+                config("dtype") = JsonValue.Create(backend.name(Me.DType))
                 Return config
             End Function
 

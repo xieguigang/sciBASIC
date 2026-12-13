@@ -32,7 +32,11 @@ Namespace Keras
             Return New JsonObject()
         End Function
 
-        Protected Shared Function AsVariable(t As Tensor) As Variable
+        Protected Shared Function AsVariable(t As Tensor, Optional dtype As DType = DType.Float64) As Variable
+            If dtype = DType.Float32 Then
+                Return New Variable(TensorF.FromDoubles(t.Data, t.Shape), requiresGrad:=False)
+            End If
+
             Return New Variable(t, requiresGrad:=False)
         End Function
 
@@ -82,7 +86,7 @@ Namespace Keras
 
         Public Overrides Function [Call](yTrue As Tensor, yPred As Variable) As Variable
             Dim target As Tensor = AlignTarget(yTrue, yPred)
-            Dim diff As Variable = ops.subtract(yPred, AsVariable(target))
+            Dim diff As Variable = ops.subtract(yPred, AsVariable(target, yPred.DType))
             Return ops.mean(ops.square(diff))
         End Function
 
@@ -100,7 +104,7 @@ Namespace Keras
 
         Public Overrides Function [Call](yTrue As Tensor, yPred As Variable) As Variable
             Dim target As Tensor = AlignTarget(yTrue, yPred)
-            Dim diff As Variable = ops.subtract(yPred, AsVariable(target))
+            Dim diff As Variable = ops.subtract(yPred, AsVariable(target, yPred.DType))
             Return ops.mean(ops.abs(diff))
         End Function
 
@@ -126,7 +130,7 @@ Namespace Keras
 
         Public Overrides Function [Call](yTrue As Tensor, yPred As Variable) As Variable
             Dim target As Tensor = AlignTarget(yTrue, yPred)
-            Dim diff As Variable = ops.subtract(yPred, AsVariable(target))
+            Dim diff As Variable = ops.subtract(yPred, AsVariable(target, yPred.DType))
             Dim quadratic As Variable = ops.multiply(ops.square(diff), 0.5)
             Dim linear As Variable = ops.multiply(
                 ops.subtract(ops.abs(diff), _delta * 0.5), _delta)
@@ -165,13 +169,13 @@ Namespace Keras
             If _fromLogits Then
                 ' softplus(x) - x*y 等价于带 logits 的 BCE
                 Dim sp As Variable = ops.softplus(yPred)
-                Dim xy As Variable = ops.multiply(yPred, AsVariable(target))
+                Dim xy As Variable = ops.multiply(yPred, AsVariable(target, yPred.DType))
                 Return ops.mean(ops.subtract(sp, xy))
             Else
                 Dim p As Variable = ops.clip(yPred, 0.0000001, 0.9999999)
                 Dim oneMinusP As Variable = ops.subtract(1.0, p)
-                Dim left As Variable = ops.multiply(AsVariable(target), ops.log(p))
-                Dim right As Variable = ops.multiply(ops.subtract(1.0, AsVariable(target)), ops.log(oneMinusP))
+                Dim left As Variable = ops.multiply(AsVariable(target, yPred.DType), ops.log(p))
+                Dim right As Variable = ops.multiply(ops.subtract(1.0, AsVariable(target, yPred.DType)), ops.log(oneMinusP))
                 Return ops.negative(ops.mean(ops.add(left, right)))
             End If
         End Function
@@ -213,7 +217,7 @@ Namespace Keras
                 logp = ops.log(ops.clip(matrix, 0.0000001, 1.0))
             End If
 
-            Dim product As Variable = ops.multiply(AsVariable(target), logp)
+            Dim product As Variable = ops.multiply(AsVariable(target, yPred.DType), logp)
             Return ops.negative(ops.mean(ops.sum(product, -1, keepdims:=False)))
         End Function
 

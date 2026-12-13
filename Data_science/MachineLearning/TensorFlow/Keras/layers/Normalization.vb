@@ -135,7 +135,7 @@ Namespace Keras
                 If Me.IsTraining Then
                     mean = ops.mean(matrix, 0, keepdims:=True)
                     variance = ops.mean(ops.square(ops.subtract(matrix, mean)), 0, keepdims:=True)
-                    Call UpdateMovingStatistics(mean.Data.Data, variance.Data.Data)
+                    Call UpdateMovingStatistics(mean.ToDoubles(), variance.ToDoubles())
                 Else
                     mean = _movingMean
                     variance = _movingVariance
@@ -157,16 +157,18 @@ Namespace Keras
             End Function
 
             Private Sub UpdateMovingStatistics(batchMean As Double(), batchVariance As Double())
-                Dim momentums As Double() = _movingMean.Data.Data
-                Dim variances As Double() = _movingVariance.Data.Data
+                Dim momentums As Double() = _movingMean.ToDoubles()
+                Dim variances As Double() = _movingVariance.ToDoubles()
+                Dim updatedMean(momentums.Length - 1) As Double
+                Dim updatedVariance(variances.Length - 1) As Double
 
                 For i As Integer = 0 To momentums.Length - 1
-                    momentums(i) = _momentum * momentums(i) + (1.0 - _momentum) * batchMean(i)
-                    variances(i) = _momentum * variances(i) + (1.0 - _momentum) * batchVariance(i)
+                    updatedMean(i) = _momentum * momentums(i) + (1.0 - _momentum) * batchMean(i)
+                    updatedVariance(i) = _momentum * variances(i) + (1.0 - _momentum) * batchVariance(i)
                 Next
 
-                Call _movingMean.Data.MarkHostModified()
-                Call _movingVariance.Data.MarkHostModified()
+                Call _movingMean.CopyFromDoubles(updatedMean)
+                Call _movingVariance.CopyFromDoubles(updatedVariance)
             End Sub
 
             Public Overrides Function GetConfig() As JsonObject

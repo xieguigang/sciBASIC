@@ -261,7 +261,7 @@ Namespace Keras
 
                     Dim bx As Tensor = KerasBackend.TakeRows(trainX, indices)
                     Dim by As Tensor = KerasBackend.TakeRows(trainY, indices)
-                    Dim xVar As New Variable(bx)
+                    Dim xVar As Variable = KerasBackend.AsVariable(bx, Me.DType)
                     Dim weights As IReadOnlyList(Of Weight) = TrainableWeights
 
                     For Each weight As Weight In weights
@@ -285,10 +285,10 @@ Namespace Keras
                     Call _optimizer.ApplyGradients(weights)
 
                     For Each metric As metrics.Metric In _metrics
-                        Call metric.UpdateState(by, yPred.Data)
+                        Call metric.UpdateState(by, yPred.ToTensor())
                     Next
 
-                    lossSum += batchLoss.Data.Data(0) * count
+                    lossSum += batchLoss.ToDoubles()(0) * count
                     sampleCount += count
                     batch += 1
                     cursor += count
@@ -410,8 +410,8 @@ Namespace Keras
                         Next
 
                         Dim bx As Tensor = KerasBackend.TakeRows(x, indices)
-                        Dim yPred As Variable = Me.Invoke(New Variable(bx))
-                        Call parts.Add(yPred.Data)
+                        Dim yPred As Variable = Me.Invoke(KerasBackend.AsVariable(bx, Me.DType))
+                        Call parts.Add(yPred.ToTensor())
                         cursor += count
                     End While
 
@@ -469,14 +469,14 @@ Namespace Keras
 
                         Dim bx As Tensor = KerasBackend.TakeRows(x, indices)
                         Dim by As Tensor = KerasBackend.TakeRows(y, indices)
-                        Dim yPred As Variable = Me.Invoke(New Variable(bx))
+                        Dim yPred As Variable = Me.Invoke(KerasBackend.AsVariable(bx, Me.DType))
                         Dim batchLoss As Variable = _loss.[Call](by, yPred)
 
                         For Each metric As metrics.Metric In _metrics
-                            Call metric.UpdateState(by, yPred.Data)
+                            Call metric.UpdateState(by, yPred.ToTensor())
                         Next
 
-                        lossSum += batchLoss.Data.Data(0) * count
+                        lossSum += batchLoss.ToDoubles()(0) * count
                         sampleCount += count
                         cursor += count
                     End While
