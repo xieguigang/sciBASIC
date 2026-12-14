@@ -58,6 +58,7 @@ Imports System.Runtime.CompilerServices
 Imports Microsoft.VisualBasic.Language
 Imports Microsoft.VisualBasic.Linq
 Imports Microsoft.VisualBasic.My
+Imports Microsoft.VisualBasic.ComponentModel.DataSourceModel
 
 Public Module EnumHelpers
 
@@ -123,6 +124,10 @@ Public Module EnumHelpers
             .Item(enumType)
 
         Return enumValues
+    End Function
+
+    Public Function ParseEnum(Of T As Structure)(str As String) As T
+        Return EnumNamesAttribute.ParseEnum(Of T)(str)
     End Function
 
     ''' <summary>
