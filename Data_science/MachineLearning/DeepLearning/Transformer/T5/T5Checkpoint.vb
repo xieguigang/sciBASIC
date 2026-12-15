@@ -4,6 +4,7 @@
 ' /********************************************************************************/
 
 Imports System.IO
+Imports Microsoft.VisualBasic.ApplicationServices.Terminal.ProgressBar.Tqdm
 Imports Microsoft.VisualBasic.MachineLearning.TensorFlow
 
 Namespace Transformer.T5
@@ -41,21 +42,22 @@ Namespace Transformer.T5
         ''' <summary>
         ''' 把一个 HF 编码器 state dict 装入 <see cref="T5Model"/>（解码器保持为空）。
         ''' </summary>
-        Public Sub LoadEncoder(model As T5Model, weights As IDictionary(Of String, Tensor),
-                                      Optional strict As Boolean = True)
+        Public Sub LoadEncoder(model As T5Model, weights As IDictionary(Of String, Tensor), Optional strict As Boolean = True)
             If model Is Nothing Then Throw New ArgumentNullException(NameOf(model))
             If weights Is Nothing Then Throw New ArgumentNullException(NameOf(weights))
             If model.EncoderLayers.Count = 0 Then Throw New InvalidOperationException("模型没有编码器层")
 
-            Dim config = model.Config
+            Dim config As T5Config = model.Config
 
             Call copy(weights, "shared.weight", model.Embedding.Weights, strict)
 
             Dim biasName As String = "encoder.block.0.layer.0.SelfAttention.relative_attention_bias.weight"
-            Call copy(weights, biasName, model.EncoderBias.Table, strict)
 
-            For i As Integer = 0 To model.EncoderLayers.Count - 1
-                Dim layer = model.EncoderLayers(i)
+            Call copy(weights, biasName, model.EncoderBias.Table, strict)
+            Call "load T5 checkpoint model layers".info
+
+            For Each i As Integer In TqdmWrapper.Range(0, model.EncoderLayers.Count)
+                Dim layer As T5EncoderLayer = model.EncoderLayers(i)
                 Dim prefix As String = $"encoder.block.{i}.layer.0."
 
                 Call loadHeads(weights, prefix & "SelfAttention.q.weight", layer.SelfAttention.QueryWeights, config, strict)
