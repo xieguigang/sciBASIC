@@ -421,6 +421,7 @@ Public Module IOExtensions
         Return rawStream.FlushStream(savePath)
     End Function
 
+    <Extension>
     Public Function DirectoryTotalSize(dir As String) As Long
         Return FileIO.Directory.FromLocalFileSystem(dir).TotalSize
     End Function
