@@ -70,8 +70,9 @@ Namespace Bayesian
             Dim result(m - 1) As Double
 
             For i As Integer = 0 To m - 1
-                Dim max As Double = list.Select(Function(p) p(i)).Max()
-                Dim min As Double = list.Select(Function(p) p(i)).Min()
+                Dim offset As Integer = i
+                Dim max As Double = list.Select(Function(p) p(offset)).Max()
+                Dim min As Double = list.Select(Function(p) p(offset)).Min()
 
                 result(i) = max + If(max - min <= 0, 1.0, (max - min) * 0.1)
             Next

@@ -203,9 +203,9 @@ Namespace RandomForests
             'Number of classified Features
             Dim N_SNP = Integer.Parse(demoProperties("N_features"))
             'Name of training file; Load training file
-            Dim trnFile As FileStream '(demoProperties("training"))
+            Dim trnFile As FileStream = Nothing '(demoProperties("training"))
             'Name of testing file; Load testing file
-            Dim tstFile As FileStream '(demoProperties("testing"))
+            Dim tstFile As FileStream = Nothing '(demoProperties("testing"))
             'Number of Features randomly selected at each node
             Dim m = Double.Parse(demoProperties("mtry")) 'Percentage of Features randomly selected at each node
             'Max number of branches allowed

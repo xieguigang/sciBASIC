@@ -201,7 +201,8 @@ Namespace Symbolic
             Dim groups As New List(Of TermGroup)
 
             For Each t In terms
-                Dim c As Double, b As Expression
+                Dim c As Double
+                Dim b As Expression = Nothing
                 splitSumTerm(t, c, b)
 
                 Dim found As TermGroup = Nothing
@@ -245,7 +246,8 @@ Namespace Symbolic
 
         Private Sub splitSumTerm(term As Expression, ByRef coeff As Double, ByRef body As Expression)
             If TypeOf term Is UnaryExpression AndAlso DirectCast(term, UnaryExpression).operator = "-"c Then
-                Dim c As Double, b As Expression
+                Dim c As Double
+                Dim b As Expression = Nothing
                 SplitCoefficient(DirectCast(term, UnaryExpression).value, c, b)
                 coeff = -c
                 body = makeSimple(b)

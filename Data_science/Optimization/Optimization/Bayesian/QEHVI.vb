@@ -30,7 +30,8 @@ Namespace Bayesian
                 Dim models(ctx.Objective.Objectives - 1) As Surrogate.GaussianProcess
 
                 For m As Integer = 0 To models.Length - 1
-                    Dim target As Double() = observed.Select(Function(x) x.Objectives(m)).ToArray()
+                    Dim offset = m
+                    Dim target As Double() = observed.Select(Function(x) x.Objectives(offset)).ToArray()
                     Dim gp As New Surrogate.GaussianProcess()
 
                     Call gp.Fit(observed.Select(Function(x) x.Features).ToArray(), target)

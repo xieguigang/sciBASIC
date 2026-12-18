@@ -104,7 +104,8 @@ Namespace Symbolic
             Dim parts As New List(Of Expression)
 
             For Each t In terms
-                Dim c As Double, body As Expression
+                Dim c As Double
+                Dim body As Expression = Nothing
                 extractConst(t, c, body)
                 If c = 0.0 Then Continue For
 
@@ -491,7 +492,8 @@ Namespace Symbolic
 
         Private Sub extractConst(term As Expression, ByRef coeff As Double, ByRef body As Expression)
             If TypeOf term Is UnaryExpression AndAlso DirectCast(term, UnaryExpression).operator = "-"c Then
-                Dim c As Double, b As Expression
+                Dim c As Double
+                Dim b As Expression = Nothing
                 extractConst(DirectCast(term, UnaryExpression).value, c, b)
                 coeff = -c
                 body = b
