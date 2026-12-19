@@ -955,8 +955,8 @@ Namespace ND
                 outShapeList.Add(t.Shape(d))
             Next
 
-            For Each dim As Integer In indices.Shape
-                outShapeList.Add(dim)
+            For Each extent As Integer In indices.Shape
+                outShapeList.Add(extent)
             Next
 
             For d As Integer = a + 1 To rank - 1

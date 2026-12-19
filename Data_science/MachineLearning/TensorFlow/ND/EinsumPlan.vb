@@ -85,27 +85,27 @@ Namespace ND
 
                 For d As Integer = 0 To labels.Length - 1
                     Dim label As Integer = labels(d)
-                    Dim dim As Integer = shape(d)
+                    Dim extent As Integer = shape(d)
 
-                    If dim < 0 Then
-                        Throw New ArgumentException($"einsum 操作数 {i} 的第 {d} 维为负：{dim}")
+                    If extent < 0 Then
+                        Throw New ArgumentException($"einsum 操作数 {i} 的第 {d} 维为负：{extent}")
                     End If
 
                     Dim existing As Integer
 
                     If dims.TryGetValue(label, existing) Then
-                        If existing = dim Then
+                        If existing = extent Then
                             ' 一致
                         ElseIf existing = 1 Then
-                            dims(label) = dim
-                        ElseIf dim = 1 Then
+                            dims(label) = extent
+                        ElseIf extent = 1 Then
                             ' 保持 existing（广播）
                         Else
                             Throw New ArgumentException(
-                                $"einsum 标签 '{LabelName(label)}' 的维度不一致：{existing} vs {dim}")
+                                $"einsum 标签 '{LabelName(label)}' 的维度不一致：{existing} vs {extent}")
                         End If
                     Else
-                        dims(label) = dim
+                        dims(label) = extent
                     End If
                 Next
             Next

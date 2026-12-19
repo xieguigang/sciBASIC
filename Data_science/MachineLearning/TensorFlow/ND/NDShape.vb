@@ -111,20 +111,20 @@ Namespace ND
             Dim result(rank - 1) As Integer
 
             For i As Integer = 0 To rank - 1
-                Dim dim As Integer = 1
+                Dim extent As Integer = 1
 
                 For Each s As Integer() In list
                     Dim v As Integer = AxisAt(s, i, rank)
 
-                    If v <> dim AndAlso v <> 1 AndAlso dim <> 1 Then
+                    If v <> extent AndAlso v <> 1 AndAlso extent <> 1 Then
                         Throw New ArgumentException(
-                            $"张量形状 {ShapeText(s)} 无法参与广播：轴 {i} 上已有维度 {dim}，遇到 {v}")
+                            $"张量形状 {ShapeText(s)} 无法参与广播：轴 {i} 上已有维度 {extent}，遇到 {v}")
                     End If
 
-                    If v > dim Then dim = v
+                    If v > extent Then extent = v
                 Next
 
-                result(i) = dim
+                result(i) = extent
             Next
 
             Return result
