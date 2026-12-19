@@ -100,6 +100,43 @@ End Using
 - CRC32C 使用 Castagnoli 多项式 `0x82F63B78`，与 BZip2 的 IEEE CRC32 不同，`Crc32C` 公开了计算、掩码与反掩码方法；
 - 控制台测试位于 `test/`，运行后会在输出目录生成 `snappy-test-report.json`。
 
+## Zstandard 压缩
+
+Zstandard（RFC 8878）提供可调节窗口与压缩级别，兼顾压缩率与速度。本库通过纯托管移植提供标准 frame 格式，可与 zstd 生态互操作：
+
+```vbnet
+Imports Microsoft.VisualBasic.Data.IO.Zstd
+
+' 1) 一次性压缩 / 解压
+Dim packed As Byte() = Zstd.Compress(payload, level:=6)
+Dim original As Byte() = Zstd.Uncompress(packed)
+
+' 查询 frame 声明的未压缩大小（-1 表示未知）；判断魔数与缓冲区合法性
+Dim size As Long = Zstd.GetDecompressedSize(packed)
+Dim ok As Boolean = Zstd.IsValidCompressedBuffer(packed)
+
+' 2) 流式压缩与解压
+Using output As New MemoryStream()
+    Using compressor As New ZstdOutputStream(output, level:=6, leaveOpen:=True)
+        compressor.Write(payload, 0, payload.Length)
+    End Using
+
+    Using input As New MemoryStream(output.ToArray())
+        Using decompressor As New ZstdInputStream(input, leaveOpen:=True)
+            Using restored As New MemoryStream()
+                decompressor.CopyTo(restored)
+                ' restored.ToArray() 即原始 payload
+            End Using
+        End Using
+    End Using
+End Using
+```
+
+- 输出是标准 zstd frame，可与 `zstd` 命令行、python-zstandard 等实现互相解压；
+- 支持拼接的多个 frame 与可跳过分块（skippable frame）；
+- 底层为 `ZstdSharp.Port`（zstd v1.6.0 纯 C# 移植），无需加载任何原生动态库；
+- 压缩级别遵循 zstd 语义：负数偏速度，22 偏压缩率，默认 3。
+
 ## 实现要点
 
 - **为什么要把「格式」做成属性**：现实中的文件格式常常是「大小端混用 + 多种字符串编码」，把格式固定成方法名会导致 API 爆炸；做成属性后，一段读取代码可以适配多份 spec。
@@ -160,5 +197,5 @@ EMPTY_TUPLE / REDUCE          # 构造一个"未填充"的实例
 
 - Assembly：`Microsoft.VisualBasic.Data.BinaryData`
 - TargetFramework：`net10.0`
-- Tags：`scibasic;binary-data;binary-reader;endianness;bzip2;lzw;snappy;xdr;pickle;byte-buffer`
+- Tags：`scibasic;binary-data;binary-reader;endianness;bzip2;lzw;snappy;zstd;zstandard;xdr;pickle;byte-buffer`
 - 许可：GPL-3.0-or-later
