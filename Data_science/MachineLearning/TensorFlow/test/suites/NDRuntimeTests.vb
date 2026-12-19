@@ -319,6 +319,19 @@ Namespace suites
             Call AssertTrue("ops.cross shape [2,3]",
                             ND.NDShape.ShapeEquals(cr.Shape, New Integer() {2, 3}))
             Call AssertClose("ops.cross values", cr.Data, New Double() {0, -1, 0, 1, 0, 0})
+
+            ' ---- reshape / expand_dims / squeeze / broadcast_to ----
+            Dim rs As Tensor = ND.Ops.reshape(p, -1)
+            Call AssertTrue("ops.reshape -1 shape [6]",
+                            ND.NDShape.ShapeEquals(rs.Shape, New Integer() {6}))
+            Dim ed As Tensor = ND.Ops.expand_dims(p, 1)
+            Call AssertTrue("ops.expand_dims shape [2,1,3]",
+                            ND.NDShape.ShapeEquals(ed.Shape, New Integer() {2, 1, 3}))
+            Dim sq As Tensor = ND.Ops.squeeze(ed, 1)
+            Call AssertTrue("ops.squeeze restores [2,3]",
+                            ND.NDShape.ShapeEquals(sq.Shape, New Integer() {2, 3}))
+            Dim bt As Tensor = ND.Ops.broadcast_to(MakeTensor(New Double() {1, 2}, 1, 2), New Integer() {3, 2})
+            Call AssertClose("ops.broadcast_to values", bt.Data, New Double() {1, 2, 1, 2, 1, 2})
         End Sub
 
 #End Region
@@ -329,18 +342,15 @@ Namespace suites
             ' ---- softmax / log_softmax ----
             Dim x As Tensor = MakeTensor(New Double() {1, 2, 3, 1, 1, 1}, 2, 3)
             Dim sm As Tensor = ND.NN.softmax(x, -1)
-            Dim expSm(5) As Double
             Dim denom0 As Double = std.Exp(1) + std.Exp(2) + std.Exp(3)
-            expSm(0) = std.Exp(1) / denom0
-            expSm(1) = std.Exp(2) / denom0
-            expSm(2) = std.Exp(3) / denom0
-            expSm(3) = 1.0 / 3.0
-            expSm(4) = 1.0 / 3.0
-            expSm(5) = 1.0 / 3.0
+            Dim expSm As Double() = { _
+                std.Exp(1) / denom0, std.Exp(2) / denom0, std.Exp(3) / denom0,
+                1.0 / 3.0, 1.0 / 3.0, 1.0 / 3.0
+            }
             Call AssertClose("nn.softmax values", sm.Data, expSm)
 
             Dim lsm As Tensor = ND.NN.log_softmax(x, -1)
-            Dim expLsm As Double() = New Double(5) {}
+            Dim expLsm(5) As Double
 
             For i As Integer = 0 To 5
                 expLsm(i) = std.Log(expSm(i))
@@ -352,13 +362,13 @@ Namespace suites
             Dim lx As Tensor = MakeTensor(New Double() {1, 2, 3, 10, 10, 10}, 2, 3)
             Dim ln As Tensor = ND.NN.layer_norm(lx, -1, 1.0E-5, fastVariance:=False)
             Dim invStd As Double = 1.0 / std.Sqrt(2.0 / 3.0 + 1.0E-5)
-            Dim expLn As Double() = { -invStd, 0, invStd, 0, 0, 0 }
+            Dim expLn As Double() = {-invStd, 0.0, invStd, 0.0, 0.0, 0.0}
             Call AssertClose("nn.layer_norm values", ln.Data, expLn)
 
             Dim gamma As Tensor = MakeTensor(New Double() {2, 2, 2}, 3)
             Dim beta As Tensor = MakeTensor(New Double() {5, 5, 5}, 3)
             Dim lnAff As Tensor = ND.NN.layer_norm(lx, gamma, beta, -1)
-            Dim expLnAff As Double() = New Double(5) {}
+            Dim expLnAff(5) As Double
 
             For i As Integer = 0 To 5
                 expLnAff(i) = expLn(i) * 2.0 + 5.0
@@ -383,9 +393,7 @@ Namespace suites
             ' ---- activations ----
             Dim z As Tensor = MakeTensor(New Double() {0, 1}, 2)
             Dim sw As Tensor = ND.NN.swish(z)
-            Dim expSw(1) As Double
-            expSw(0) = 0.0
-            expSw(1) = 1.0 / (1.0 + std.Exp(-1.0))
+            Dim expSw As Double() = {0.0, 1.0 / (1.0 + std.Exp(-1.0))}
             Call AssertClose("nn.swish values", sw.Data, expSw)
 
             Dim ge As Tensor = ND.NN.gelu(z)
@@ -394,12 +402,946 @@ Namespace suites
 
             Dim gluIn As Tensor = MakeTensor(New Double() {0, 0, 2, 3}, 2, 2)
             Dim gluOut As Tensor = ND.NN.glu(gluIn, 0)
-            Dim expGlu(1) As Double
-            expGlu(0) = 0.5 * 2.0
-            expGlu(1) = 0.5 * 3.0
-            Call AssertClose("nn.glu values", gluOut.Data, expGlu)
+            Call AssertClose("nn.glu values", gluOut.Data, New Double() {1.0, 1.5})
 
-            Dim swi In As Object = Nothing
+            Dim swigluOut As Tensor = ND.NN.swiglu(gluIn, 0)
+            Dim sig0 As Double = 1.0 / (1.0 + std.Exp(0.0))
+            Call AssertClose("nn.swiglu values", swigluOut.Data, New Double() {0.0, 0.0}, 1.0E-12)
+            ' 用非零的 a 再验证一次
+            Dim swi2 As Tensor = MakeTensor(New Double() {1.0, 1.0, 2.0, 3.0}, 2, 2)
+            Dim swiOut As Tensor = ND.NN.swiglu(swi2, 0)
+            Dim swish1 As Double = 1.0 / (1.0 + std.Exp(-1.0))
+            Call AssertClose("nn.swiglu non-zero a", swiOut.Data, New Double() {2.0 * swish1, 3.0 * swish1})
+
+            ' ---- one_hot ----
+            Dim idx As Tensor = MakeTensor(New Double() {0, 2, 5}, 3)
+            Dim oh As Tensor = ND.NN.one_hot(idx, 3, -1)
+            Call AssertTrue("nn.one_hot shape [3,3]",
+                            ND.NDShape.ShapeEquals(oh.Shape, New Integer() {3, 3}))
+            Call AssertClose("nn.one_hot values", oh.Data,
+                             New Double() {1, 0, 0, 0, 0, 1, 0, 0, 0})
+
+            Dim oh0 As Tensor = ND.NN.one_hot(MakeTensor(New Double() {0, 2}, 2), 3, 0)
+            Call AssertTrue("nn.one_hot axis=0 shape [3,2]",
+                            ND.NDShape.ShapeEquals(oh0.Shape, New Integer() {3, 2}))
+            Call AssertClose("nn.one_hot axis=0 values", oh0.Data,
+                             New Double() {1, 0, 0, 0, 0, 1})
+
+            ' ---- masked_mean ----
+            Dim mask As Tensor = MakeTensor(New Double() {1, 0, 1}, 1, 3)
+            Dim val As Tensor = MakeTensor(New Double() {1, 2, 3, 4, 5, 6}, 2, 3)
+            Dim mm As Tensor = ND.NN.masked_mean(mask, val, New Integer() {1}, keepdims:=False)
+            Call AssertClose("nn.masked_mean values", mm.Data, New Double() {2, 5})
+        End Sub
+
+#End Region
+
+#Region "Double Einsum"
+
+        Private Sub TestEinsumDouble()
+            ' ---- ikc,jkc->ijc (TriangleMultiplication outgoing) ----
+            Dim I As Integer = 2, J As Integer = 2, K As Integer = 3, Cn As Integer = 2
+            Dim dataA((I * K * Cn) - 1) As Double
+            Dim dataB((J * K * Cn) - 1) As Double
+
+            For i As Integer = 0 To I - 1
+                For k As Integer = 0 To K - 1
+                    For c As Integer = 0 To Cn - 1
+                        dataA((i * K + k) * Cn + c) = 1.0 + i * 2.0 + k * 0.5 + c * 0.25
+                    Next
+                Next
+            Next
+
+            For j As Integer = 0 To J - 1
+                For k As Integer = 0 To K - 1
+                    For c As Integer = 0 To Cn - 1
+                        dataB((j * K + k) * Cn + c) = 0.5 + j * 1.5 + k * 0.3 + c * 0.4
+                    Next
+                Next
+            Next
+
+            Dim A As Tensor = MakeTensor(dataA, I, K, Cn)
+            Dim B As Tensor = MakeTensor(dataB, J, K, Cn)
+            Dim r As Tensor = ND.Einsum.einsum("ikc,jkc->ijc", A, B)
+            Call AssertTrue("einsum ikc,jkc->ijc shape [I,J,C]",
+                            ND.NDShape.ShapeEquals(r.Shape, New Integer() {I, J, Cn}))
+            Dim exp((I * J * Cn) - 1) As Double
+
+            For i As Integer = 0 To I - 1
+                For j As Integer = 0 To J - 1
+                    For c As Integer = 0 To Cn - 1
+                        Dim s As Double = 0.0
+
+                        For k As Integer = 0 To K - 1
+                            s += dataA((i * K + k) * Cn + c) * dataB((j * K + k) * Cn + c)
+                        Next
+
+                        exp((i * J + j) * Cn + c) = s
+                    Next
+                Next
+            Next
+
+            Call AssertClose("einsum ikc,jkc->ijc values", r.Data, exp)
+
+            ' ---- kjc,kic->ijc (TriangleMultiplication incoming) ----
+            Dim dataKJ((K * J * Cn) - 1) As Double
+            Dim dataKI((K * I * Cn) - 1) As Double
+
+            For k As Integer = 0 To K - 1
+                For j As Integer = 0 To J - 1
+                    For c As Integer = 0 To Cn - 1
+                        dataKJ((k * J + j) * Cn + c) = 1.0 + k * 0.7 + j * 1.3 + c * 0.2
+                    Next
+                Next
+            Next
+
+            For k As Integer = 0 To K - 1
+                For i As Integer = 0 To I - 1
+                    For c As Integer = 0 To Cn - 1
+                        dataKI((k * I + i) * Cn + c) = 0.3 + k * 0.9 + i * 1.1 + c * 0.5
+                    Next
+                Next
+            Next
+
+            Dim r2 As Tensor = ND.Einsum.einsum("kjc,kic->ijc", MakeTensor(dataKJ, K, J, Cn), MakeTensor(dataKI, K, I, Cn))
+            Dim exp2((I * J * Cn) - 1) As Double
+
+            For i As Integer = 0 To I - 1
+                For j As Integer = 0 To J - 1
+                    For c As Integer = 0 To Cn - 1
+                        Dim s As Double = 0.0
+
+                        For k As Integer = 0 To K - 1
+                            s += dataKJ((k * J + j) * Cn + c) * dataKI((k * I + i) * Cn + c)
+                        Next
+
+                        exp2((i * J + j) * Cn + c) = s
+                    Next
+                Next
+            Next
+
+            Call AssertClose("einsum kjc,kic->ijc values", r2.Data, exp2)
+
+            ' ---- ...qhc,...khc->...hqk (diffusion attention logits，含省略号广播) ----
+            TestAttentionLogitsDouble()
+
+            ' ---- ...hqk,...khc->...qhc (diffusion attention 加权和) ----
+            TestAttentionOutputDouble()
+
+            ' ---- hqk,bkhc->bqhc (MSAAttention 输出投影) ----
+            TestMsaValueProjectionDouble()
+
+            ' ---- abc,ade,cef->bdf (OuterProductMean) ----
+            TestOuterProductMeanDouble()
+
+            ' ---- abc,adc->bdc (OuterProductMean norm) ----
+            Dim normA As Tensor = MakeTensor(New Double() {1, 0, 1, 1, 2, 3, 0, 1}, 2, 2, 2)
+            Dim normB As Tensor = MakeTensor(New Double() {1, 2, 0, 3, 4, 5, 1, 1, 2, 2, 3, 4}, 2, 3, 2)
+            Dim rNorm As Tensor = ND.Einsum.einsum("abc,adc->bdc", normA, normB)
+            Call AssertTrue("einsum abc,adc->bdc shape [2,3,2]",
+                            ND.NDShape.ShapeEquals(rNorm.Shape, New Integer() {2, 3, 2}))
+            Dim expNorm(11) As Double
+
+            For b As Integer = 0 To 1
+                For d As Integer = 0 To 2
+                    For c As Integer = 0 To 1
+                        Dim s As Double = 0.0
+
+                        For a As Integer = 0 To 1
+                            s += normA((a * 2 + b) * 2 + c) * normB((a * 3 + d) * 2 + c)
+                        Next
+
+                        expNorm((b * 3 + d) * 2 + c) = s
+                    Next
+                Next
+            Next
+
+            Call AssertClose("einsum abc,adc->bdc values", rNorm.Data, expNorm)
+
+            ' ---- ij,j->i ----
+            Dim mat As Tensor = MakeTensor(New Double() {1, 2, 3, 4, 5, 6}, 2, 3)
+            Dim vec As Tensor = MakeTensor(New Double() {10, 20, 30}, 3)
+            Call AssertClose("einsum ij,j->i", ND.Einsum.einsum("ij,j->i", mat, vec).Data,
+                             New Double() {140, 320})
+
+            ' ---- ij->ji ----
+            Call AssertClose("einsum ij->ji", ND.Einsum.einsum("ij->ji", mat).Data,
+                             New Double() {1, 4, 2, 5, 3, 6})
+
+            ' ---- 隐式输出 ij,jk ----
+            Dim mat2 As Tensor = MakeTensor(New Double() {1, 2, 3, 4, 5, 6}, 3, 2)
+            Dim imp As Tensor = ND.Einsum.einsum("ij,jk", mat, mat2)
+            Call AssertTrue("einsum implicit output shape [2,2]",
+                            ND.NDShape.ShapeEquals(imp.Shape, New Integer() {2, 2}))
+            Call AssertClose("einsum implicit output values", imp.Data,
+                             New Double() {22, 28, 49, 64})
+
+            ' ---- ij,ij->i (按批量求内积) ----
+            Dim rDot As Tensor = ND.Einsum.einsum("ij,ij->i", mat, mat)
+            Call AssertClose("einsum ij,ij->i values", rDot.Data, New Double() {14, 77})
+
+            ' ---- 省略号广播：A[1,2,3] × B[4,3,5] ----
+            TestEllipsisBroadcastDouble()
+        End Sub
+
+        Private Sub TestAttentionLogitsDouble()
+            Dim Bn As Integer = 2, Qn As Integer = 2, Hn As Integer = 2, Dn As Integer = 2, Kn As Integer = 3
+            Dim qData((Bn * Qn * Hn * Dn) - 1) As Double
+            Dim kData((Bn * Kn * Hn * Dn) - 1) As Double
+
+            For b As Integer = 0 To Bn - 1
+                For q As Integer = 0 To Qn - 1
+                    For h As Integer = 0 To Hn - 1
+                        For d As Integer = 0 To Dn - 1
+                            qData((((b * Qn + q) * Hn + h) * Dn) + d) = 0.5 + b * 0.3 + q * 0.7 + h * 0.2 + d * 1.1
+                        Next
+                    Next
+                Next
+            Next
+
+            For b As Integer = 0 To Bn - 1
+                For k As Integer = 0 To Kn - 1
+                    For h As Integer = 0 To Hn - 1
+                        For d As Integer = 0 To Dn - 1
+                            kData((((b * Kn + k) * Hn + h) * Dn) + d) = 0.4 + b * 0.6 + k * 0.5 + h * 0.9 + d * 0.8
+                        Next
+                    Next
+                Next
+            Next
+
+            Dim q As Tensor = MakeTensor(qData, Bn, Qn, Hn, Dn)
+            Dim k As Tensor = MakeTensor(kData, Bn, Kn, Hn, Dn)
+            Dim logits As Tensor = ND.Einsum.einsum("...qhc,...khc->...hqk", q, k)
+            Call AssertTrue("einsum ...qhc,...khc->...hqk shape",
+                            ND.NDShape.ShapeEquals(logits.Shape, New Integer() {Bn, Hn, Qn, Kn}))
+            Dim exp((Bn * Hn * Qn * Kn) - 1) As Double
+
+            For b As Integer = 0 To Bn - 1
+                For h As Integer = 0 To Hn - 1
+                    For qIdx As Integer = 0 To Qn - 1
+                        For kIdx As Integer = 0 To Kn - 1
+                            Dim s As Double = 0.0
+
+                            For d As Integer = 0 To Dn - 1
+                                Dim qv As Double = qData((((b * Qn + qIdx) * Hn + h) * Dn) + d)
+                                Dim kv As Double = kData((((b * Kn + kIdx) * Hn + h) * Dn) + d)
+                                s += qv * kv
+                            Next
+
+                            exp((((b * Hn + h) * Qn + qIdx) * Kn) + kIdx) = s
+                        Next
+                    Next
+                Next
+            Next
+
+            Call AssertClose("einsum ...qhc,...khc->...hqk values", logits.Data, exp)
+        End Sub
+
+        Private Sub TestAttentionOutputDouble()
+            Dim Bn As Integer = 2, Hn As Integer = 2, Qn As Integer = 2, Kn As Integer = 3, Cn As Integer = 2
+            Dim wData((Bn * Hn * Qn * Kn) - 1) As Double
+            Dim vData((Bn * Kn * Hn * Cn) - 1) As Double
+
+            For i As Integer = 0 To wData.Length - 1
+                wData(i) = 0.1 + i * 0.05
+            Next
+
+            For i As Integer = 0 To vData.Length - 1
+                vData(i) = 0.2 + i * 0.03
+            Next
+
+            Dim weights As Tensor = MakeTensor(wData, Bn, Hn, Qn, Kn)
+            Dim v As Tensor = MakeTensor(vData, Bn, Kn, Hn, Cn)
+            Dim out As Tensor = ND.Einsum.einsum("...hqk,...khc->...qhc", weights, v)
+            Call AssertTrue("einsum ...hqk,...khc->...qhc shape",
+                            ND.NDShape.ShapeEquals(out.Shape, New Integer() {Bn, Qn, Hn, Cn}))
+            Dim exp((Bn * Qn * Hn * Cn) - 1) As Double
+
+            For b As Integer = 0 To Bn - 1
+                For q As Integer = 0 To Qn - 1
+                    For h As Integer = 0 To Hn - 1
+                        For c As Integer = 0 To Cn - 1
+                            Dim s As Double = 0.0
+
+                            For k As Integer = 0 To Kn - 1
+                                s += wData((((b * Hn + h) * Qn + q) * Kn) + k) * vData((((b * Kn + k) * Hn + h) * Cn) + c)
+                            Next
+
+                            exp((((b * Qn + q) * Hn + h) * Cn) + c) = s
+                        Next
+                    Next
+                Next
+            Next
+
+            Call AssertClose("einsum ...hqk,...khc->...qhc values", out.Data, exp)
+        End Sub
+
+        Private Sub TestMsaValueProjectionDouble()
+            Dim Hn As Integer = 2, Qn As Integer = 2, Kn As Integer = 3, Bn As Integer = 2, Cn As Integer = 2
+            Dim aData((Hn * Qn * Kn) - 1) As Double
+            Dim bData((Bn * Kn * Hn * Cn) - 1) As Double
+
+            For i As Integer = 0 To aData.Length - 1
+                aData(i) = 0.3 + i * 0.07
+            Next
+
+            For i As Integer = 0 To bData.Length - 1
+                bData(i) = 0.5 + i * 0.02
+            Next
+
+            Dim A As Tensor = MakeTensor(aData, Hn, Qn, Kn)
+            Dim B As Tensor = MakeTensor(bData, Bn, Kn, Hn, Cn)
+            Dim out As Tensor = ND.Einsum.einsum("hqk,bkhc->bqhc", A, B)
+            Call AssertTrue("einsum hqk,bkhc->bqhc shape",
+                            ND.NDShape.ShapeEquals(out.Shape, New Integer() {Bn, Qn, Hn, Cn}))
+            Dim exp((Bn * Qn * Hn * Cn) - 1) As Double
+
+            For b As Integer = 0 To Bn - 1
+                For q As Integer = 0 To Qn - 1
+                    For h As Integer = 0 To Hn - 1
+                        For c As Integer = 0 To Cn - 1
+                            Dim s As Double = 0.0
+
+                            For k As Integer = 0 To Kn - 1
+                                Dim av As Double = aData((h * Qn + q) * Kn + k)
+                                Dim bv As Double = bData((((b * Kn + k) * Hn + h) * Cn) + c)
+                                s += av * bv
+                            Next
+
+                            exp((((b * Qn + q) * Hn + h) * Cn) + c) = s
+                        Next
+                    Next
+                Next
+            Next
+
+            Call AssertClose("einsum hqk,bkhc->bqhc values", out.Data, exp)
+        End Sub
+
+        Private Sub TestOuterProductMeanDouble()
+            Dim An As Integer = 2, Bn As Integer = 2, Cn As Integer = 2
+            Dim Dn As Integer = 3, En As Integer = 2, Fn As Integer = 3
+            Dim aData((An * Bn * Cn) - 1) As Double
+            Dim bData((An * Dn * En) - 1) As Double
+            Dim cData((Cn * En * Fn) - 1) As Double
+
+            For i As Integer = 0 To aData.Length - 1
+                aData(i) = 0.2 + i * 0.05
+            Next
+
+            For i As Integer = 0 To bData.Length - 1
+                bData(i) = 0.3 + i * 0.04
+            Next
+
+            For i As Integer = 0 To cData.Length - 1
+                cData(i) = 0.1 + i * 0.03
+            Next
+
+            Dim A As Tensor = MakeTensor(aData, An, Bn, Cn)
+            Dim B As Tensor = MakeTensor(bData, An, Dn, En)
+            Dim C As Tensor = MakeTensor(cData, Cn, En, Fn)
+            Dim out As Tensor = ND.Einsum.einsum("abc,ade,cef->bdf", A, B, C)
+            Call AssertTrue("einsum abc,ade,cef->bdf shape",
+                            ND.NDShape.ShapeEquals(out.Shape, New Integer() {Bn, Dn, Fn}))
+            Dim exp((Bn * Dn * Fn) - 1) As Double
+
+            For b As Integer = 0 To Bn - 1
+                For d As Integer = 0 To Dn - 1
+                    For f As Integer = 0 To Fn - 1
+                        Dim s As Double = 0.0
+
+                        For a As Integer = 0 To An - 1
+                            For c As Integer = 0 To Cn - 1
+                                For e As Integer = 0 To En - 1
+                                    Dim av As Double = aData((a * Bn + b) * Cn + c)
+                                    Dim bv As Double = bData((a * Dn + d) * En + e)
+                                    Dim cv As Double = cData((c * En + e) * Fn + f)
+                                    s += av * bv * cv
+                                Next
+                            Next
+                        Next
+
+                        exp((b * Dn + d) * Fn + f) = s
+                    Next
+                Next
+            Next
+
+            Call AssertClose("einsum abc,ade,cef->bdf values", out.Data, exp)
+        End Sub
+
+        Private Sub TestEllipsisBroadcastDouble()
+            Dim aData As Double() = {1, 2, 3, 4, 5, 6}   ' [1, 2, 3]
+            Dim bData(4 * 3 * 5 - 1) As Double
+
+            For i As Integer = 0 To bData.Length - 1
+                bData(i) = 0.5 + i * 0.1
+            Next
+
+            Dim A As Tensor = MakeTensor(aData, 1, 2, 3)
+            Dim B As Tensor = MakeTensor(bData, 4, 3, 5)
+            Dim out As Tensor = ND.Einsum.einsum("...ij,...jk->...ik", A, B)
+            Call AssertTrue("einsum ellipsis broadcast shape [4,2,5]",
+                            ND.NDShape.ShapeEquals(out.Shape, New Integer() {4, 2, 5}))
+            Dim exp((4 * 2 * 5) - 1) As Double
+
+            For b As Integer = 0 To 3
+                For i As Integer = 0 To 1
+                    For k As Integer = 0 To 4
+                        Dim s As Double = 0.0
+
+                        For j As Integer = 0 To 2
+                            Dim av As Double = aData[(0 * 2 + i) * 3 + j]
+                            Dim bv As Double = bData[(b * 3 + j) * 5 + k]
+                            s += av * bv
+                        Next
+
+                        exp[(b * 2 + i) * 5 + k] = s
+                    Next
+                Next
+            Next
+
+            Call AssertClose("einsum ellipsis broadcast values", out.Data, exp)
+        End Sub
+
+#End Region
+
+#Region "Single 算子"
+
+        Private Sub TestOpsSingle()
+            ' ---- transpose / swapaxes ----
+            Dim t3 As TensorF = MakeTensorF(SeqData(24), 2, 3, 4)
+            Dim tr As TensorF = ND.OpsF.transpose(t3, New Integer() {1, 0, 2})
+            Call AssertTrue("opsf.transpose shape [3,2,4]",
+                            ND.NDShape.ShapeEquals(tr.Shape, New Integer() {3, 2, 4}))
+            Dim expT(23) As Double
+
+            For j As Integer = 0 To 2
+                For i As Integer = 0 To 1
+                    For k As Integer = 0 To 3
+                        expT(j * 8 + i * 4 + k) = CDbl(t3.Data((i * 3 + j) * 4 + k))
+                    Next
+                Next
+            Next
+
+            Dim trD(tr.Length - 1) As Double
+
+            For i As Integer = 0 To tr.Length - 1
+                trD(i) = CDbl(tr.Data(i))
+            Next
+
+            Call AssertClose("opsf.transpose values", trD, expT, TolF)
+
+            Dim m As TensorF = MakeTensorF(SeqData(6), 2, 3)
+            Dim mt As TensorF = ND.OpsF.swapaxes(m, 0, 1)
+            Call AssertTrue("opsf.swapaxes shape [3,2]",
+                            ND.NDShape.ShapeEquals(mt.Shape, New Integer() {3, 2}))
+
+            ' ---- broadcast add / where ----
+            Dim a As TensorF = MakeTensorF(SeqData(8), 2, 1, 4)
+            Dim b As TensorF = MakeTensorF(New Double() {10, 20, 30}, 3, 1)
+            Dim c As TensorF = ND.OpsF.add(a, b)
+            Dim expC(23) As Double
+
+            For x As Integer = 0 To 1
+                For i As Integer = 0 To 2
+                    For k As Integer = 0 To 3
+                        expC(x * 12 + i * 4 + k) = a.Data(x * 4 + k) + b.Data(i)
+                    Next
+                Next
+            Next
+
+            Dim cD(23) As Double
+
+            For i As Integer = 0 To 23
+                cD(i) = CDbl(c.Data(i))
+            Next
+
+            Call AssertClose("opsf.add broadcast values", cD, expC, TolF)
+
+            Dim cond As TensorF = MakeTensorF(New Double() {1, 0}, 2, 1)
+            Dim w As TensorF = ND.OpsF.where(cond, MakeTensorF(New Double() {5, 6, 7}, 3),
+                                             MakeTensorF(New Double() {-1, -2, -3}, 3))
+            Dim wD(5) As Double
+
+            For i As Integer = 0 To 5
+                wD(i) = CDbl(w.Data(i))
+            Next
+
+            Call AssertClose("opsf.where broadcast", wD, New Double() {5, 6, 7, -1, -2, -3}, TolF)
+
+            ' ---- tile / pad / split / concat ----
+            Dim ti As TensorF = MakeTensorF(New Double() {1, 2, 3, 4}, 2, 2)
+            Dim tiled As TensorF = ND.OpsF.tile(ti, New Integer() {2, 3})
+            Call AssertTrue("opsf.tile shape [4,6]",
+                            ND.NDShape.ShapeEquals(tiled.Shape, New Integer() {4, 6}))
+
+            Dim p As TensorF = MakeTensorF(SeqData(6), 2, 3)
+            Dim padded As TensorF = ND.OpsF.pad(p, New Integer() {1, 0}, New Integer() {0, 2}, CSng(-1.0))
+            Dim expPad As Double() = { _
+                -1, -1, -1, -1, -1,
+                0, 1, 2, -1, -1,
+                3, 4, 5, -1, -1
+            }
+            Dim padD(14) As Double
+
+            For i As Integer = 0 To 14
+                padD(i) = CDbl(padded.Data(i))
+            Next
+
+            Call AssertClose("opsf.pad values", padD, expPad, TolF)
+
+            Dim parts As TensorF() = ND.OpsF.split(p, 3, 1)
+            Call AssertTrue("opsf.split count", parts.Length = 3)
+            Dim merged As TensorF = ND.OpsF.concatenate(parts, 1)
+            Dim mergedD(5) As Double
+
+            For i As Integer = 0 To 5
+                mergedD(i) = CDbl(merged.Data(i))
+            Next
+
+            Call AssertClose("opsf.concatenate round-trip", mergedD, SeqData(6), TolF)
+
+            ' ---- take / take_along_axis / scatter ----
+            Dim taken As TensorF = ND.OpsF.take(p, New Integer() {2, 0}, 1)
+            Dim takenD(3) As Double
+
+            For i As Integer = 0 To 3
+                takenD(i) = CDbl(taken.Data(i))
+            Next
+
+            Call AssertClose("opsf.take axis=1", takenD, New Double() {2, 0, 5, 3}, TolF)
+
+            Dim idx As TensorF = MakeTensorF(New Double() {2, 1, 0, 0, 2, 1}, 2, 3)
+            Dim tal As TensorF = ND.OpsF.take_along_axis(p, idx, 1)
+            Dim talD(5) As Double
+
+            For i As Integer = 0 To 5
+                talD(i) = CDbl(tal.Data(i))
+            Next
+
+            Call AssertClose("opsf.take_along_axis", talD, New Double() {2, 1, 0, 3, 5, 4}, TolF)
+
+            Dim zeros As TensorF = TensorF.Zeros(New Integer() {3, 4})
+            Dim scattered As TensorF = ND.OpsF.scatter_set2d(zeros, New Integer() {0, 2}, New Integer() {1, 3}, 1.0F)
+            Call AssertTrue("opsf.scatter_set2d value", scattered.Data(1) = 1.0F AndAlso scattered.Data(11) = 1.0F)
+            Call AssertTrue("opsf.scatter_set2d leaves input unchanged", zeros.Data(1) = 0.0F)
+
+            ' ---- reductions ----
+            Dim r3 As TensorF = MakeTensorF(SeqData(24), 2, 3, 4)
+            Dim sLast As TensorF = ND.OpsF.sum(r3, -1)
+            Dim expSum(5) As Double
+
+            For x As Integer = 0 To 1
+                For y As Integer = 0 To 2
+                    expSum(x * 3 + y) = x * 48 + y * 16 + 6
+                Next
+            Next
+
+            Dim sD(5) As Double
+
+            For i As Integer = 0 To 5
+                sD(i) = CDbl(sLast.Data(i))
+            Next
+
+            Call AssertClose("opsf.sum axis=-1 values", sD, expSum, TolF)
+
+            Dim mean0 As TensorF = ND.OpsF.mean(r3, 0)
+            Dim expMean(11) As Double
+
+            For y As Integer = 0 To 2
+                For k As Integer = 0 To 3
+                    expMean(y * 4 + k) = 6.0 + y * 4 + k
+                Next
+            Next
+
+            Dim mD(11) As Double
+
+            For i As Integer = 0 To 11
+                mD(i) = CDbl(mean0.Data(i))
+            Next
+
+            Call AssertClose("opsf.mean axis=0 values", mD, expMean, TolF)
+
+            Dim argM As TensorF = ND.OpsF.argmax(r3, 2)
+            Dim isThree As Boolean = True
+
+            For i As Integer = 0 To 5
+                If argM.Data(i) <> 3.0F Then isThree = False
+            Next
+
+            Call AssertTrue("opsf.argmax axis=2 values", isThree)
+
+            Dim small As TensorF = MakeTensorF(New Double() {1, 2, 3, 4, 5, 6}, 2, 3)
+            Dim cum As TensorF = ND.OpsF.cumsum(small, 1)
+            Dim cumD(5) As Double
+
+            For i As Integer = 0 To 5
+                cumD(i) = CDbl(cum.Data(i))
+            Next
+
+            Call AssertClose("opsf.cumsum axis=1", cumD, New Double() {0, 1, 3, 3, 7, 12}, TolF)
+
+            Dim vv As TensorF = MakeTensorF(New Double() {3, 1, 2}, 3)
+            Dim args As TensorF = ND.OpsF.argsort(vv, 0)
+            Call AssertClose("opsf.argsort",
+                             New Double() {CDbl(args.Data(0)), CDbl(args.Data(1)), CDbl(args.Data(2))},
+                             New Double() {1, 2, 0}, TolF)
+
+            Dim ca As TensorF = MakeTensorF(New Double() {1, 0, 0, 0, 1, 0}, 2, 3)
+            Dim cb As TensorF = MakeTensorF(New Double() {0, 0, 1}, 3)
+            Dim cr As TensorF = ND.OpsF.cross(ca, cb)
+            Dim crD(5) As Double
+
+            For i As Integer = 0 To 5
+                crD(i) = CDbl(cr.Data(i))
+            Next
+
+            Call AssertClose("opsf.cross values", crD, New Double() {0, -1, 0, 1, 0, 0}, TolF)
+
+            ' ---- reshape / expand / broadcast_to ----
+            Dim rs As TensorF = ND.OpsF.reshape(p, -1)
+            Call AssertTrue("opsf.reshape -1 shape [6]",
+                            ND.NDShape.ShapeEquals(rs.Shape, New Integer() {6}))
+            Dim bt As TensorF = ND.OpsF.broadcast_to(MakeTensorF(New Double() {1, 2}, 1, 2), New Integer() {3, 2})
+            Dim btD(5) As Double
+
+            For i As Integer = 0 To 5
+                btD(i) = CDbl(bt.Data(i))
+            Next
+
+            Call AssertClose("opsf.broadcast_to values", btD, New Double() {1, 2, 1, 2, 1, 2}, TolF)
+        End Sub
+
+#End Region
+
+#Region "Single NN"
+
+        Private Sub TestNNSingle()
+            Dim x As TensorF = MakeTensorF(New Double() {1, 2, 3, 1, 1, 1}, 2, 3)
+            Dim sm As TensorF = ND.NNF.softmax(x, -1)
+            Dim denom0 As Double = std.Exp(1) + std.Exp(2) + std.Exp(3)
+            Dim expSm As Double() = { _
+                std.Exp(1) / denom0, std.Exp(2) / denom0, std.Exp(3) / denom0,
+                1.0 / 3.0, 1.0 / 3.0, 1.0 / 3.0
+            }
+            Dim smD(5) As Double
+
+            For i As Integer = 0 To 5
+                smD(i) = CDbl(sm.Data(i))
+            Next
+
+            Call AssertClose("nnf.softmax values", smD, expSm, TolF)
+
+            Dim lsm As TensorF = ND.NNF.log_softmax(x, -1)
+            Dim lsmD(5) As Double
+
+            For i As Integer = 0 To 5
+                lsmD(i) = CDbl(lsm.Data(i))
+            Next
+
+            Dim expLsm(5) As Double
+
+            For i As Integer = 0 To 5
+                expLsm(i) = std.Log(expSm(i))
+            Next
+
+            Call AssertClose("nnf.log_softmax values", lsmD, expLsm, TolF)
+
+            Dim lx As TensorF = MakeTensorF(New Double() {1, 2, 3, 10, 10, 10}, 2, 3)
+            Dim ln As TensorF = ND.NNF.layer_norm(lx, -1, 1.0E-5, fastVariance:=False)
+            Dim invStd As Double = 1.0 / std.Sqrt(2.0 / 3.0 + 1.0E-5)
+            Dim lnD(5) As Double
+
+            For i As Integer = 0 To 5
+                lnD(i) = CDbl(ln.Data(i))
+            Next
+
+            Call AssertClose("nnf.layer_norm values", lnD,
+                             New Double() {-invStd, 0, invStd, 0, 0, 0}, TolF)
+
+            Dim gamma As TensorF = MakeTensorF(New Double() {2, 2, 2}, 3)
+            Dim beta As TensorF = MakeTensorF(New Double() {5, 5, 5}, 3)
+            Dim lnAff As TensorF = ND.NNF.layer_norm(lx, gamma, beta, -1)
+            Dim lnAffD(5) As Double
+
+            For i As Integer = 0 To 5
+                lnAffD(i) = CDbl(lnAff.Data(i))
+            Next
+
+            Dim expAff(5) As Double
+
+            For i As Integer = 0 To 5
+                expAff(i) = lnD(i) * 2.0 + 5.0
+            Next
+
+            Call AssertClose("nnf.layer_norm affine", lnAffD, expAff, TolF)
+
+            Dim sw As TensorF = ND.NNF.swish(MakeTensorF(New Double() {0, 1}, 2))
+            Dim expSw As Double() = {0.0, 1.0 / (1.0 + std.Exp(-1.0))}
+            Call AssertClose("nnf.swish values",
+                             New Double() {CDbl(sw.Data(0)), CDbl(sw.Data(1))}, expSw, TolF)
+
+            Dim ge As TensorF = ND.NNF.gelu(MakeTensorF(New Double() {0, 1}, 2))
+            Dim expGe1 As Double = 0.5 * (1.0 + std.Tanh(std.Sqrt(2.0 / std.PI) * (1.0 + 0.044715)))
+            Call AssertClose("nnf.gelu values",
+                             New Double() {CDbl(ge.Data(0)), CDbl(ge.Data(1))},
+                             New Double() {0.0, expGe1}, TolF)
+
+            Dim swi2 As TensorF = MakeTensorF(New Double() {1.0, 1.0, 2.0, 3.0}, 2, 2)
+            Dim swiOut As TensorF = ND.NNF.swiglu(swi2, 0)
+            Dim swish1 As Double = 1.0 / (1.0 + std.Exp(-1.0))
+            Call AssertClose("nnf.swiglu values",
+                             New Double() {CDbl(swiOut.Data(0)), CDbl(swiOut.Data(1))},
+                             New Double() {2.0 * swish1, 3.0 * swish1}, TolF)
+
+            Dim idx As TensorF = MakeTensorF(New Double() {0, 2, 5}, 3)
+            Dim oh As TensorF = ND.NNF.one_hot(idx, 3, -1)
+            Dim ohD(8) As Double
+
+            For i As Integer = 0 To 8
+                ohD(i) = CDbl(oh.Data(i))
+            Next
+
+            Call AssertClose("nnf.one_hot values", ohD,
+                             New Double() {1, 0, 0, 0, 0, 1, 0, 0, 0}, TolF)
+
+            Dim mask As TensorF = MakeTensorF(New Double() {1, 0, 1}, 1, 3)
+            Dim val As TensorF = MakeTensorF(New Double() {1, 2, 3, 4, 5, 6}, 2, 3)
+            Dim mm As TensorF = ND.NNF.masked_mean(mask, val, New Integer() {1})
+            Call AssertClose("nnf.masked_mean values",
+                             New Double() {CDbl(mm.Data(0)), CDbl(mm.Data(1))},
+                             New Double() {2, 5}, TolF)
+        End Sub
+
+#End Region
+
+#Region "Single Einsum"
+
+        Private Sub TestEinsumSingle()
+            ' ---- ikc,jkc->ijc ----
+            Dim I As Integer = 2, J As Integer = 2, K As Integer = 3, Cn As Integer = 2
+            Dim dataA((I * K * Cn) - 1) As Double
+            Dim dataB((J * K * Cn) - 1) As Double
+
+            For i As Integer = 0 To I - 1
+                For k As Integer = 0 To K - 1
+                    For c As Integer = 0 To Cn - 1
+                        dataA((i * K + k) * Cn + c) = 1.0 + i * 2.0 + k * 0.5 + c * 0.25
+                    Next
+                Next
+            Next
+
+            For j As Integer = 0 To J - 1
+                For k As Integer = 0 To K - 1
+                    For c As Integer = 0 To Cn - 1
+                        dataB((j * K + k) * Cn + c) = 0.5 + j * 1.5 + k * 0.3 + c * 0.4
+                    Next
+                Next
+            Next
+
+            Dim r As TensorF = ND.EinsumF.einsum("ikc,jkc->ijc",
+                                                MakeTensorF(dataA, I, K, Cn),
+                                                MakeTensorF(dataB, J, K, Cn))
+            Call AssertTrue("einsumf ikc,jkc->ijc shape",
+                            ND.NDShape.ShapeEquals(r.Shape, New Integer() {I, J, Cn}))
+            Dim exp((I * J * Cn) - 1) As Double
+
+            For i As Integer = 0 To I - 1
+                For j As Integer = 0 To J - 1
+                    For c As Integer = 0 To Cn - 1
+                        Dim s As Double = 0.0
+
+                        For k As Integer = 0 To K - 1
+                            s += dataA((i * K + k) * Cn + c) * dataB((j * K + k) * Cn + c)
+                        Next
+
+                        exp((i * J + j) * Cn + c) = s
+                    Next
+                Next
+            Next
+
+            Dim rD(r.Length - 1) As Double
+
+            For i As Integer = 0 To r.Length - 1
+                rD(i) = CDbl(r.Data(i))
+            Next
+
+            Call AssertClose("einsumf ikc,jkc->ijc values", rD, exp, TolF)
+
+            ' ---- attention logits: ...qhc,...khc->...hqk ----
+            Dim Bn As Integer = 2, Qn As Integer = 2, Hn As Integer = 2, Dn As Integer = 2, Kn As Integer = 3
+            Dim qData((Bn * Qn * Hn * Dn) - 1) As Double
+            Dim kData((Bn * Kn * Hn * Dn) - 1) As Double
+            Dim expLogits((Bn * Hn * Qn * Kn) - 1) As Double
+
+            For b As Integer = 0 To Bn - 1
+                For q As Integer = 0 To Qn - 1
+                    For h As Integer = 0 To Hn - 1
+                        For d As Integer = 0 To Dn - 1
+                            qData((((b * Qn + q) * Hn + h) * Dn) + d) = 0.5 + b * 0.3 + q * 0.7 + h * 0.2 + d * 1.1
+                        Next
+                    Next
+                Next
+            Next
+
+            For b As Integer = 0 To Bn - 1
+                For k As Integer = 0 To Kn - 1
+                    For h As Integer = 0 To Hn - 1
+                        For d As Integer = 0 To Dn - 1
+                            kData((((b * Kn + k) * Hn + h) * Dn) + d) = 0.4 + b * 0.6 + k * 0.5 + h * 0.9 + d * 0.8
+                        Next
+                    Next
+                Next
+            Next
+
+            For b As Integer = 0 To Bn - 1
+                For h As Integer = 0 To Hn - 1
+                    For q As Integer = 0 To Qn - 1
+                        For k As Integer = 0 To Kn - 1
+                            Dim s As Double = 0.0
+
+                            For d As Integer = 0 To Dn - 1
+                                s += qData((((b * Qn + q) * Hn + h) * Dn) + d) * kData((((b * Kn + k) * Hn + h) * Dn) + d)
+                            Next
+
+                            expLogits((((b * Hn + h) * Qn + q) * Kn) + k) = s
+                        Next
+                    Next
+                Next
+            Next
+
+            Dim logits As TensorF = ND.EinsumF.einsum("...qhc,...khc->...hqk",
+                                                     MakeTensorF(qData, Bn, Qn, Hn, Dn),
+                                                     MakeTensorF(kData, Bn, Kn, Hn, Dn))
+            Call AssertTrue("einsumf ...qhc,...khc->...hqk shape",
+                            ND.NDShape.ShapeEquals(logits.Shape, New Integer() {Bn, Hn, Qn, Kn}))
+            Dim logitsD(logits.Length - 1) As Double
+
+            For i As Integer = 0 To logits.Length - 1
+                logitsD(i) = CDbl(logits.Data(i))
+            Next
+
+            Call AssertClose("einsumf ...qhc,...khc->...hqk values", logitsD, expLogits, TolF)
+
+            ' ---- 3-operand OuterProductMean ----
+            Dim An As Integer = 2, Bn2 As Integer = 2, Cn2 As Integer = 2
+            Dim D2 As Integer = 3, E2 As Integer = 2, F2 As Integer = 3
+            Dim aData((An * Bn2 * Cn2) - 1) As Double
+            Dim bData((An * D2 * E2) - 1) As Double
+            Dim cData((Cn2 * E2 * F2) - 1) As Double
+
+            For i As Integer = 0 To aData.Length - 1
+                aData(i) = 0.2 + i * 0.05
+            Next
+
+            For i As Integer = 0 To bData.Length - 1
+                bData(i) = 0.3 + i * 0.04
+            Next
+
+            For i As Integer = 0 To cData.Length - 1
+                cData(i) = 0.1 + i * 0.03
+            Next
+
+            Dim out3 As TensorF = ND.EinsumF.einsum("abc,ade,cef->bdf",
+                                                   MakeTensorF(aData, An, Bn2, Cn2),
+                                                   MakeTensorF(bData, An, D2, E2),
+                                                   MakeTensorF(cData, Cn2, E2, F2))
+            Call AssertTrue("einsumf abc,ade,cef->bdf shape",
+                            ND.NDShape.ShapeEquals(out3.Shape, New Integer() {Bn2, D2, F2}))
+            Dim exp3((Bn2 * D2 * F2) - 1) As Double
+
+            For b As Integer = 0 To Bn2 - 1
+                For d As Integer = 0 To D2 - 1
+                    For f As Integer = 0 To F2 - 1
+                        Dim s As Double = 0.0
+
+                        For a As Integer = 0 To An - 1
+                            For c As Integer = 0 To Cn2 - 1
+                                For e As Integer = 0 To E2 - 1
+                                    s += aData((a * Bn2 + b) * Cn2 + c) *
+                                         bData((a * D2 + d) * E2 + e) *
+                                         cData((c * E2 + e) * F2 + f)
+                                Next
+                            Next
+                        Next
+
+                        exp3((b * D2 + d) * F2 + f) = s
+                    Next
+                Next
+            Next
+
+            Dim out3D(out3.Length - 1) As Double
+
+            For i As Integer = 0 To out3.Length - 1
+                out3D(i) = CDbl(out3.Data(i))
+            Next
+
+            Call AssertClose("einsumf abc,ade,cef->bdf values", out3D, exp3, TolF)
+        End Sub
+
+#End Region
+
+#Region "错误处理"
+
+        Private Sub TestErrors()
+            Dim threw As Boolean = False
+
+            Try
+                Call ND.Einsum.einsum("ik,jk->ij", MakeTensor(SeqData(6), 2, 3), MakeTensor(SeqData(8), 4, 2))
+            Catch ex As ArgumentException
+                threw = True
+            End Try
+
+            Call AssertTrue("einsum invalid label dims throws", threw)
+
+            threw = False
+
+            Try
+                Call ND.Einsum.einsum("ii->i", MakeTensor(SeqData(4), 2, 2))
+            Catch ex As ArgumentException
+                threw = True
+            End Try
+
+            Call AssertTrue("einsum repeated label in operand throws", threw)
+
+            threw = False
+
+            Try
+                Call ND.Einsum.einsum("ij->k", MakeTensor(SeqData(4), 2, 2))
+            Catch ex As ArgumentException
+                threw = True
+            End Try
+
+            Call AssertTrue("einsum unknown output label throws", threw)
+
+            threw = False
+
+            Try
+                Call ND.Ops.transpose(MakeTensor(SeqData(6), 2, 3), New Integer() {0, 0})
+            Catch ex As ArgumentException
+                threw = True
+            End Try
+
+            Call AssertTrue("ops.transpose duplicate axis throws", threw)
+
+            threw = False
+
+            Try
+                Call ND.Ops.take(MakeTensor(SeqData(6), 2, 3), New Integer() {5}, 1)
+            Catch ex As ArgumentOutOfRangeException
+                threw = True
+            End Try
+
+            Call AssertTrue("ops.take out-of-range index throws", threw)
+
+            threw = False
+
+            Try
+                Call ND.NN.swiglu(MakeTensor(SeqData(5), 1, 5), 1)
+            Catch ex As ArgumentException
+                threw = True
+            End Try
+
+            Call AssertTrue("nn.swiglu odd axis size throws", threw)
         End Sub
 
 #End Region
