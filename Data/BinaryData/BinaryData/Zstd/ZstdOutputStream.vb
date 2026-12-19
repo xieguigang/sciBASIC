@@ -8,8 +8,7 @@ Namespace Zstd
     ''' <summary>
     ''' Zstandard 压缩写入流。写入的数据按标准 zstd frame 输出到底层流。
     ''' <para>
-    ''' 释放本流时会结束当前 frame；<paramref name="leaveOpen"/> 为 False 时同时释放
-    ''' 底层 <paramref name="output"/>。
+    ''' 释放本流时会结束当前 frame；leaveOpen 为 False 时同时释放底层输出流。
     ''' </para>
     ''' </summary>
     Public NotInheritable Class ZstdOutputStream

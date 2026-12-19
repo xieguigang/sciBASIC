@@ -27,8 +27,8 @@ Namespace ND
                 Throw New ArgumentException("einsum 至少需要一个操作数", NameOf(operands))
             End If
 
-            Dim shapes(operands.Length - 1) As Integer()
-            Dim datas(operands.Length - 1) As Double()
+            Dim shapes As Integer()() = New Integer(operands.Length - 1)() {}
+            Dim datas As Double()() = New Double(operands.Length - 1)() {}
 
             For i As Integer = 0 To operands.Length - 1
                 If operands(i) Is Nothing Then
@@ -402,8 +402,8 @@ Namespace ND
 
             Dim opCount As Integer = operandsData.Length
             Dim opDimsCount(opCount - 1) As Integer
-            Dim opPositions(opCount - 1)() As Integer
-            Dim opCoefs(opCount - 1)() As Integer
+            Dim opPositions As Integer()() = New Integer(opCount - 1)() {}
+            Dim opCoefs As Integer()() = New Integer(opCount - 1)() {}
 
             For k As Integer = 0 To opCount - 1
                 Dim labels As Integer() = plan.OperandLabels(k)

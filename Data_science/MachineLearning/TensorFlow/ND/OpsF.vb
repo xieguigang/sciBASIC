@@ -214,15 +214,15 @@ Namespace ND
             Dim bShape As Integer() = b.Shape
 
             If NDShape.ShapeEquals(aShape, bShape) Then
-                Dim srcA As Single() = a.Data
-                Dim srcB As Single() = b.Data
-                Dim dst(srcA.Length - 1) As Single
+                Dim sameA As Single() = a.Data
+                Dim sameB As Single() = b.Data
+                Dim sameDst(sameA.Length - 1) As Single
 
-                For i As Integer = 0 To srcA.Length - 1
-                    dst(i) = op(srcA(i), srcB(i))
+                For i As Integer = 0 To sameA.Length - 1
+                    sameDst(i) = op(sameA(i), sameB(i))
                 Next
 
-                Return TensorF.Wrap(dst, CType(aShape.Clone(), Integer()))
+                Return TensorF.Wrap(sameDst, CType(aShape.Clone(), Integer()))
             End If
 
             Dim outShape As Integer() = NDShape.BroadcastShape(aShape, bShape)

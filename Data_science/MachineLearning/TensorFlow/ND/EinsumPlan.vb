@@ -178,7 +178,7 @@ Namespace ND
                 If ellipsisDims > maxEllipsis Then maxEllipsis = ellipsisDims
             Next
 
-            Dim operandLabels(pieces.Length - 1) As Integer()
+            Dim operandLabels As Integer()() = New Integer(pieces.Length - 1)() {}
 
             For i As Integer = 0 To pieces.Length - 1
                 Dim list As New List(Of Integer)()
