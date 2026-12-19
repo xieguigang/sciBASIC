@@ -27,7 +27,7 @@ Friend Module ZstdTests
         TestSupport.AssertTrue(Zstd.IsZstdFrame(helloFrame), "文本 frame 魔数")
         TestSupport.AssertFalse(Zstd.IsZstdFrame(New Byte() {}), "空缓冲区不是 frame")
         TestSupport.AssertFalse(Zstd.IsZstdFrame(Nothing), "Nothing 不是 frame")
-        TestSupport.AssertFalse(Zstd.IsZstdFrame(TestSupport.HexBytes("28 B5 2F FD")), "仅魔数不足以构成完整 frame")
+        TestSupport.AssertTrue(Zstd.IsZstdFrame(TestSupport.HexBytes("28 B5 2F FD")), "魔数检测只校验 frame 前缀")
 
         TestSupport.AssertBytesEqual(New Byte() {}, Zstd.Uncompress(emptyFrame), "空数据已知向量")
         TestSupport.AssertBytesEqual(Encoding.ASCII.GetBytes("Hello, Zstandard!"), Zstd.Uncompress(helloFrame), "文本已知向量")
@@ -142,7 +142,7 @@ Friend Module ZstdTests
         TestSupport.AssertThrows(Of ArgumentOutOfRangeException)(Sub() Zstd.Compress(New Byte(2) {}, -1, 5), "越界的压缩片段")
         TestSupport.AssertThrows(Of ArgumentOutOfRangeException)(Sub() Zstd.Uncompress(New Byte(2) {}, 0, 5), "越界的解压片段")
 
-        TestSupport.AssertThrows(Of InvalidDataException)(Sub() Zstd.Uncompress(New Byte() {}), "空压缩缓冲区")
+        TestSupport.AssertBytesEqual(New Byte() {}, Zstd.Uncompress(New Byte() {}), "空输入按 zstd 语义解压为空输出")
         TestSupport.AssertThrows(Of InvalidDataException)(Sub() Zstd.Uncompress(TestSupport.HexBytes("28 B5 2F FD")), "截断的 frame")
         TestSupport.AssertThrows(Of InvalidDataException)(Sub() Zstd.Uncompress(TestSupport.RandomBytes(1, 64)), "随机字节不是 zstd frame")
         TestSupport.AssertThrows(Of InvalidDataException)(Sub() Zstd.Uncompress(TestSupport.HexBytes("28 B5 2F FD 20 64 45 00 00 10 61 61 01 00 3F")), "截断的压缩块")
