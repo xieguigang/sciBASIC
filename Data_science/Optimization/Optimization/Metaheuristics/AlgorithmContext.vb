@@ -3,7 +3,6 @@
 ' Metaheuristics\AlgorithmContext.vb
 ' /********************************************************************************/
 
-Imports System.Linq
 Imports Microsoft.VisualBasic.Optimization.Core
 Imports Microsoft.VisualBasic.Optimization.MultiObjective
 
