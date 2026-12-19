@@ -2,6 +2,7 @@ Option Strict On
 Option Explicit On
 
 Imports System.IO
+Imports std = System.Math
 Imports ZstdSharp
 
 Namespace Zstd
