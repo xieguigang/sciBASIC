@@ -789,12 +789,12 @@ Namespace suites
                         Dim s As Double = 0.0
 
                         For j As Integer = 0 To 2
-                            Dim av As Double = aData[(0 * 2 + i) * 3 + j]
-                            Dim bv As Double = bData[(b * 3 + j) * 5 + k]
+                            Dim av As Double = aData((0 * 2 + i) * 3 + j)
+                            Dim bv As Double = bData((b * 3 + j) * 5 + k)
                             s += av * bv
                         Next
 
-                        exp[(b * 2 + i) * 5 + k] = s
+                        exp((b * 2 + i) * 5 + k) = s
                     Next
                 Next
             Next
