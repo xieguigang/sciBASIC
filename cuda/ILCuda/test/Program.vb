@@ -275,6 +275,7 @@ Module Program
         Call Audit.RngAudit.Run()
         Call Audit.LinalgAudit.Run()
         Call Audit.SolveAudit.Run()
+        Call Audit.AiAccelAudit.Run()
 
         Return Audit.AuditRunner.Flush()
     End Function

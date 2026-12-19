@@ -141,5 +141,86 @@ Namespace Runtime
         Public Const CholSolveMediumF64 As String = "ilcudaCholSolveMediumF64Kernel"
         ''' <summary>带行掩码的 Gram 矩阵 + 岭项（XᵀX + λI 与 XᵀY）</summary>
         Public Const GramMaskedF64 As String = "ilcudaGramMaskedF64Kernel"
+
+        ' ---- Kernels\ai_accel.cu ----
+        ''' <summary>FP32 -> bf16 批量转换</summary>
+        Public Const CastF32ToBf16 As String = "ilcudaCastF32ToBf16Kernel"
+        ''' <summary>bf16 -> FP32 批量转换</summary>
+        Public Const CastBf16ToF32 As String = "ilcudaCastBf16ToF32Kernel"
+        ''' <summary>FP32 -> fp16 批量转换</summary>
+        Public Const CastF32ToF16 As String = "ilcudaCastF32ToF16Kernel"
+        ''' <summary>fp16 -> FP32 批量转换</summary>
+        Public Const CastF16ToF32 As String = "ilcudaCastF16ToF32Kernel"
+
+        ''' <summary>批量单精度 GEMM（分块 16x16）</summary>
+        Public Const BatchedGemmF32 As String = "ilcudaBatchedGemmF32Kernel"
+        ''' <summary>批量双精度 GEMM（分块 16x16）</summary>
+        Public Const BatchedGemmF64 As String = "ilcudaBatchedGemmF64Kernel"
+        ''' <summary>Tensor Core bf16 批量 GEMM（F32 累加，sm_80+）</summary>
+        Public Const BatchedGemmBf16 As String = "ilcudaBatchedGemmBf16Kernel"
+        ''' <summary>Tensor Core fp16 批量 GEMM（F32 累加，sm_80+）</summary>
+        Public Const BatchedGemmFp16 As String = "ilcudaBatchedGemmFp16Kernel"
+
+        ''' <summary>Flash Attention 前向（FP32 输入/输出，f32 累加）</summary>
+        Public Const FlashAttentionF32 As String = "ilcudaFlashAttentionF32Kernel"
+        ''' <summary>Flash Attention 前向（bf16 输入，F32 输出）</summary>
+        Public Const FlashAttentionBf16 As String = "ilcudaFlashAttentionBf16Kernel"
+
+        ''' <summary>融合 LayerNorm 前向（FP32，可选仿射，支持 fastVariance）</summary>
+        Public Const LayerNormF32 As String = "ilcudaLayerNormF32Kernel"
+        ''' <summary>融合 LayerNorm 前向（bf16 输入输出）</summary>
+        Public Const LayerNormBf16 As String = "ilcudaLayerNormBf16Kernel"
+        ''' <summary>融合 SwiGLU 前向（FP32）</summary>
+        Public Const SwiGluF32 As String = "ilcudaSwiGluF32Kernel"
+        ''' <summary>融合 SwiGLU 前向（bf16）</summary>
+        Public Const SwiGluBf16 As String = "ilcudaSwiGluBf16Kernel"
+
+        ''' <summary>高维 transpose（FP32）</summary>
+        Public Const TransposeNdF32 As String = "ilcudaTransposeNdF32Kernel"
+        ''' <summary>高维 transpose（FP64）</summary>
+        Public Const TransposeNdF64 As String = "ilcudaTransposeNdF64Kernel"
+        ''' <summary>高维 transpose（16 位原始数据，用于 bf16/fp16）</summary>
+        Public Const TransposeNdU16 As String = "ilcudaTransposeNdU16Kernel"
+        ''' <summary>高维常量填充（FP32）</summary>
+        Public Const PadNdF32 As String = "ilcudaPadNdF32Kernel"
+        ''' <summary>高维常量填充（FP64）</summary>
+        Public Const PadNdF64 As String = "ilcudaPadNdF64Kernel"
+        ''' <summary>高维常量填充（16 位原始数据）</summary>
+        Public Const PadNdU16 As String = "ilcudaPadNdU16Kernel"
+        ''' <summary>沿轴 take（FP32）</summary>
+        Public Const TakeAxisF32 As String = "ilcudaTakeAxisF32Kernel"
+        ''' <summary>沿轴 take（FP64）</summary>
+        Public Const TakeAxisF64 As String = "ilcudaTakeAxisF64Kernel"
+        ''' <summary>沿轴 take（16 位原始数据）</summary>
+        Public Const TakeAxisU16 As String = "ilcudaTakeAxisU16Kernel"
+        ''' <summary>take_along_axis（FP32）</summary>
+        Public Const TakeAlongAxisF32 As String = "ilcudaTakeAlongAxisF32Kernel"
+        ''' <summary>take_along_axis（FP64）</summary>
+        Public Const TakeAlongAxisF64 As String = "ilcudaTakeAlongAxisF64Kernel"
+        ''' <summary>take_along_axis（16 位原始数据）</summary>
+        Public Const TakeAlongAxisU16 As String = "ilcudaTakeAlongAxisU16Kernel"
+        ''' <summary>扁平 gather（FP32）</summary>
+        Public Const GatherFlatF32 As String = "ilcudaGatherFlatF32Kernel"
+        ''' <summary>扁平 gather（FP64）</summary>
+        Public Const GatherFlatF64 As String = "ilcudaGatherFlatF64Kernel"
+        ''' <summary>扁平 gather（16 位原始数据）</summary>
+        Public Const GatherFlatU16 As String = "ilcudaGatherFlatU16Kernel"
+        ''' <summary>二维散射设置（FP32）</summary>
+        Public Const ScatterSet2DF32 As String = "ilcudaScatterSet2DF32Kernel"
+        ''' <summary>二维散射设置（FP64）</summary>
+        Public Const ScatterSet2DF64 As String = "ilcudaScatterSet2DF64Kernel"
+        ''' <summary>扁平散射累加（FP32）</summary>
+        Public Const ScatterAddFlatF32 As String = "ilcudaScatterAddFlatF32Kernel"
+        ''' <summary>扁平散射累加（FP64）</summary>
+        Public Const ScatterAddFlatF64 As String = "ilcudaScatterAddFlatF64Kernel"
+
+        ''' <summary>批量对称特征分解（Jacobi，FP32）</summary>
+        Public Const EighSymF32 As String = "ilcudaEighSymF32Kernel"
+        ''' <summary>批量对称特征分解（Jacobi，FP64）</summary>
+        Public Const EighSymF64 As String = "ilcudaEighSymF64Kernel"
+        ''' <summary>批量 3x3 SVD（单边 Jacobi，FP32）</summary>
+        Public Const Svd3x3F32 As String = "ilcudaSvd3x3F32Kernel"
+        ''' <summary>批量 3x3 SVD（单边 Jacobi，FP64）</summary>
+        Public Const Svd3x3F64 As String = "ilcudaSvd3x3F64Kernel"
     End Module
 End Namespace

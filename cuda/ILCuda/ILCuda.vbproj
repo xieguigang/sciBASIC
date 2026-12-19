@@ -99,6 +99,13 @@
       的 Cholesky 求解，以及带行掩码的 Gram + 岭项融合核。
     -->
     <EmbeddedResource Include="Kernels\solve.cu" />
+    <!--
+      AlphaFold3 / Transformer 推理加速内核集：
+        bf16/fp16 转换、批量 GEMM 与 Tensor Core MMA GEMM、Flash Attention 前向、
+        融合 LayerNorm / SwiGLU、高维 transpose / pad / take / gather / scatter、
+        批量小矩阵 Jacobi eigh 与 3x3 SVD。
+    -->
+    <EmbeddedResource Include="Kernels\ai_accel.cu" />
   </ItemGroup>
 
   <ItemGroup>
