@@ -142,7 +142,7 @@ Namespace Zstd
                             Throw New InvalidDataException("Zstd: 解压结果超过支持的最大缓冲。")
                         End If
 
-                        capacity = CInt(Math.Min(CLng(capacity) * 2L, CLng(MaxOutputCapacity)))
+                        capacity = CInt(std.Min(CLng(capacity) * 2L, CLng(MaxOutputCapacity)))
                     Loop
                 End Using
             Catch ex As ZstdException
@@ -219,13 +219,13 @@ Namespace Zstd
                 ' 没有可解析的 frame content size 时依靠增长重试。
             End Try
 
-            Dim fallback As Long = Math.Max(256L, CLng(count) * 4L)
+            Dim fallback As Long = std.Max(256L, CLng(count) * 4L)
 
             If declared > 0L Then
-                Return CInt(Math.Min(Math.Max(declared, fallback), CLng(MaxOutputCapacity)))
+                Return CInt(std.Min(std.Max(declared, fallback), CLng(MaxOutputCapacity)))
             End If
 
-            Return CInt(Math.Min(fallback, CLng(MaxOutputCapacity)))
+            Return CInt(std.Min(fallback, CLng(MaxOutputCapacity)))
         End Function
 
         Private Shared Function ReadUInt32LE(buffer As Byte(), index As Integer) As UInteger
