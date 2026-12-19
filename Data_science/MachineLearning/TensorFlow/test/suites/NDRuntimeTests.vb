@@ -304,7 +304,7 @@ Namespace suites
             Call AssertClose("ops.prod axis=1", ND.Ops.prod(small, 1).Data, New Double() {6, 120})
             Call AssertClose("ops.sum axis=1", ND.Ops.sum(small, 1).Data, New Double() {6, 15})
             Call AssertClose("ops.cumsum axis=1", ND.Ops.cumsum(small, 1).Data,
-                             New Double() {0, 1, 3, 3, 7, 12})
+                             New Double() {1, 3, 6, 4, 9, 15})
 
             Dim v As Tensor = MakeTensor(New Double() {3, 1, 2}, 3)
             Call AssertClose("ops.argsort ascending",
@@ -332,6 +332,12 @@ Namespace suites
                             ND.NDShape.ShapeEquals(sq.Shape, New Integer() {2, 3}))
             Dim bt As Tensor = ND.Ops.broadcast_to(MakeTensor(New Double() {1, 2}, 1, 2), New Integer() {3, 2})
             Call AssertClose("ops.broadcast_to values", bt.Data, New Double() {1, 2, 1, 2, 1, 2})
+
+            ' ---- norm ----
+            Dim vec34 As Tensor = MakeTensor(New Double() {3, 4}, 2)
+            Call AssertClose("ops.norm vector", ND.Ops.norm(vec34).Data, New Double() {5.0})
+            Dim rowsNorm As Tensor = ND.Ops.norm(MakeTensor(New Double() {3, 4, 6, 8}, 2, 2), 1)
+            Call AssertClose("ops.norm axis=1", rowsNorm.Data, New Double() {5.0, 10.0})
         End Sub
 
 #End Region
@@ -440,43 +446,43 @@ Namespace suites
 
         Private Sub TestEinsumDouble()
             ' ---- ikc,jkc->ijc (TriangleMultiplication outgoing) ----
-            Dim I As Integer = 2, J As Integer = 2, K As Integer = 3, Cn As Integer = 2
-            Dim dataA((I * K * Cn) - 1) As Double
-            Dim dataB((J * K * Cn) - 1) As Double
+            Dim nI As Integer = 2, nJ As Integer = 2, nK As Integer = 3, Cn As Integer = 2
+            Dim dataA((nI * nK * Cn) - 1) As Double
+            Dim dataB((nJ * nK * Cn) - 1) As Double
 
-            For i As Integer = 0 To I - 1
-                For k As Integer = 0 To K - 1
+            For i As Integer = 0 To nI - 1
+                For k As Integer = 0 To nK - 1
                     For c As Integer = 0 To Cn - 1
-                        dataA((i * K + k) * Cn + c) = 1.0 + i * 2.0 + k * 0.5 + c * 0.25
+                        dataA((i * nK + k) * Cn + c) = 1.0 + i * 2.0 + k * 0.5 + c * 0.25
                     Next
                 Next
             Next
 
-            For j As Integer = 0 To J - 1
-                For k As Integer = 0 To K - 1
+            For j As Integer = 0 To nJ - 1
+                For k As Integer = 0 To nK - 1
                     For c As Integer = 0 To Cn - 1
-                        dataB((j * K + k) * Cn + c) = 0.5 + j * 1.5 + k * 0.3 + c * 0.4
+                        dataB((j * nK + k) * Cn + c) = 0.5 + j * 1.5 + k * 0.3 + c * 0.4
                     Next
                 Next
             Next
 
-            Dim A As Tensor = MakeTensor(dataA, I, K, Cn)
-            Dim B As Tensor = MakeTensor(dataB, J, K, Cn)
-            Dim r As Tensor = ND.Einsum.einsum("ikc,jkc->ijc", A, B)
-            Call AssertTrue("einsum ikc,jkc->ijc shape [I,J,C]",
-                            ND.NDShape.ShapeEquals(r.Shape, New Integer() {I, J, Cn}))
-            Dim exp((I * J * Cn) - 1) As Double
+            Dim tA As Tensor = MakeTensor(dataA, nI, nK, Cn)
+            Dim tB As Tensor = MakeTensor(dataB, nJ, nK, Cn)
+            Dim r As Tensor = ND.Einsum.einsum("ikc,jkc->ijc", tA, tB)
+            Call AssertTrue("einsum ikc,jkc->ijc shape [nI,nJ,tC]",
+                            ND.NDShape.ShapeEquals(r.Shape, New Integer() {nI, nJ, Cn}))
+            Dim exp((nI * nJ * Cn) - 1) As Double
 
-            For i As Integer = 0 To I - 1
-                For j As Integer = 0 To J - 1
+            For i As Integer = 0 To nI - 1
+                For j As Integer = 0 To nJ - 1
                     For c As Integer = 0 To Cn - 1
                         Dim s As Double = 0.0
 
-                        For k As Integer = 0 To K - 1
-                            s += dataA((i * K + k) * Cn + c) * dataB((j * K + k) * Cn + c)
+                        For k As Integer = 0 To nK - 1
+                            s += dataA((i * nK + k) * Cn + c) * dataB((j * nK + k) * Cn + c)
                         Next
 
-                        exp((i * J + j) * Cn + c) = s
+                        exp((i * nJ + j) * Cn + c) = s
                     Next
                 Next
             Next
@@ -484,38 +490,38 @@ Namespace suites
             Call AssertClose("einsum ikc,jkc->ijc values", r.Data, exp)
 
             ' ---- kjc,kic->ijc (TriangleMultiplication incoming) ----
-            Dim dataKJ((K * J * Cn) - 1) As Double
-            Dim dataKI((K * I * Cn) - 1) As Double
+            Dim dataKJ((nK * nJ * Cn) - 1) As Double
+            Dim dataKI((nK * nI * Cn) - 1) As Double
 
-            For k As Integer = 0 To K - 1
-                For j As Integer = 0 To J - 1
+            For k As Integer = 0 To nK - 1
+                For j As Integer = 0 To nJ - 1
                     For c As Integer = 0 To Cn - 1
-                        dataKJ((k * J + j) * Cn + c) = 1.0 + k * 0.7 + j * 1.3 + c * 0.2
+                        dataKJ((k * nJ + j) * Cn + c) = 1.0 + k * 0.7 + j * 1.3 + c * 0.2
                     Next
                 Next
             Next
 
-            For k As Integer = 0 To K - 1
-                For i As Integer = 0 To I - 1
+            For k As Integer = 0 To nK - 1
+                For i As Integer = 0 To nI - 1
                     For c As Integer = 0 To Cn - 1
-                        dataKI((k * I + i) * Cn + c) = 0.3 + k * 0.9 + i * 1.1 + c * 0.5
+                        dataKI((k * nI + i) * Cn + c) = 0.3 + k * 0.9 + i * 1.1 + c * 0.5
                     Next
                 Next
             Next
 
-            Dim r2 As Tensor = ND.Einsum.einsum("kjc,kic->ijc", MakeTensor(dataKJ, K, J, Cn), MakeTensor(dataKI, K, I, Cn))
-            Dim exp2((I * J * Cn) - 1) As Double
+            Dim r2 As Tensor = ND.Einsum.einsum("kjc,kic->ijc", MakeTensor(dataKJ, nK, nJ, Cn), MakeTensor(dataKI, nK, nI, Cn))
+            Dim exp2((nI * nJ * Cn) - 1) As Double
 
-            For i As Integer = 0 To I - 1
-                For j As Integer = 0 To J - 1
+            For i As Integer = 0 To nI - 1
+                For j As Integer = 0 To nJ - 1
                     For c As Integer = 0 To Cn - 1
                         Dim s As Double = 0.0
 
-                        For k As Integer = 0 To K - 1
-                            s += dataKJ((k * J + j) * Cn + c) * dataKI((k * I + i) * Cn + c)
+                        For k As Integer = 0 To nK - 1
+                            s += dataKJ((k * nJ + j) * Cn + c) * dataKI((k * nI + i) * Cn + c)
                         Next
 
-                        exp2((i * J + j) * Cn + c) = s
+                        exp2((i * nJ + j) * Cn + c) = s
                     Next
                 Next
             Next
@@ -580,7 +586,7 @@ Namespace suites
             Dim rDot As Tensor = ND.Einsum.einsum("ij,ij->i", mat, mat)
             Call AssertClose("einsum ij,ij->i values", rDot.Data, New Double() {14, 77})
 
-            ' ---- 省略号广播：A[1,2,3] × B[4,3,5] ----
+            ' ---- 省略号广播：tA[1,2,3] × tB[4,3,5] ----
             TestEllipsisBroadcastDouble()
         End Sub
 
@@ -609,9 +615,9 @@ Namespace suites
                 Next
             Next
 
-            Dim q As Tensor = MakeTensor(qData, Bn, Qn, Hn, Dn)
-            Dim k As Tensor = MakeTensor(kData, Bn, Kn, Hn, Dn)
-            Dim logits As Tensor = ND.Einsum.einsum("...qhc,...khc->...hqk", q, k)
+            Dim tq As Tensor = MakeTensor(qData, Bn, Qn, Hn, Dn)
+            Dim tk As Tensor = MakeTensor(kData, Bn, Kn, Hn, Dn)
+            Dim logits As Tensor = ND.Einsum.einsum("...qhc,...khc->...hqk", tq, tk)
             Call AssertTrue("einsum ...qhc,...khc->...hqk shape",
                             ND.NDShape.ShapeEquals(logits.Shape, New Integer() {Bn, Hn, Qn, Kn}))
             Dim exp((Bn * Hn * Qn * Kn) - 1) As Double
@@ -689,9 +695,9 @@ Namespace suites
                 bData(i) = 0.5 + i * 0.02
             Next
 
-            Dim A As Tensor = MakeTensor(aData, Hn, Qn, Kn)
-            Dim B As Tensor = MakeTensor(bData, Bn, Kn, Hn, Cn)
-            Dim out As Tensor = ND.Einsum.einsum("hqk,bkhc->bqhc", A, B)
+            Dim tA As Tensor = MakeTensor(aData, Hn, Qn, Kn)
+            Dim tB As Tensor = MakeTensor(bData, Bn, Kn, Hn, Cn)
+            Dim out As Tensor = ND.Einsum.einsum("hqk,bkhc->bqhc", tA, tB)
             Call AssertTrue("einsum hqk,bkhc->bqhc shape",
                             ND.NDShape.ShapeEquals(out.Shape, New Integer() {Bn, Qn, Hn, Cn}))
             Dim exp((Bn * Qn * Hn * Cn) - 1) As Double
@@ -736,10 +742,10 @@ Namespace suites
                 cData(i) = 0.1 + i * 0.03
             Next
 
-            Dim A As Tensor = MakeTensor(aData, An, Bn, Cn)
-            Dim B As Tensor = MakeTensor(bData, An, Dn, En)
-            Dim C As Tensor = MakeTensor(cData, Cn, En, Fn)
-            Dim out As Tensor = ND.Einsum.einsum("abc,ade,cef->bdf", A, B, C)
+            Dim tA As Tensor = MakeTensor(aData, An, Bn, Cn)
+            Dim tB As Tensor = MakeTensor(bData, An, Dn, En)
+            Dim tC As Tensor = MakeTensor(cData, Cn, En, Fn)
+            Dim out As Tensor = ND.Einsum.einsum("abc,ade,cef->bdf", tA, tB, tC)
             Call AssertTrue("einsum abc,ade,cef->bdf shape",
                             ND.NDShape.ShapeEquals(out.Shape, New Integer() {Bn, Dn, Fn}))
             Dim exp((Bn * Dn * Fn) - 1) As Double
@@ -776,9 +782,9 @@ Namespace suites
                 bData(i) = 0.5 + i * 0.1
             Next
 
-            Dim A As Tensor = MakeTensor(aData, 1, 2, 3)
-            Dim B As Tensor = MakeTensor(bData, 4, 3, 5)
-            Dim out As Tensor = ND.Einsum.einsum("...ij,...jk->...ik", A, B)
+            Dim tA As Tensor = MakeTensor(aData, 1, 2, 3)
+            Dim tB As Tensor = MakeTensor(bData, 4, 3, 5)
+            Dim out As Tensor = ND.Einsum.einsum("...ij,...jk->...ik", tA, tB)
             Call AssertTrue("einsum ellipsis broadcast shape [4,2,5]",
                             ND.NDShape.ShapeEquals(out.Shape, New Integer() {4, 2, 5}))
             Dim exp((4 * 2 * 5) - 1) As Double
@@ -978,7 +984,7 @@ Namespace suites
                 cumD(i) = CDbl(cum.Data(i))
             Next
 
-            Call AssertClose("opsf.cumsum axis=1", cumD, New Double() {0, 1, 3, 3, 7, 12}, TolF)
+            Call AssertClose("opsf.cumsum axis=1", cumD, New Double() {1, 3, 6, 4, 9, 15}, TolF)
 
             Dim vv As TensorF = MakeTensorF(New Double() {3, 1, 2}, 3)
             Dim args As TensorF = ND.OpsF.argsort(vv, 0)
@@ -1009,6 +1015,10 @@ Namespace suites
             Next
 
             Call AssertClose("opsf.broadcast_to values", btD, New Double() {1, 2, 1, 2, 1, 2}, TolF)
+
+            Dim vec34 As TensorF = MakeTensorF(New Double() {3, 4}, 2)
+            Dim nrm As TensorF = ND.OpsF.norm(vec34)
+            Call AssertClose("opsf.norm vector", New Double() {CDbl(nrm.Data(0))}, New Double() {5.0}, TolF)
         End Sub
 
 #End Region
@@ -1118,43 +1128,43 @@ Namespace suites
 
         Private Sub TestEinsumSingle()
             ' ---- ikc,jkc->ijc ----
-            Dim I As Integer = 2, J As Integer = 2, K As Integer = 3, Cn As Integer = 2
-            Dim dataA((I * K * Cn) - 1) As Double
-            Dim dataB((J * K * Cn) - 1) As Double
+            Dim nI As Integer = 2, nJ As Integer = 2, nK As Integer = 3, Cn As Integer = 2
+            Dim dataA((nI * nK * Cn) - 1) As Double
+            Dim dataB((nJ * nK * Cn) - 1) As Double
 
-            For i As Integer = 0 To I - 1
-                For k As Integer = 0 To K - 1
+            For i As Integer = 0 To nI - 1
+                For k As Integer = 0 To nK - 1
                     For c As Integer = 0 To Cn - 1
-                        dataA((i * K + k) * Cn + c) = 1.0 + i * 2.0 + k * 0.5 + c * 0.25
+                        dataA((i * nK + k) * Cn + c) = 1.0 + i * 2.0 + k * 0.5 + c * 0.25
                     Next
                 Next
             Next
 
-            For j As Integer = 0 To J - 1
-                For k As Integer = 0 To K - 1
+            For j As Integer = 0 To nJ - 1
+                For k As Integer = 0 To nK - 1
                     For c As Integer = 0 To Cn - 1
-                        dataB((j * K + k) * Cn + c) = 0.5 + j * 1.5 + k * 0.3 + c * 0.4
+                        dataB((j * nK + k) * Cn + c) = 0.5 + j * 1.5 + k * 0.3 + c * 0.4
                     Next
                 Next
             Next
 
             Dim r As TensorF = ND.EinsumF.einsum("ikc,jkc->ijc",
-                                                MakeTensorF(dataA, I, K, Cn),
-                                                MakeTensorF(dataB, J, K, Cn))
+                                                MakeTensorF(dataA, nI, nK, Cn),
+                                                MakeTensorF(dataB, nJ, nK, Cn))
             Call AssertTrue("einsumf ikc,jkc->ijc shape",
-                            ND.NDShape.ShapeEquals(r.Shape, New Integer() {I, J, Cn}))
-            Dim exp((I * J * Cn) - 1) As Double
+                            ND.NDShape.ShapeEquals(r.Shape, New Integer() {nI, nJ, Cn}))
+            Dim exp((nI * nJ * Cn) - 1) As Double
 
-            For i As Integer = 0 To I - 1
-                For j As Integer = 0 To J - 1
+            For i As Integer = 0 To nI - 1
+                For j As Integer = 0 To nJ - 1
                     For c As Integer = 0 To Cn - 1
                         Dim s As Double = 0.0
 
-                        For k As Integer = 0 To K - 1
-                            s += dataA((i * K + k) * Cn + c) * dataB((j * K + k) * Cn + c)
+                        For k As Integer = 0 To nK - 1
+                            s += dataA((i * nK + k) * Cn + c) * dataB((j * nK + k) * Cn + c)
                         Next
 
-                        exp((i * J + j) * Cn + c) = s
+                        exp((i * nJ + j) * Cn + c) = s
                     Next
                 Next
             Next

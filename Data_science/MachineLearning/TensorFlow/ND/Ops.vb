@@ -338,13 +338,40 @@ Namespace ND
             End If
 
             Dim batchShape As Integer() = NDShape.BroadcastShapes(New Integer()() {batchA, batchB})
-            Dim batchStrideA As Integer() = NDShape.BroadcastStrides(batchA, batchShape)
-            Dim batchStrideB As Integer() = NDShape.BroadcastStrides(batchB, batchShape)
+            Dim fullStrideA As Integer() = NDShape.Strides(a.Shape)
+            Dim fullStrideB As Integer() = NDShape.Strides(b.Shape)
+            Dim batchStrideA As Integer() = New Integer() {}
+            Dim batchStrideB As Integer() = New Integer() {}
             Dim batchTotal As Integer = NDShape.Size(batchShape)
             Dim batchRank As Integer = batchShape.Length
-            Dim lastStrideA As Integer = NDShape.Strides(a.Shape)(aRank - 1)
-            Dim lastStrideB As Integer = NDShape.Strides(b.Shape)(bRank - 1)
+            Dim lastStrideA As Integer = fullStrideA(aRank - 1)
+            Dim lastStrideB As Integer = fullStrideB(bRank - 1)
             Dim outShape As Integer() = New Integer(batchShape.Length) {}
+
+            If batchRank > 0 Then
+                ReDim batchStrideA(batchRank - 1)
+                ReDim batchStrideB(batchRank - 1)
+
+                Dim offsetA As Integer = batchRank - batchA.Length
+                Dim offsetB As Integer = batchRank - batchB.Length
+
+                For d As Integer = 0 To batchRank - 1
+                    Dim sa As Integer = d - offsetA
+                    Dim sb As Integer = d - offsetB
+
+                    If sa >= 0 AndAlso batchA(sa) <> 1 Then
+                        batchStrideA(d) = fullStrideA(sa)
+                    Else
+                        batchStrideA(d) = 0
+                    End If
+
+                    If sb >= 0 AndAlso batchB(sb) <> 1 Then
+                        batchStrideB(d) = fullStrideB(sb)
+                    Else
+                        batchStrideB(d) = 0
+                    End If
+                Next
+            End If
 
             For d As Integer = 0 To batchShape.Length - 1
                 outShape(d) = batchShape(d)
@@ -400,6 +427,20 @@ Namespace ND
             dst(dstOffset + 1) = az * bx - ax * bz
             dst(dstOffset + 2) = ax * by - ay * bx
         End Sub
+
+        ''' <summary>
+        ''' 向量/张量范数（对应 <c>jnp.linalg.norm(x, axis=...)</c>）：
+        ''' 沿 axes 求平方和的平方根；axes 为 Nothing 时对所有元素求 L2 范数。
+        ''' </summary>
+        Public Function norm(t As Tensor, Optional axes As Integer() = Nothing,
+                             Optional keepdims As Boolean = False) As Tensor
+            Return sqrt(sum(square(t), axes, keepdims))
+        End Function
+
+        ''' <summary>沿单个轴求 L2 范数。</summary>
+        Public Function norm(t As Tensor, axis As Integer, Optional keepdims As Boolean = False) As Tensor
+            Return sqrt(sum(square(t), New Integer() {axis}, keepdims))
+        End Function
 
 #End Region
 
@@ -649,6 +690,11 @@ Namespace ND
             Next
 
             Return Tensor.Wrap(t.Data, newShape)
+        End Function
+
+        ''' <summary>删除指定单轴（要求该轴大小为 1）；零拷贝视图。</summary>
+        Public Function squeeze(t As Tensor, axis As Integer) As Tensor
+            Return squeeze(t, New Integer() {axis})
         End Function
 
         ''' <summary>删除长度为 1 的维度；指定 axes 时只删除这些轴；零拷贝视图。</summary>
