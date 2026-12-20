@@ -116,6 +116,7 @@ Public NotInheritable Class Interpreter
 
     ''' <summary>Run a parsed program; output goes to <see cref="Io"/>.</summary>
     Public Sub Run(program As Program)
+        JsRuntime.ResetRejectedPromises()
         Call RunInRootFrame(Function() As Object
                                 ' imports resolve before the body runs (ES semantics) and
                                 ' relative module paths are anchored at this script's folder
@@ -133,6 +134,7 @@ Public NotInheritable Class Interpreter
                                     ' promise reactions queued while the body ran are microtasks —
                                     ' drain them now, mirroring a JS job queue with no other work
                                     JsRuntime.DrainMicrotasks()
+                                    JsRuntime.ThrowIfUnhandledRejection()
 
                                     Return Nothing
                                 Finally
