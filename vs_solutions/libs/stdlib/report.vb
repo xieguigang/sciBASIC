@@ -269,6 +269,16 @@ Public Module report
         Return path
     End Function
 
+    ''' <summary>渲染为完整 HTML5 文档。</summary>
+    Public Function toHtml(report As ReportBuilder) As String
+        Return html(report.blocks, If(report.title, "data report"))
+    End Function
+
+    ''' <summary>按扩展名渲染并保存，返回绝对路径。</summary>
+    Public Function save(report As ReportBuilder, file As String) As String
+        Return render(report.blocks, file, report.title, report.author, report.tableOfContents)
+    End Function
+
     ''' <summary>
     ''' 创建一个报告构建器：逐个 <c>add</c> 内容块，最后 <c>save</c> 到目标文件。
     ''' </summary>
@@ -294,61 +304,4 @@ Public Module report
         Return v.ToString("G6")
     End Function
 
-    ''' <summary>
-    ''' 增量式报告构建器。
-    ''' </summary>
-    Public Class ReportBuilder
-
-        ''' <summary>文档标题（二元文档格式写入封面/标题，html 写入 &lt;title&gt;）。</summary>
-        Public Property title As String
-        ''' <summary>文档作者。</summary>
-        Public Property author As String
-        ''' <summary>是否插入目录（docx / pdf / rtf / xps 支持）。</summary>
-        Public Property tableOfContents As Boolean = False
-
-        Private ReadOnly _blocks As New List(Of Block)
-
-        ''' <summary>追加一个内容块。</summary>
-        Public Function add(block As Block) As ReportBuilder
-            If block IsNot Nothing Then
-                Call _blocks.Add(block)
-            End If
-
-            Return Me
-        End Function
-
-        ''' <summary>批量追加内容块。</summary>
-        Public Function addAll(blocks As Block()) As ReportBuilder
-            If blocks IsNot Nothing Then
-                Call _blocks.AddRange(blocks)
-            End If
-
-            Return Me
-        End Function
-
-        ''' <summary>当前已追加的内容块数量。</summary>
-        Public Function count() As Integer
-            Return _blocks.Count
-        End Function
-
-        ''' <summary>以内容块数组的形式取出全部内容。</summary>
-        Public Function blocks() As Block()
-            Return _blocks.ToArray
-        End Function
-
-        ''' <summary>渲染为 markdown 文本。</summary>
-        Public Function toMarkdown() As String
-            Return _blocks.ToArray.ToMarkdown
-        End Function
-
-        ''' <summary>渲染为完整 HTML5 文档。</summary>
-        Public Function toHtml() As String
-            Return html(_blocks.ToArray, If(title, "data report"))
-        End Function
-
-        ''' <summary>按扩展名渲染并保存，返回绝对路径。</summary>
-        Public Function save(file As String) As String
-            Return render(_blocks.ToArray, file, title, author, tableOfContents)
-        End Function
-    End Class
 End Module
