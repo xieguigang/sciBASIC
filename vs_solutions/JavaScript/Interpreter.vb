@@ -193,14 +193,27 @@ Public NotInheritable Class Interpreter
     ''' Imports inside the module resolve against the module's own folder.
     ''' </summary>
     Friend Function LoadModuleExports(path As String) As Dictionary(Of String, Object)
-        Dim program = Parser.Parse(System.IO.File.ReadAllText(path))
+        Return LoadModuleExports(Parser.Parse(System.IO.File.ReadAllText(path)), path)
+    End Function
+
+    ''' <summary>
+    ''' Execute a pre-parsed module in its own function scope and return its top-level
+    ''' declarations. Relative imports resolve against the module file's folder.
+    ''' </summary>
+    ''' <param name="program">the parsed module body, reusable for other interpreter instances.</param>
+    ''' <param name="path">the source file path used for relative imports and stack traces.</param>
+    Public Function LoadModuleExports(program As Program, path As String) As Dictionary(Of String, Object)
         ' a module gets its own function scope over the script globals: builtins, host
         ' globals and top-level `var`s are visible (classic script-include semantics),
         ' `let`/`const` and function locals are not
         Dim moduleEnv As New Environment(_globals, isFunctionScope:=True)
         Dim savedSource = SourceFile
+        Dim savedBase = JsRuntime.ScriptBaseDirectory
+        Dim savedFile = JsRuntime.CurrentScriptFile
         Try
             SourceFile = path
+            JsRuntime.ScriptBaseDirectory = System.IO.Path.GetDirectoryName(path)
+            JsRuntime.CurrentScriptFile = path
             BindImports(program.Body, moduleEnv)
             HoistFunctions(program.Body, moduleEnv)
             For Each s In program.Body
@@ -210,6 +223,8 @@ Public NotInheritable Class Interpreter
             Return CollectExports(program.Body, moduleEnv)
         Finally
             SourceFile = savedSource
+            JsRuntime.ScriptBaseDirectory = savedBase
+            JsRuntime.CurrentScriptFile = savedFile
         End Try
     End Function
 
@@ -286,6 +301,18 @@ Public NotInheritable Class Interpreter
 
                                   Return completion
                               End Function)
+    End Function
+
+    ''' <summary>
+    ''' Invoke a JavaScript function value exported by a module, keeping a proper root
+    ''' stack frame around the call so host termination signals can unwind to the caller.
+    ''' </summary>
+    Public Function Invoke(value As Object, ParamArray args As Object()) As Object
+        If value Is Nothing Then
+            Throw JsRuntimeException.TypeError("cannot invoke a missing script function")
+        End If
+        Dim callArgs As Object() = If(args, New Object() {})
+        Return RunInRootFrame(Function() JsRuntime.JsInvoke(value, callArgs))
     End Function
 
     ''' <summary>
@@ -607,6 +634,8 @@ Public NotInheritable Class Interpreter
 
             Case TypeOf s Is TryStmt
                 Dim t = DirectCast(s, TryStmt)
+                Dim pending As Exception = Nothing
+
                 Try
                     Try
                         ExecuteBlock(t.TryBlock, env)
@@ -621,9 +650,16 @@ Public NotInheritable Class Interpreter
                             Throw
                         End If
                     End Try
-                Finally
-                    If t.FinallyBlock IsNot Nothing Then ExecuteBlock(t.FinallyBlock, env)
+                Catch ex As HostTerminationSignal
+                    ' a host-terminated script request must not run finally blocks or
+                    ' be intercepted by user code; it unwinds straight to the host.
+                    Throw
+                Catch ex As Exception
+                    pending = ex
                 End Try
+
+                If t.FinallyBlock IsNot Nothing Then ExecuteBlock(t.FinallyBlock, env)
+                If pending IsNot Nothing Then Throw pending
 
             Case TypeOf s Is ImportStmt
                 ' imports are bound before the body runs (see BindImports)
