@@ -22,11 +22,11 @@ Namespace Runtime
         End Sub
 
         Public Shared Function MakeModule() As JsModule
-            Dim constants As New System.Collections.Generic.Dictionary(Of String, Object) From {
+            Dim constants As New Dictionary(Of String, Object) From {
                 {"F_OK", 0.0}, {"R_OK", 4.0}, {"W_OK", 2.0}, {"X_OK", 1.0}
             }
             Dim promises = New JsModule("fs.promises")
-            Dim props As New System.Collections.Generic.Dictionary(Of String, Object) From {
+            Dim props As New Dictionary(Of String, Object) From {
                 {"constants", constants},
                 {"promises", promises}
             }
@@ -150,7 +150,7 @@ Namespace Runtime
                 Return e
             End If
             If JsRuntime.IsJsObject(opt) Then
-                Dim d = DirectCast(opt, System.Collections.Generic.Dictionary(Of String, Object))
+                Dim d = DirectCast(opt, Dictionary(Of String, Object))
                 Dim v As Object = Nothing
                 If d.TryGetValue("encoding", v) AndAlso v IsNot Nothing AndAlso v IsNot JsRuntime.Undef Then Return JsRuntime.JsStr(v)
             End If
@@ -159,7 +159,7 @@ Namespace Runtime
 
         Private Shared Function IsRecursive(opt As Object) As Boolean
             If opt Is Nothing OrElse opt Is JsRuntime.Undef OrElse Not JsRuntime.IsJsObject(opt) Then Return False
-            Dim d = DirectCast(opt, System.Collections.Generic.Dictionary(Of String, Object))
+            Dim d = DirectCast(opt, Dictionary(Of String, Object))
             Dim v As Object = Nothing
             If d.TryGetValue("recursive", v) Then Return JsRuntime.JsTruthy(v)
             Return False
@@ -181,9 +181,9 @@ Namespace Runtime
             System.IO.File.WriteAllBytes(pth, bytes)
         End Sub
 
-        Private Shared Function CoreReaddir(pth As String) As System.Collections.Generic.List(Of Object)
+        Private Shared Function CoreReaddir(pth As String) As List(Of Object)
             Dim dir = ResolvePath(pth)
-            Dim names As New System.Collections.Generic.List(Of Object)()
+            Dim names As New List(Of Object)()
             For Each f In System.IO.Directory.GetFiles(dir) : names.Add(System.IO.Path.GetFileName(f)) : Next
             For Each d In System.IO.Directory.GetDirectories(dir) : names.Add(System.IO.Path.GetFileName(d)) : Next
             Return names
@@ -275,8 +275,8 @@ Namespace Runtime
             End If
         End Sub
 
-        Private Shared Function ToMs(dt As System.DateTime) As Double
-            Return (dt - New System.DateTime(1970, 1, 1, 0, 0, 0, System.DateTimeKind.Utc)).TotalMilliseconds
+        Private Shared Function ToMs(dt As DateTime) As Double
+            Return (dt - New DateTime(1970, 1, 1, 0, 0, 0, System.DateTimeKind.Utc)).TotalMilliseconds
         End Function
 
         ' ===================== sync wrappers =====================
