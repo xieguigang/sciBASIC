@@ -19,7 +19,7 @@ Namespace LLVM.IR
     ''' </summary>
     Public Enum IRTypeKind As Integer
         Void
-        Integer
+        [Integer]
         Float16
         Float32
         Float64
@@ -27,9 +27,9 @@ Namespace LLVM.IR
         Pointer
         [Array]
         Vector
-        Structure
+        [Structure]
         NamedStructure
-        Function
+        [Function]
         Label
         Metadata
         Token
@@ -42,8 +42,8 @@ Namespace LLVM.IR
         None
         External
         Internal
-        Private
-        Protected
+        [Private]
+        [Protected]
         [Public]
         DLLImport
         DLLExport
@@ -70,7 +70,7 @@ Namespace LLVM.IR
     ''' </summary>
     Public Enum IRBinaryOp As Integer
         Add
-        Sub
+        [Sub]
         Mul
         UDiv
         SDiv
@@ -148,7 +148,7 @@ Namespace LLVM.IR
         Public Shared ReadOnly I128 As New IRType(IRTypeKind.Integer, 128)
         Public Shared ReadOnly Half As New IRType(IRTypeKind.Float16)
         Public Shared ReadOnly Float As New IRType(IRTypeKind.Float32)
-        Public Shared ReadOnly Double As New IRType(IRTypeKind.Float64)
+        Public Shared ReadOnly [Double] As New IRType(IRTypeKind.Float64)
         Public Shared ReadOnly FP128 As New IRType(IRTypeKind.Float128)
         Public Shared ReadOnly Ptr As New IRType(IRTypeKind.Pointer)
         Public Shared ReadOnly Label As New IRType(IRTypeKind.Label)
@@ -212,7 +212,7 @@ Namespace LLVM.IR
         End Function
 
         ''' <summary>Create a literal struct type <c>{ T1, T2 }</c>.</summary>
-        Public Shared Function Structure(ParamArray fieldTypes As IRType()) As IRType
+        Public Shared Function [Structure](ParamArray fieldTypes As IRType()) As IRType
             Return New IRType(IRTypeKind.Structure, fields:=If(fieldTypes, New IRType() {}))
         End Function
 
@@ -357,8 +357,8 @@ Namespace LLVM.IR
             End Select
         End Function
 
-        Public Function Linkage(linkage As IRLinkage) As String
-            Select Case linkage
+        Public Function Linkage(value As IRLinkage) As String
+            Select Case value
                 Case IRLinkage.None : Return ""
                 Case IRLinkage.External : Return "external"
                 Case IRLinkage.Internal : Return "internal"
@@ -371,7 +371,7 @@ Namespace LLVM.IR
                 Case IRLinkage.Weak : Return "weak"
                 Case IRLinkage.Appending : Return "appending"
                 Case Else
-                    Throw New ArgumentOutOfRangeException(NameOf(linkage))
+                    Throw New ArgumentOutOfRangeException(NameOf(value))
             End Select
         End Function
 

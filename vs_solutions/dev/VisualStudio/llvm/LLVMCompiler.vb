@@ -111,39 +111,95 @@ Namespace LLVM
                                        Path.GetFullPath(outputFile))
 
             Try
-                Call EnsureParentDirectory(outPath)
-
-                Dim objPath As String = If(kind = LLVMOutputKind.Executable,
-                                           Path.ChangeExtension(outPath, ".obj"),
-                                           outPath)
-
                 Using llvmMod As LLVMModule = LLVMModule.ParseFile(irFile)
-                    Call llvmMod.Verify()
-                    Call llvmMod.EmitToFile(objPath, If(kind = LLVMOutputKind.AssemblyFile, LLVMOutputKind.AssemblyFile, LLVMOutputKind.ObjectFile), opts)
+                    Return EmitAndLink(llvmMod, outPath, opts, kind)
                 End Using
-
-                If kind <> LLVMOutputKind.Executable Then
-                    Return LLVMToolResult.FromProcess(0, "", "", outPath)
-                End If
-
-                ' Use the clang driver to link the emitted COFF object against the
-                ' detected MSVC CRT and Windows SDK libraries.
-                Dim linkArgs As New List(Of String) From {
-                    objPath,
-                    "-o", outPath,
-                    "--target=" & If(opts.TargetTriple, "x86_64-pc-windows-msvc")
-                }
-
-                If opts.ExtraLinkArgs IsNot Nothing Then
-                    linkArgs.AddRange(opts.ExtraLinkArgs)
-                End If
-
-                Dim link As LLVMToolResult = RunProcess(LLVMConfig.ClangExe, linkArgs, Path.GetDirectoryName(outPath), opts.TimeoutMs)
-                link.OutputFile = outPath
-                Return link
             Catch ex As Exception
                 Return LLVMToolResult.Failure(ex.Message, outPath)
             End Try
+        End Function
+
+        ''' <summary>
+        ''' Compile an in-memory <see cref="IR.IRModule"/> object model into an
+        ''' x86-64 executable, COFF object file or assembly file. The IR text is
+        ''' generated from the object model, parsed and verified by ``LLVM-C.dll``,
+        ''' emitted through the LLVM target machine and linked by the clang driver.
+        ''' </summary>
+        Public Function CompileIR(irModel As IR.IRModule,
+                                  Optional outputFile As String = Nothing,
+                                  Optional options As LLVMOptions = Nothing,
+                                  Optional kind As LLVMOutputKind = LLVMOutputKind.Executable) As LLVMToolResult
+            If irModel Is Nothing Then
+                Return LLVMToolResult.Failure("IR module cannot be Nothing")
+            End If
+
+            Dim opts As LLVMOptions = If(options, New LLVMOptions())
+
+            Try
+                Call PrepareToolchain(opts)
+            Catch ex As Exception
+                Return LLVMToolResult.Failure(ex.Message)
+            End Try
+
+            Dim extension As String = If(kind = LLVMOutputKind.AssemblyFile, ".asm",
+                                         If(kind = LLVMOutputKind.ObjectFile, ".obj", ".exe"))
+            Dim outPath As String = If(String.IsNullOrWhiteSpace(outputFile),
+                                       Path.Combine(AppContext.BaseDirectory, irModel.Name & extension),
+                                       Path.GetFullPath(outputFile))
+
+            Try
+                Using llvmMod As LLVMModule = LLVMModule.Parse(irModel.ToString())
+                    Return EmitAndLink(llvmMod, outPath, opts, kind)
+                End Using
+            Catch ex As Exception
+                Return LLVMToolResult.Failure(ex.Message, outPath)
+            End Try
+        End Function
+
+        ''' <summary>Render an in-memory IR object model to a <c>.ll</c> file.</summary>
+        Public Function EmitIR(irModel As IR.IRModule, filePath As String) As LLVMToolResult
+            If irModel Is Nothing Then
+                Return LLVMToolResult.Failure("IR module cannot be Nothing")
+            End If
+
+            Try
+                Call irModel.Save(filePath)
+                Return LLVMToolResult.FromProcess(0, "", "", Path.GetFullPath(filePath))
+            Catch ex As Exception
+                Return LLVMToolResult.Failure(ex.Message, filePath)
+            End Try
+        End Function
+
+        Private Function EmitAndLink(llvmMod As LLVMModule, outPath As String,
+                                     opts As LLVMOptions, kind As LLVMOutputKind) As LLVMToolResult
+            Call EnsureParentDirectory(outPath)
+
+            Dim objPath As String = If(kind = LLVMOutputKind.Executable,
+                                       Path.ChangeExtension(outPath, ".obj"),
+                                       outPath)
+
+            Call llvmMod.Verify()
+            Call llvmMod.EmitToFile(objPath, If(kind = LLVMOutputKind.AssemblyFile, LLVMOutputKind.AssemblyFile, LLVMOutputKind.ObjectFile), opts)
+
+            If kind <> LLVMOutputKind.Executable Then
+                Return LLVMToolResult.FromProcess(0, "", "", outPath)
+            End If
+
+            ' Use the clang driver to link the emitted COFF object against the
+            ' detected MSVC CRT and Windows SDK libraries.
+            Dim linkArgs As New List(Of String) From {
+                objPath,
+                "-o", outPath,
+                "--target=" & If(opts.TargetTriple, "x86_64-pc-windows-msvc")
+            }
+
+            If opts.ExtraLinkArgs IsNot Nothing Then
+                linkArgs.AddRange(opts.ExtraLinkArgs)
+            End If
+
+            Dim link As LLVMToolResult = RunProcess(LLVMConfig.ClangExe, linkArgs, Path.GetDirectoryName(outPath), opts.TimeoutMs)
+            link.OutputFile = outPath
+            Return link
         End Function
 
         ''' <summary>

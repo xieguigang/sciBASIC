@@ -74,14 +74,14 @@ Namespace LLVM.IR
         Public Property Attributes As String = ""
         Public Property IsDeclaration As Boolean
 
-        Public Sub New(name As String, returnType As IRType, Optional parameters As IEnumerable(Of IRParameter) = Nothing,
+        Public Sub New(name As String, returnType As IRType, Optional paramList As IEnumerable(Of IRParameter) = Nothing,
                        Optional isDeclaration As Boolean = False)
             _Name = name
             _ReturnType = If(returnType, IRType.Void)
             _IsDeclaration = isDeclaration
 
-            If parameters IsNot Nothing Then
-                Call Parameters.AddRange(parameters)
+            If paramList IsNot Nothing Then
+                Call Parameters.AddRange(paramList)
             End If
         End Sub
 
@@ -288,8 +288,8 @@ Namespace LLVM.IR
             If Globals.Count > 0 Then
                 Call sb.AppendLine()
 
-                For Each global As IRGlobalVariable In Globals
-                    Call sb.AppendLine(global.ToString())
+                For Each globalVar As IRGlobalVariable In Globals
+                    Call sb.AppendLine(globalVar.ToString())
                 Next
             End If
 
@@ -302,19 +302,19 @@ Namespace LLVM.IR
         End Function
 
         ''' <summary>Write the rendered IR text to a <c>.ll</c> file.</summary>
-        Public Sub Save(path As String)
-            Dim dir As String = Path.GetDirectoryName(Path.GetFullPath(path))
+        Public Sub Save(filePath As String)
+            Dim dir As String = System.IO.Path.GetDirectoryName(System.IO.Path.GetFullPath(filePath))
 
             If Not String.IsNullOrEmpty(dir) AndAlso Not Directory.Exists(dir) Then
                 Call Directory.CreateDirectory(dir)
             End If
 
-            Call File.WriteAllText(path, ToString(), New UTF8Encoding(False))
+            Call File.WriteAllText(filePath, ToString(), New UTF8Encoding(False))
         End Sub
 
         ''' <summary>Load an LLVM IR text file into the managed IR object model.</summary>
-        Public Shared Function Load(path As String) As IRModule
-            Return IRTextParser.Parse(File.ReadAllText(path))
+        Public Shared Function Load(filePath As String) As IRModule
+            Return IRTextParser.Parse(File.ReadAllText(filePath))
         End Function
 
         ''' <summary>Parse LLVM IR text into the managed IR object model.</summary>
