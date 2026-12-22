@@ -15,13 +15,13 @@
     <RepositoryType>git</RepositoryType>
     <Version>10.8.9840.27444</Version>
     <AssemblyVersion>1.0.9840.27444</AssemblyVersion>
-    <Description>Parses and writes .sln/.slnx solutions and .vbproj files, builds VB.NET symbol trees with a recursive descent parser, maps compiled assemblies by metadata reflection, decodes IL into syntax trees, resolves source maps, and drives dotnet CLI/MSBuild builds with structured output parsing for sciBASIC# code tooling.</Description>
+    <Description>Parses and writes .sln/.slnx solutions and .vbproj files, builds VB.NET symbol trees with a recursive descent parser, maps compiled assemblies by metadata reflection, decodes IL into syntax trees, resolves source maps, drives dotnet CLI/MSBuild builds with structured output parsing, and provides LLVM C API P/Invoke interop for IR generation and x64 native compilation.</Description>
     <AssemblyTitle>Microsoft.VisualBasic.ApplicationServices.Development.VisualStudio</AssemblyTitle>
     <Authors>xieguigang &lt;I@xieguigang.me&gt;</Authors>
     <Company>sciBASIC.NET Foundation</Company>
     <Copyright>Copyright (c) sciBASIC.NET Foundation</Copyright>
-    <PackageTags>scibasic;visual-studio;solution-parser;slnx;code-analysis;il-decompiler;source-map;dotnet-cli;msbuild</PackageTags>
-    <PackageReleaseNotes>This cycle: Added a dotnet CLI/MSBuild wrapper that captures build output into structured build models; Added the build output parser and a dotnet build self test.</PackageReleaseNotes>
+    <PackageTags>scibasic;visual-studio;solution-parser;slnx;code-analysis;il-decompiler;source-map;dotnet-cli;msbuild;llvm;clang;ir-codegen</PackageTags>
+    <PackageReleaseNotes>This cycle: Added LLVM C API P/Invoke interop for generating LLVM IR from C/C++ source, programmatic IR construction, and compiling IR into x86-64 object/assembly/executable outputs; Added a dotnet CLI/MSBuild wrapper that captures build output into structured build models; Added the build output parser and a dotnet build self test.</PackageReleaseNotes>
     <PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>
     <PackageIcon>logo-knot.png</PackageIcon>
     <PackageReadmeFile>README.md</PackageReadmeFile>
