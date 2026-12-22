@@ -583,6 +583,19 @@ Public Class LiquidNeuralNetwork : Implements IDisposable
         Return _LiquidLayer.Backward(adjHidden)
     End Function
 
+    ''' <summary>读取当前隐藏状态伴随 carry（外部状态漂移反向衔接用）</summary>
+    Public Function GetBackwardCarry() As Tensor
+        Return _LiquidLayer.GetBackwardCarry()
+    End Function
+
+    Public Sub SetBackwardCarry(adj As Tensor)
+        _LiquidLayer.SetBackwardCarry(adj)
+    End Sub
+
+    Public Sub ClearBackwardCarry()
+        _LiquidLayer.ClearBackwardCarry()
+    End Sub
+
 #End Region
 
 #Region "参数与梯度管理"

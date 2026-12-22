@@ -321,6 +321,29 @@ Public Class LiquidLayer : Implements IDisposable
         Next
     End Sub
 
+    ''' <summary>读取单层/单 cell 的隐藏状态伴随 carry（供外部物理漂移反向衔接）</summary>
+    Public Function GetBackwardCarry() As Tensor
+        If _carry.Count = 0 Then
+            Return Nothing
+        End If
+
+        Return _carry(0)
+    End Function
+
+    ''' <summary>直接设置隐藏状态伴随 carry</summary>
+    Public Sub SetBackwardCarry(adj As Tensor)
+        If _carry.Count = 0 Then
+            _carry.Add(adj)
+        Else
+            _carry(0) = adj
+        End If
+    End Sub
+
+    ''' <summary>清空隐藏状态伴随 carry（外部 drift 反向前调用，避免重复累加）</summary>
+    Public Sub ClearBackwardCarry()
+        Call ResetBackwardCarry()
+    End Sub
+
     ''' <summary>
     ''' 丢弃全部前向记录
     ''' </summary>
