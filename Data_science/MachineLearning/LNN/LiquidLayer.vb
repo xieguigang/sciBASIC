@@ -203,7 +203,8 @@ Public Class LiquidLayer : Implements IDisposable
     Public Sub New(inputSize As Integer, hiddenSize As Integer, numLayers As Integer,
                    Optional activationType As String = "tanh",
                    Optional seed As Integer? = Nothing,
-                   Optional mode As LiquidMode = LiquidMode.CT_RNN)
+                   Optional mode As LiquidMode = LiquidMode.CT_RNN,
+                   Optional lightweight As Boolean = False)
         Me.InputSize = inputSize
         Me.HiddenSize = hiddenSize
         Me.NumLayers = numLayers
@@ -216,7 +217,7 @@ Public Class LiquidLayer : Implements IDisposable
         For i = 0 To numLayers - 1
             Dim cellInputSize = If(i = 0, inputSize, hiddenSize)
             Dim cellSeed = If(seed, seed + i * 10)
-            Dim cell As New LiquidCell(hiddenSize, cellInputSize, activationType, cellSeed, mode)
+            Dim cell As New LiquidCell(hiddenSize, cellInputSize, activationType, cellSeed, mode, lightweight)
             _Cells.Add(cell)
         Next
 
@@ -319,6 +320,29 @@ Public Class LiquidLayer : Implements IDisposable
         For i = 0 To _carry.Count - 1
             _carry(i) = Nothing
         Next
+    End Sub
+
+    ''' <summary>读取单层/单 cell 的隐藏状态伴随 carry（供外部物理漂移反向衔接）</summary>
+    Public Function GetBackwardCarry() As Tensor
+        If _carry.Count = 0 Then
+            Return Nothing
+        End If
+
+        Return _carry(0)
+    End Function
+
+    ''' <summary>直接设置隐藏状态伴随 carry</summary>
+    Public Sub SetBackwardCarry(adj As Tensor)
+        If _carry.Count = 0 Then
+            _carry.Add(adj)
+        Else
+            _carry(0) = adj
+        End If
+    End Sub
+
+    ''' <summary>清空隐藏状态伴随 carry（外部 drift 反向前调用，避免重复累加）</summary>
+    Public Sub ClearBackwardCarry()
+        Call ResetBackwardCarry()
     End Sub
 
     ''' <summary>

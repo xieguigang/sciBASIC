@@ -98,6 +98,50 @@ Namespace Math.SIMD
         Public Shared Property Enable As Boolean = True
 
         ''' <summary>
+        ''' 当前执行上下文是否禁止内层并行。
+        ''' 外层已按候选并行时，内层矩阵乘再并行会造成线程池超订与反复调度；
+        ''' 通过 <see cref="SerialScope"/> 在候选评估体内临时关闭。
+        ''' </summary>
+        Private Shared ReadOnly _serial As New System.Threading.AsyncLocal(Of Boolean)()
+
+        ''' <summary>当前异步上下文是否处于禁止内层并行的作用域内</summary>
+        Public Shared ReadOnly Property IsParallelSuppressed As Boolean
+            Get
+                Return _serial.Value
+            End Get
+        End Property
+
+        ''' <summary>
+        ''' 在当前异步上下文中禁止内层并行，Dispose 后恢复原有状态（支持嵌套）。
+        ''' </summary>
+        Public Shared Function SerialScope() As IDisposable
+            Dim previous As Boolean = _serial.Value
+
+            _serial.Value = True
+
+            Return New SerialScopeToken(previous)
+        End Function
+
+        Private NotInheritable Class SerialScopeToken
+            Implements IDisposable
+
+            Private _previous As Boolean
+            Private _disposed As Boolean = False
+
+            Public Sub New(previous As Boolean)
+                _previous = previous
+            End Sub
+
+            Public Sub Dispose() Implements IDisposable.Dispose
+                If Not _disposed Then
+                    _disposed = True
+                    _serial.Value = _previous
+                End If
+            End Sub
+
+        End Class
+
+        ''' <summary>
         ''' 触发并行的最小数据长度（单块的最小规模）。
         ''' </summary>
         Public Shared ReadOnly Property MinParallelLength As Integer = 65536
@@ -107,9 +151,22 @@ Namespace Math.SIMD
         ''' </summary>
         <MethodImpl(MethodImplOptions.AggressiveInlining)>
         Public Shared Function ShouldParallelize(len As Integer) As Boolean
-            If Not Enable Then Return False
+            If Not Enable OrElse _serial.Value Then Return False
 
             Return len >= MinParallelLength * 2
+        End Function
+
+        ''' <summary>
+        ''' 单行/少行矩阵-向量乘是否值得按列并行：
+        ''' 传统 <see cref="MatrixDotTransposed"/> 只按左矩阵行并行，<c>1×k</c> 的推理向量
+        ''' 只有一行，导致所有液态网络 RNN/LTC 前向恒为单线程。
+        ''' </summary>
+        Public Shared Function ShouldParallelizeVector(n As Integer, cols As Integer, Optional rowsA As Integer = 1) As Boolean
+            If Not Enable OrElse _serial.Value Then Return False
+            If cols < 256 Then Return False
+
+            ' 总乘加次数低于阈值时并行调度开销不划算
+            Return CLng(rowsA) * n * cols >= 262144L
         End Function
 
         ''' <summary>
@@ -155,7 +212,7 @@ Namespace Math.SIMD
 
             Dim threshold As Integer = std.Max(1, minLength)
 
-            If Not Enable OrElse len < threshold * 2 Then
+            If Not Enable OrElse _serial.Value OrElse len < threshold * 2 Then
                 body(0, len)
 
                 Return
@@ -605,7 +662,19 @@ Namespace Math.SIMD
             ' 预先转置右矩阵，使得内层可以直接对两行做连续内存的向量点积
             Dim transposed As Double()() = Transpose(b, n, ncolB)
 
-            If ShouldParallelize(nrowA * ncolB) Then
+            If nrowA = 1 AndAlso ShouldParallelizeVector(n, ncolB, nrowA) Then
+                ' 单行输入（推理/单细胞仿真）：按输出列并行，避免 Parallel.For(0, 1) 退化为串行
+                Dim row As Double() = a(0)
+                Dim dst As Double() = c(0)
+
+                Call ForRange(ncolB,
+                    Sub(start As Integer, ends As Integer)
+                        For j As Integer = start To ends - 1
+                            dst(j) = SIMDIntrinsics.DotFma(row, transposed(j))
+                        Next
+                    End Sub,
+                    minLength:=64)
+            ElseIf ShouldParallelize(nrowA * ncolB) Then
                 System.Threading.Tasks.Parallel.For(0, nrowA,
                     Sub(i)
                         Dim row As Double() = a(i)
@@ -653,7 +722,18 @@ Namespace Math.SIMD
             Next
             If nrowA = 0 OrElse n = 0 OrElse ncolB = 0 Then Return c
 
-            If ShouldParallelize(nrowA * ncolB) Then
+            If nrowA = 1 AndAlso ShouldParallelizeVector(n, ncolB, nrowA) Then
+                Dim row As Double() = a(0)
+                Dim dst As Double() = c(0)
+
+                Call ForRange(ncolB,
+                    Sub(start As Integer, ends As Integer)
+                        For j As Integer = start To ends - 1
+                            dst(j) = SIMDIntrinsics.DotFma(row, transposed(j))
+                        Next
+                    End Sub,
+                    minLength:=64)
+            ElseIf ShouldParallelize(nrowA * ncolB) Then
                 System.Threading.Tasks.Parallel.For(0, nrowA,
                     Sub(i)
                         Dim row As Double() = a(i)
