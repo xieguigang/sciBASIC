@@ -68,6 +68,10 @@ Module vsTest
             Return LLVMTest.Run()
         End If
 
+        If args IsNot Nothing AndAlso Array.IndexOf(args, "--ir") >= 0 Then
+            Return IRTest.Run()
+        End If
+
         Dim sln As sln.Solution = Solution.Load("G:\GCModeller\src\runtime\sciBASIC#\vs_solutions\dev\VisualStudio.sln")
         Dim ws As SolutionWorkspace = sln.LoadWorkspace
         Dim symbol As LanguageSymbolType = ws("test.vsTest.Main")

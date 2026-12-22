@@ -57,11 +57,11 @@ Namespace LLVM.IR
 
                 If tokens(0) = "source_filename" AndAlso tokens.Count >= 3 AndAlso tokens(2).StartsWith(""""c) Then
                     [module].SourceFileName = Unquote(tokens(2))
-                ElseIf tokens(0) = "target" AndAlso tokens.Count >= 3 Then
+                ElseIf tokens(0) = "target" AndAlso tokens.Count >= 4 AndAlso tokens(2) = "=" Then
                     If tokens(1) = "datalayout" Then
-                        [module].DataLayout = Unquote(tokens(2))
+                        [module].DataLayout = Unquote(tokens(3))
                     ElseIf tokens(1) = "triple" Then
-                        [module].TargetTriple = Unquote(tokens(2))
+                        [module].TargetTriple = Unquote(tokens(3))
                     End If
                 ElseIf tokens(0).StartsWith("%"c) AndAlso tokens.Count >= 4 AndAlso tokens(2) = "type" Then
                     Dim fields As New List(Of IRType)()
@@ -148,6 +148,22 @@ Namespace LLVM.IR
                         Call tokens.Add(c.ToString())
                         i += 1
                     End If
+                ElseIf c = "c"c AndAlso i + 1 < line.Length AndAlso line(i + 1) = """"c Then
+                    Dim start As Integer = i
+                    i += 1
+
+                    While i < line.Length
+                        If line(i) = ChrW(92) AndAlso i + 1 < line.Length Then
+                            i += 2
+                        ElseIf line(i) = """"c Then
+                            i += 1
+                            Exit While
+                        Else
+                            i += 1
+                        End If
+                    End While
+
+                    Call tokens.Add(line.Substring(start, i - start))
                 ElseIf c = """"c Then
                     Dim start As Integer = i
                     i += 1
@@ -396,7 +412,7 @@ Namespace LLVM.IR
             fn.Linkage = linkage
             fn.CallingConvention = cc
 
-            If closeParen + 1 < tokens.Count Then
+            If closeParen + 1 < tokens.Count AndAlso tokens(closeParen + 1) <> "{" Then
                 fn.Attributes = String.Join(" ", tokens.Skip(closeParen + 1))
             End If
 
