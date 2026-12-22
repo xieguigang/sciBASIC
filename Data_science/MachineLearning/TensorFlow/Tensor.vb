@@ -727,15 +727,47 @@ Public Class Tensor : Implements ICloneable, IDisposable
     ''' 用于神经网络权重初始化，有助于梯度流动
     ''' </summary>
     Public Shared Function RandomNormal(shape As Integer(), Optional mean As Single = 0.0F, Optional stdDev As Single = 1.0F, Optional seed As Integer? = Nothing) As Tensor
-        Dim random = If(seed.HasValue, New Random(seed.Value), New Random())
         Dim tensor = New Tensor(shape)
-        For i = 0 To tensor.Length - 1
-            ' Box-Muller变换生成正态分布随机数
-            Dim u1 As Double = 1.0 - random.NextDouble()
-            Dim u2 As Double = 1.0 - random.NextDouble()
-            Dim randStdNormal = std.Sqrt(-2.0 * std.Log(u1)) * std.Sin(2.0 * std.PI * u2)
-            tensor._Data(i) = CSng(mean + stdDev * randStdNormal)
-        Next
+        Dim data As Double() = tensor._Data
+        Dim length As Integer = tensor.Length
+        Dim sd As Double = stdDev
+        Dim mu As Double = mean
+
+        ' 小张量保持原有的逐元素序列，避免改变既有单元测试的确定性数值；
+        ' 代谢模型的 W/U/通量头动辄上亿元素，串行 Box-Muller（log+sin）会占用数十秒，
+        ' 这里分块并行初始化（每块独立 RNG，给定 seed 时结果同样可复现）。
+        If length < 65536 Then
+            Dim random = If(seed.HasValue, New Random(seed.Value), New Random())
+
+            For i = 0 To length - 1
+                Dim u1 As Double = 1.0 - random.NextDouble()
+                Dim u2 As Double = 1.0 - random.NextDouble()
+                Dim randStdNormal = std.Sqrt(-2.0 * std.Log(u1)) * std.Sin(2.0 * std.PI * u2)
+                data(i) = CSng(mu + sd * randStdNormal)
+            Next
+        Else
+            Dim baseSeed As Integer = If(seed.HasValue, seed.Value, Environment.TickCount)
+            ' 固定分块数（与 CPU 核数无关），保证同一 seed 在不同机器上也能复现
+            Dim chunks As Integer = std.Min(length, 1024)
+            Dim chunkSize As Integer = (length + chunks - 1) \ chunks
+
+            Call System.Threading.Tasks.Parallel.For(0, chunks,
+                Sub(c As Integer)
+                    Dim start As Integer = c * chunkSize
+                    Dim ends As Integer = std.Min(length, start + chunkSize)
+                    Dim rng As New Random(baseSeed + c * 7919)
+
+                    For i As Integer = start To ends - 1
+                        Dim u1 As Double = 1.0 - rng.NextDouble()
+                        Dim u2 As Double = 1.0 - rng.NextDouble()
+                        Dim randStdNormal = std.Sqrt(-2.0 * std.Log(u1)) * std.Sin(2.0 * std.PI * u2)
+                        data(i) = mu + sd * randStdNormal
+                    Next
+                End Sub)
+
+            Call tensor.MarkHostModified()
+        End If
+
         Return tensor
     End Function
 

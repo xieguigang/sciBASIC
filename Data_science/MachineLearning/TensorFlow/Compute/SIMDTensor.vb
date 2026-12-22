@@ -105,7 +105,8 @@ Namespace Compute
         Public ReadOnly Rows As Integer
         Public ReadOnly Cols As Integer
         Public ReadOnly Version As Long
-        Public ReadOnly Jagged As Double()()
+        ''' <summary>行视图（形状 [rows][cols]），惰性构建；仅需转置视图时可以为空</summary>
+        Public Property Jagged As Double()()
 
         ''' <summary>
         ''' 转置后的视图（形状 <c>[Cols][Rows]</c>），惰性构建并缓存。
@@ -162,7 +163,9 @@ Namespace Compute
         Dim entry As JaggedRows = Nothing
 
         If _jaggedCache.TryGetValue(key, entry) Then
-            If entry.Rows = rows AndAlso entry.Cols = cols AndAlso entry.Version = version Then
+            If entry.Rows = rows AndAlso entry.Cols = cols AndAlso entry.Version = version AndAlso
+               entry.Jagged IsNot Nothing Then
+
                 Call System.Threading.Interlocked.Increment(_cacheHits)
 
                 Return entry.Jagged
@@ -180,8 +183,17 @@ Namespace Compute
             jagged(i) = row
         Next
 
+        ' 保留同一版本上已经构建好的转置视图，避免只读行视图时丢掉转置缓存
+        Dim keepTransposed As Double()() = Nothing
+
+        If entry IsNot Nothing AndAlso entry.Rows = rows AndAlso entry.Cols = cols AndAlso entry.Version = version Then
+            keepTransposed = entry.Transposed
+        End If
+
+        Dim updated As New JaggedRows(rows, cols, version, jagged) With {.Transposed = keepTransposed}
+
         Call _jaggedCache.Remove(key)
-        Call _jaggedCache.Add(key, New JaggedRows(rows, cols, version, jagged))
+        Call _jaggedCache.Add(key, updated)
 
         Return jagged
     End Function
@@ -206,17 +218,7 @@ Namespace Compute
                 End If
 
                 ' 行视图已在缓存里，只需要补一份转置
-                Dim transposed(cols - 1)() As Double
-
-                For j As Integer = 0 To cols - 1
-                    Dim column(rows - 1) As Double
-
-                    For i As Integer = 0 To rows - 1
-                        column(i) = entry.Jagged(i)(j)
-                    Next
-
-                    transposed(j) = column
-                Next
+                Dim transposed As Double()() = BuildTransposed(key, rows, cols)
 
                 entry.Transposed = transposed
 
@@ -226,10 +228,67 @@ Namespace Compute
             End If
         End If
 
-        ' 未命中：先落行视图（顺带复用 GetJagged 的分配），再转置
-        Call GetJagged(t, rows, cols)
+        ' 未命中：直接从扁平数组构建转置视图，不再多余地复制一份完整行视图
+        Call System.Threading.Interlocked.Increment(_cacheMisses)
 
-        Return GetJaggedTransposed(t, rows, cols)
+        Dim transposedDirect As Double()() = BuildTransposed(key, rows, cols)
+        Dim updated As New JaggedRows(rows, cols, version, Nothing) With {.Transposed = transposedDirect}
+
+        Call _jaggedCache.Remove(key)
+        Call _jaggedCache.Add(key, updated)
+
+        Return transposedDirect
+    End Function
+
+    ''' <summary>
+    ''' 从行主序扁平数组构建 <c>[cols][rows]</c> 转置视图：按列分块并行，
+    ''' 每块读连续的列片段并写入各自独立的列数组，避免 3 GB 级矩阵的串行转置。
+    ''' </summary>
+    Private Shared Function BuildTransposed(data As Double(), rows As Integer, cols As Integer) As Double()()
+        Dim transposed(cols - 1)() As Double
+
+        For j As Integer = 0 To cols - 1
+            transposed(j) = System.GC.AllocateUninitializedArray(Of Double)(rows)
+        Next
+
+        If rows = 0 OrElse cols = 0 Then
+            Return transposed
+        End If
+
+        Const blockCols As Integer = 64
+        Dim blocks As Integer = (cols + blockCols - 1) \ blockCols
+        Dim parallel As Boolean = blocks >= 2 AndAlso CLng(rows) * cols >= 262144L
+
+        If parallel Then
+            Call System.Threading.Tasks.Parallel.For(0, blocks,
+                Sub(b As Integer)
+                    Dim j0 As Integer = b * blockCols
+                    Dim j1 As Integer = System.Math.Min(cols, j0 + blockCols)
+
+                    For i As Integer = 0 To rows - 1
+                        Dim off As Integer = i * cols + j0
+
+                        For j As Integer = j0 To j1 - 1
+                            transposed(j)(i) = data(off + (j - j0))
+                        Next
+                    Next
+                End Sub)
+        Else
+            For b As Integer = 0 To blocks - 1
+                Dim j0 As Integer = b * blockCols
+                Dim j1 As Integer = System.Math.Min(cols, j0 + blockCols)
+
+                For i As Integer = 0 To rows - 1
+                    Dim off As Integer = i * cols + j0
+
+                    For j As Integer = j0 To j1 - 1
+                        transposed(j)(i) = data(off + (j - j0))
+                    Next
+                Next
+            Next
+        End If
+
+        Return transposed
     End Function
 
 #End Region

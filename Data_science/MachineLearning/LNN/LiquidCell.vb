@@ -204,6 +204,18 @@ Public Class LiquidCell : Implements IDisposable
     ''' <summary>本次反向得到的对外部输入的伴随向量 dL/du</summary>
     Private _lastInputGradient As Tensor
 
+    ''' <summary>结构化稀疏推理：循环/输入权重对应的结构掩码（由 MetabolicLiquidNetwork 注入）</summary>
+    Private _sparseRecurrentMask As Tensor
+    Private _sparseInputMask As Tensor
+    Private _sparseEnabled As Boolean = False
+
+    ''' <summary>有效时间常数缓存（同一权重版本/边界参数下供 RK4 的多次求导复用）</summary>
+    Private _tauEffCache As Tensor
+    Private _tauEffVersion As Long = -1
+    Private _tauEffUseBounded As Boolean
+    Private _tauEffMin As Double
+    Private _tauEffMax As Double
+
 #End Region
 
 #Region "属性"
@@ -368,10 +380,15 @@ Public Class LiquidCell : Implements IDisposable
     ''' <param name="activationType">激活函数类型: "tanh", "sigmoid", "relu"</param>
     ''' <param name="seed">随机种子（可选）</param>
     ''' <param name="mode">动力学模式，默认 <see cref="LiquidMode.CT_RNN"/> 以保持向后兼容</param>
+    ''' <param name="lightweight">
+    ''' 轻量构造：只分配状态向量，不初始化权重/梯度张量（由 ShareWeights 共享模板参数），
+    ''' 用于并行推理时的细胞/模板克隆，避免重复分配数 GB 的稠密矩阵。
+    ''' </param>
     Public Sub New(hiddenSize As Integer, inputSize As Integer,
                    Optional activationType As String = "tanh",
                    Optional seed As Integer? = Nothing,
-                   Optional mode As LiquidMode = LiquidMode.CT_RNN)
+                   Optional mode As LiquidMode = LiquidMode.CT_RNN,
+                   Optional lightweight As Boolean = False)
         Me.HiddenSize = hiddenSize
         Me.InputSize = inputSize
         Me.ActivationType = activationType.ToLower()
@@ -379,6 +396,25 @@ Public Class LiquidCell : Implements IDisposable
 
         ' 初始化状态为零
         _State = Tensor.Zeros({hiddenSize})
+
+        If lightweight Then
+            _Tau = Nothing
+            _WeightInput = Nothing
+            _WeightRecurrent = Nothing
+            _Bias = Nothing
+            _TauGradient = Nothing
+            _WeightInputGradient = Nothing
+            _WeightRecurrentGradient = Nothing
+            _BiasGradient = Nothing
+            _lastInputGradient = Nothing
+            _WeightGate = Nothing
+            _WeightGateInput = Nothing
+            _BiasGate = Nothing
+            _WeightGateGradient = Nothing
+            _WeightGateInputGradient = Nothing
+            _BiasGateGradient = Nothing
+            Return
+        End If
 
         ' 初始化时间常数（使用softplus确保正值）
         _Tau = Tensor.Random({hiddenSize}, 0.5F, 2.0F, seed)
@@ -442,23 +478,50 @@ Public Class LiquidCell : Implements IDisposable
     Private Function EffectiveTau() As Tensor
         Dim min = TauMin
         Dim max = TauMax
+        Dim version As Long = _Tau.Version
+
+        If _tauEffCache IsNot Nothing AndAlso _tauEffVersion = version AndAlso
+           _tauEffUseBounded = UseBoundedTau AndAlso
+           _tauEffMin = min AndAlso _tauEffMax = max Then
+            Return _tauEffCache
+        End If
+
+        Dim result As Tensor
 
         If UseBoundedTau Then
             ' 使用sigmoid将tau限制在[TauMin, TauMax]范围内
-            Return _Tau.Apply(Function(v As Double) As Double
-                                  Dim normalized = 1.0 / (1.0 + std.Exp(-v))  ' sigmoid
-                                  Return min + normalized * (max - min)
-                              End Function)
+            result = _Tau.Apply(Function(v As Double) As Double
+                                    Dim normalized = 1.0 / (1.0 + std.Exp(-v))  ' sigmoid
+                                    Return min + normalized * (max - min)
+                                End Function)
         Else
             ' 使用softplus确保正值（数值稳定形式，避免 Exp 溢出）
-            Return _Tau.Apply(Function(v As Double) As Double
-                                  If v > 20.0 Then
-                                      Return v
-                                  End If
-                                  Return std.Log(1.0 + std.Exp(v))
-                              End Function)
+            result = _Tau.Apply(Function(v As Double) As Double
+                                    If v > 20.0 Then
+                                        Return v
+                                    End If
+                                    Return std.Log(1.0 + std.Exp(v))
+                                End Function)
         End If
+
+        _tauEffCache = result
+        _tauEffVersion = version
+        _tauEffUseBounded = UseBoundedTau
+        _tauEffMin = min
+        _tauEffMax = max
+
+        Return result
     End Function
+
+    ''' <summary>
+    ''' 注入结构化稀疏掩码，使推理阶段（Training=False）的 LinearForward 走稀疏矩阵乘。
+    ''' 训练阶段仍使用稠密权重与梯度路径，保证反向传播语义不变。
+    ''' </summary>
+    Public Sub ConfigureSparseMasks(adjacencyMask As Tensor, inputMask As Tensor)
+        _sparseRecurrentMask = adjacencyMask
+        _sparseInputMask = inputMask
+        _sparseEnabled = adjacencyMask IsNot Nothing AndAlso inputMask IsNot Nothing
+    End Sub
 
     ''' <summary>
     ''' 有效时间常数对原始参数 τ 的导数 dτ_eff/dτ_param
@@ -497,15 +560,35 @@ Public Class LiquidCell : Implements IDisposable
     ''' </summary>
     Private Function LinearForward(sRow As Tensor, uRow As Tensor,
                                    recurrent As Tensor, inputWeight As Tensor, bias As Tensor) As Tensor
+        ' 结构化稀疏推理路径：权重经邻接/参与掩码后绝大多数元素为 0，
+        ' 直接按 CSC 非零元素计算可避免遍历完整稠密矩阵
+        If _sparseEnabled AndAlso Not Training AndAlso
+           sRow IsNot Nothing AndAlso uRow IsNot Nothing AndAlso bias IsNot Nothing Then
+
+            Dim recMatrix As SparseLinearMatrix = Nothing
+            Dim inpMatrix As SparseLinearMatrix = Nothing
+
+            If SparseLinear.TryGetMatrix(recurrent, _sparseRecurrentMask, recMatrix) AndAlso
+               SparseLinear.TryGetMatrix(inputWeight, _sparseInputMask, inpMatrix) Then
+
+                Dim z As New Tensor(1, HiddenSize)
+
+                If SparseLinear.LinearCombined(recMatrix, sRow.Data, inpMatrix, uRow.Data, bias.Data, z.Data) Then
+                    Call z.MarkHostModified()
+                    Return z
+                End If
+            End If
+        End If
+
         Dim rec = sRow.MatMul(recurrent)
         Dim inp = uRow.MatMul(inputWeight)
-        Dim z = New Tensor(1, HiddenSize)
+        Dim zDense = New Tensor(1, HiddenSize)
 
         For i = 0 To HiddenSize - 1
-            z(0, i) = rec(0, i) + inp(0, i) + bias(i)
+            zDense(0, i) = rec(0, i) + inp(0, i) + bias(i)
         Next
 
-        Return z
+        Return zDense
     End Function
 
     ''' <summary>

@@ -190,6 +190,18 @@ Public Class LiquidNeuralNetwork : Implements IDisposable
 #Region "构造函数"
 
     ''' <summary>
+    ''' 为液态层注入结构化稀疏掩码：推理时 LinearForward 使用稀疏权重视图，
+    ''' 训练时自动回到稠密路径（梯度仍作用于完整权重张量）。
+    ''' </summary>
+    Public Sub ConfigureSparseMasks(adjacencyMask As Tensor, inputMask As Tensor)
+        If _LiquidLayer IsNot Nothing AndAlso _LiquidLayer.Cells IsNot Nothing Then
+            For Each cell As LiquidCell In _LiquidLayer.Cells
+                Call cell.ConfigureSparseMasks(adjacencyMask, inputMask)
+            Next
+        End If
+    End Sub
+
+    ''' <summary>
     ''' 创建液态神经网络
     ''' </summary>
     ''' <param name="inputSize">输入特征维度</param>
@@ -205,7 +217,8 @@ Public Class LiquidNeuralNetwork : Implements IDisposable
                    Optional activationType As String = "tanh",
                    Optional outputActivation As String = "none",
                    Optional seed As Integer? = Nothing,
-                   Optional mode As LiquidMode = LiquidMode.CT_RNN)
+                   Optional mode As LiquidMode = LiquidMode.CT_RNN,
+                   Optional lightweight As Boolean = False)
         Me.InputSize = inputSize
         Me.HiddenSize = hiddenSize
         Me.OutputSize = outputSize
@@ -213,7 +226,15 @@ Public Class LiquidNeuralNetwork : Implements IDisposable
         Me.OutputActivation = outputActivation
 
         ' 创建液态层
-        _LiquidLayer = New LiquidLayer(inputSize, hiddenSize, numLiquidLayers, activationType, seed, mode)
+        _LiquidLayer = New LiquidLayer(inputSize, hiddenSize, numLiquidLayers, activationType, seed, mode, lightweight)
+
+        If lightweight Then
+            _OutputWeight = Nothing
+            _OutputBias = Nothing
+            _OutputWeightGradient = Nothing
+            _OutputBiasGradient = Nothing
+            Return
+        End If
 
         ' 初始化输出层权重
         _OutputWeight = Tensor.XavierInit(hiddenSize, outputSize, If(seed, seed + 100))

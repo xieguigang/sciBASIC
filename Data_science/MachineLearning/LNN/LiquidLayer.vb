@@ -203,7 +203,8 @@ Public Class LiquidLayer : Implements IDisposable
     Public Sub New(inputSize As Integer, hiddenSize As Integer, numLayers As Integer,
                    Optional activationType As String = "tanh",
                    Optional seed As Integer? = Nothing,
-                   Optional mode As LiquidMode = LiquidMode.CT_RNN)
+                   Optional mode As LiquidMode = LiquidMode.CT_RNN,
+                   Optional lightweight As Boolean = False)
         Me.InputSize = inputSize
         Me.HiddenSize = hiddenSize
         Me.NumLayers = numLayers
@@ -216,7 +217,7 @@ Public Class LiquidLayer : Implements IDisposable
         For i = 0 To numLayers - 1
             Dim cellInputSize = If(i = 0, inputSize, hiddenSize)
             Dim cellSeed = If(seed, seed + i * 10)
-            Dim cell As New LiquidCell(hiddenSize, cellInputSize, activationType, cellSeed, mode)
+            Dim cell As New LiquidCell(hiddenSize, cellInputSize, activationType, cellSeed, mode, lightweight)
             _Cells.Add(cell)
         Next
 
