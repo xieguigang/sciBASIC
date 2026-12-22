@@ -138,10 +138,15 @@ Namespace Runtime
         ' Node.js-compatible modules (fs / Buffer / path / process). Rebuilt by
         ' GlobalIdentifiers so each fresh interpreter picks up the current host context
         ' (cwd / argv injected by the runner). CodeGenerator references these same fields.
+        ' HTTP request modules / globals. Rebuilt by GlobalIdentifiers together with fs/path/process.
         Public FsBuiltin As JsModule
         Public PathBuiltin As JsModule
         Public ProcessBuiltin As JsModule
         Public BufferBuiltin As JsModule
+        Public HttpBuiltin As JsModule
+        Public HttpsBuiltin As JsModule
+        Public ArrayBufferBuiltin As Object
+        Public Uint8ArrayBuiltin As Object
 
         ' math constants exposed as properties (System.Math qualified — the
         ' field above shadows the type name inside this module)
@@ -158,6 +163,10 @@ Namespace Runtime
             PathBuiltin = PathModule.MakeModule()
             ProcessBuiltin = ProcessModule.MakeModule()
             BufferBuiltin = BufferModule.MakeModule()
+            HttpBuiltin = HttpModule.MakeModule(False)
+            HttpsBuiltin = HttpModule.MakeModule(True)
+            ArrayBufferBuiltin = ClrInterop.WrapType(GetType(JsArrayBuffer))
+            Uint8ArrayBuiltin = ClrInterop.WrapType(GetType(JsUint8Array))
 
             Dim g As New Dictionary(Of String, Object) From {
                 {"console", ConsoleBuiltin}, {"Math", MathBuiltin}, {"JSON", Json},
@@ -166,11 +175,13 @@ Namespace Runtime
                 {"Promise", PromiseBuiltin},
                 {"fs", FsBuiltin}, {"path", PathBuiltin}, {"process", ProcessBuiltin},
                 {"Buffer", BufferBuiltin},
+                {"http", HttpBuiltin}, {"https", HttpsBuiltin},
+                {"ArrayBuffer", ArrayBufferBuiltin}, {"Uint8Array", Uint8ArrayBuiltin},
                 {"__dirname", ProcessModule.ScriptDir}, {"__filename", ProcessModule.ScriptFile},
                 {"undefined", Undef}, {"NaN", Double.NaN}, {"Infinity", Double.PositiveInfinity}
             }
             For Each name In {"parseInt", "parseFloat", "isNaN", "isFinite",
-                              "String", "Number", "Boolean"}
+                              "String", "Number", "Boolean", "fetch", "Headers"}
                 g(name) = New BuiltinMethod(GlobalObj, name)
             Next
             ' the Error hierarchy: each name is its own constructor
@@ -364,6 +375,10 @@ Namespace Runtime
             If TypeOf x Is JsDate Then Return DirectCast(x, JsDate).ToString()
             If TypeOf x Is JsRegExp Then Return DirectCast(x, JsRegExp).ToString()
             If TypeOf x Is BufferInstance Then Return DirectCast(x, BufferInstance).ToString()
+            If TypeOf x Is JsFetchHeaders OrElse TypeOf x Is JsFetchResponse OrElse
+               TypeOf x Is JsHttpClientRequest OrElse TypeOf x Is JsHttpIncomingMessage Then
+                Return x.ToString()
+            End If
             ' ---- CLR reflection bridge ----
             If TypeOf x Is ClrObject Then Return "[object Object]"
             If TypeOf x Is ClrType Then Return "class " & DirectCast(x, ClrType).UnderlyingType.Name
@@ -643,6 +658,10 @@ Namespace Runtime
                 End While
                 Return Undef
             End If
+            If TypeOf obj Is JsFetchHeaders Then Return DirectCast(obj, JsFetchHeaders).GetMember(name)
+            If TypeOf obj Is JsFetchResponse Then Return DirectCast(obj, JsFetchResponse).GetMember(name)
+            If TypeOf obj Is JsHttpClientRequest Then Return DirectCast(obj, JsHttpClientRequest).GetMember(name)
+            If TypeOf obj Is JsHttpIncomingMessage Then Return DirectCast(obj, JsHttpIncomingMessage).GetMember(name)
             If TypeOf obj Is BufferInstance Then
                 Dim b = DirectCast(obj, BufferInstance)
                 If name = "length" Then Return CDbl(b.Data.Length)
@@ -735,6 +754,15 @@ Namespace Runtime
                         Return New BuiltinMethod(obj, name)
                 End Select
                 Return Undef
+            End If
+            If TypeOf obj Is JsHttpError Then
+                Dim httpErr = DirectCast(obj, JsHttpError)
+                Select Case name
+                    Case "code" : Return httpErr.Code
+                    Case "syscall" : Return httpErr.Syscall
+                    Case "address" : Return httpErr.Address
+                    Case "port" : Return CDbl(httpErr.Port)
+                End Select
             End If
             If TypeOf obj Is JsError Then
                 Dim err = DirectCast(obj, JsError)
@@ -1126,6 +1154,7 @@ Namespace Runtime
                     ' freeze the JS stack of the construction site (Node semantics)
                     Return JsError.Capture(name, If(args.Length > 0 AndAlso args(0) IsNot Undef, JsStr(args(0)), ""))
                 Case "Promise" : Return ConstructPromise(args)
+                Case "Headers" : Return New JsFetchHeaders(Arg(args, 0))
             End Select
             Throw JsRuntimeException.TypeError("'" & name & "' is not a constructor")
         End Function
@@ -1397,6 +1426,10 @@ Namespace Runtime
             If TypeOf target Is FsStats Then
                 Return FsModule.DispatchStats(DirectCast(target, FsStats), name, args)
             End If
+            If TypeOf target Is JsFetchHeaders Then Return DirectCast(target, JsFetchHeaders).Invoke(name, args)
+            If TypeOf target Is JsFetchResponse Then Return DirectCast(target, JsFetchResponse).Invoke(name, args)
+            If TypeOf target Is JsHttpClientRequest Then Return DirectCast(target, JsHttpClientRequest).Invoke(name, args)
+            If TypeOf target Is JsHttpIncomingMessage Then Return DirectCast(target, JsHttpIncomingMessage).Invoke(name, args)
             If TypeOf target Is NativeObject Then
                 Select Case DirectCast(target, NativeObject).Name
                     Case "console" : Return BuiltinConsole(name, args)
@@ -1414,6 +1447,8 @@ Namespace Runtime
                     Case "Buffer" : Return BufferModule.Dispatch(name, args)
                     Case "path" : Return PathModule.Dispatch(name, args)
                     Case "process" : Return ProcessModule.Dispatch(name, args)
+                    Case "http" : Return HttpModule.Dispatch(False, name, args)
+                    Case "https" : Return HttpModule.Dispatch(True, name, args)
                 End Select
             End If
             ' static helpers on the Number / String / Boolean function objects
@@ -1926,6 +1961,8 @@ Namespace Runtime
                 Case "isFinite" : Return Not Double.IsNaN(JsNum(Arg(args, 0)))
                 Case "parseInt" : Return ParseIntPrefix(JsStr(Arg(args, 0)))
                 Case "parseFloat" : Return ParseFloatPrefix(JsStr(Arg(args, 0)))
+                Case "fetch" : Return FetchModule.Fetch(args)
+                Case "Headers" : Return New JsFetchHeaders(Arg(args, 0))
                 ' the Error hierarchy is callable without 'new', returning an error object
                 Case "Error", "TypeError", "RangeError", "SyntaxError", "ReferenceError"
                     Return BuiltinErrorCtor(name, args)
@@ -2386,6 +2423,47 @@ Namespace Runtime
 
         <ThreadStatic>
         Private _microtasks As Queue(Of Action)
+        <ThreadStatic>
+        Private _rejectedPromises As List(Of JsPromise)
+
+        ''' <summary>Forget rejection tracking at the start of a fresh script run.</summary>
+        Public Sub ResetRejectedPromises()
+            _rejectedPromises = Nothing
+        End Sub
+
+        ''' <summary>Record a rejected promise until a handler, await or aggregate consumes it.</summary>
+        Public Sub TrackRejectedPromise(p As JsPromise)
+            If p Is Nothing Then Return
+            If _rejectedPromises Is Nothing Then _rejectedPromises = New List(Of JsPromise)()
+            If Not _rejectedPromises.Contains(p) Then _rejectedPromises.Add(p)
+        End Sub
+
+        ''' <summary>Mark a rejected promise's rejection as observed.</summary>
+        Public Sub MarkPromiseHandled(p As JsPromise)
+            If p Is Nothing OrElse _rejectedPromises Is Nothing Then Return
+            _rejectedPromises.Remove(p)
+        End Sub
+
+        ''' <summary>
+        ''' Throw if the script finished while a rejected Promise still had no handler.
+        ''' This is Node's default unhandled-rejection behaviour and makes failed async
+        ''' test assertions terminate NJS with a non-zero exit code.
+        ''' </summary>
+        Public Sub ThrowIfUnhandledRejection()
+            If _rejectedPromises Is Nothing OrElse _rejectedPromises.Count = 0 Then Return
+            Dim pending = _rejectedPromises.Where(Function(p) p.State = JsPromise.PromiseState.Rejected).ToList()
+            _rejectedPromises = Nothing
+            If pending.Count = 0 Then Return
+
+            Dim reason = pending(0).Result
+            Dim payload = TryCast(reason, JsError)
+            If payload IsNot Nothing Then
+                Throw New JsRuntimeException(New JsError("UnhandledPromiseRejection",
+                                                         "Unhandled promise rejection: " & payload.Message,
+                                                         payload.Original, payload.Frames))
+            End If
+            Throw JsRuntimeException.Error_("UnhandledPromiseRejection", "Unhandled promise rejection: " & JsStr(reason))
+        End Sub
 
         ''' <summary>Queue a microtask (promise reactions run here).</summary>
         Public Sub QueueMicrotask(job As Action)
@@ -2419,6 +2497,8 @@ Namespace Runtime
         Public Function JsAwait(value As Object) As Object
             Dim p = TryCast(value, JsPromise)
             If p Is Nothing Then Return value
+            p.Handled = True
+            MarkPromiseHandled(p)
 
             DrainMicrotasks()
             If p.State = JsPromise.PromiseState.Rejected Then
@@ -2472,6 +2552,10 @@ Namespace Runtime
                         Case "race"
                             For Each item In items
                                 Dim rp = TryCast(item, JsPromise)
+                                If rp IsNot Nothing Then
+                                    rp.Handled = True
+                                    MarkPromiseHandled(rp)
+                                End If
                                 If rp Is Nothing Then Return JsPromiseOf(item, True)
                                 If rp.State = JsPromise.PromiseState.Fulfilled Then Return JsPromiseOf(rp.Result, True)
                                 If rp.State = JsPromise.PromiseState.Rejected Then Return JsPromiseOf(rp.Result, False)
@@ -2481,6 +2565,10 @@ Namespace Runtime
                             Dim rejections As New List(Of Object)
                             For Each item In items
                                 Dim rp = TryCast(item, JsPromise)
+                                If rp IsNot Nothing Then
+                                    rp.Handled = True
+                                    MarkPromiseHandled(rp)
+                                End If
                                 If rp Is Nothing Then Return JsPromiseOf(item, True)
                                 If rp.State = JsPromise.PromiseState.Fulfilled Then Return JsPromiseOf(rp.Result, True)
                                 If rp.State = JsPromise.PromiseState.Rejected Then rejections.Add(rp.Result)
@@ -2490,6 +2578,10 @@ Namespace Runtime
                             Dim values As New List(Of Object)
                             For Each item In items
                                 Dim rp = TryCast(item, JsPromise)
+                                If rp IsNot Nothing Then
+                                    rp.Handled = True
+                                    MarkPromiseHandled(rp)
+                                End If
                                 If rp Is Nothing Then
                                     values.Add(item)
                                 ElseIf rp.State = JsPromise.PromiseState.Rejected Then
@@ -2503,6 +2595,10 @@ Namespace Runtime
                             Dim settled As New List(Of Object)
                             For Each item In items
                                 Dim rp = TryCast(item, JsPromise)
+                                If rp IsNot Nothing Then
+                                    rp.Handled = True
+                                    MarkPromiseHandled(rp)
+                                End If
                                 Dim entry As New Dictionary(Of String, Object)
                                 If rp Is Nothing OrElse rp.State = JsPromise.PromiseState.Fulfilled Then
                                     entry("status") = "fulfilled"

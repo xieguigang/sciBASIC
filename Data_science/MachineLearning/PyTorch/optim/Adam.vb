@@ -144,7 +144,7 @@ Namespace optim
                 End If
             Next
 
-            Dim stepTensor As Tensor
+            Dim stepTensor As Tensor = Nothing
 
             If state.TryGetTensor("step", stepTensor) AndAlso stepTensor.Length > 0 Then
                 Me.StepCount = CLng(stepTensor.Data(0))

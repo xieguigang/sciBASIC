@@ -91,6 +91,8 @@ Namespace Runtime
 
         Public Property State As PromiseState = PromiseState.Pending
         Public Property Result As Object
+        ''' <summary>Set once a handler/await/aggregate consumes this promise's rejection.</summary>
+        Friend Property Handled As Boolean
 
         Private ReadOnly _reactions As New List(Of PromiseReaction)
 
@@ -111,6 +113,7 @@ Namespace Runtime
             If State <> PromiseState.Pending Then Return
             State = PromiseState.Rejected
             Result = reason
+            If Not Handled Then JsRuntime.TrackRejectedPromise(Me)
             Flush()
         End Sub
 
@@ -119,7 +122,11 @@ Namespace Runtime
             Dim inner = TryCast(value, JsPromise)
             If inner Is Nothing Then
                 Fulfill(value)
-            ElseIf inner.State = PromiseState.Fulfilled Then
+                Return
+            End If
+            inner.Handled = True
+            JsRuntime.MarkPromiseHandled(inner)
+            If inner.State = PromiseState.Fulfilled Then
                 Fulfill(inner.Result)
             ElseIf inner.State = PromiseState.Rejected Then
                 Reject(inner.Result)
@@ -134,6 +141,8 @@ Namespace Runtime
 
         ''' <summary>Register reactions; returns the chained promise.</summary>
         Public Function [Then](onFulfilled As Object, onRejected As Object) As JsPromise
+            Handled = True
+            JsRuntime.MarkPromiseHandled(Me)
             Dim child As New JsPromise()
             Dim reaction As New PromiseReaction(Me, onFulfilled, onRejected, child)
             If State = PromiseState.Pending Then

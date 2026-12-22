@@ -383,6 +383,23 @@ Namespace Math
             Return rand_normal
         End Function
 
+        <Extension>
+        Public Function Gaussian(rnd As Random) As Double
+            Dim u As Double = std.Max(rnd.NextDouble(), 0.0000001)
+            Dim v As Double = rnd.NextDouble()
+
+            Return std.Sqrt(-2.0 * std.Log(u)) * std.Cos(2.0 * std.PI * v)
+        End Function
+
+        ''' <summary>Box-Muller 变换生成标准正态随机数。</summary>
+        <Extension>
+        Public Function BoxMullerGaussian(random As Random) As Double
+            Dim u1 As Double = 1.0 - random.NextDouble()
+            Dim u2 As Double = 1.0 - random.NextDouble()
+
+            Return std.Sqrt(-2.0 * std.Log(u1)) * std.Cos(2.0 * std.PI * u2)
+        End Function
+
         Public Function GetNextNormalNumber() As Double
             Dim u1 As Double = 1.0 - seeds.NextDouble() 'uniform(0,1] random doubles
             Dim u2 As Double = 1.0 - seeds.NextDouble()

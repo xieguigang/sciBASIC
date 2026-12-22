@@ -227,7 +227,7 @@ Namespace Runtime
 
         ''' <summary>按名称查找张量。</summary>
         Public Function FindTensor(name As String) As DmlGraphTensor
-            Dim node As DmlGraphTensor
+            Dim node As DmlGraphTensor = Nothing
 
             If _byName.TryGetValue(name, node) Then
                 Return node

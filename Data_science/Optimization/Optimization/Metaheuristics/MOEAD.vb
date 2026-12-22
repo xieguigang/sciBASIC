@@ -4,6 +4,7 @@
 ' /********************************************************************************/
 
 Imports System.Linq
+Imports Microsoft.VisualBasic.ApplicationServices.Terminal.ProgressBar.Tqdm
 Imports Microsoft.VisualBasic.Optimization.Core
 Imports Microsoft.VisualBasic.Optimization.MultiObjective
 Imports std = System.Math
@@ -34,15 +35,17 @@ Namespace Metaheuristics
 
             Dim neighborhoods As Integer()() = New Integer(size - 1)() {}
             Dim neighborCount As Integer = std.Max(2, std.Min(options.NeighborhoodSize, size))
+            Dim offset As Integer
 
             For i As Integer = 0 To size - 1
+                offset = i
                 neighborhoods(i) = Enumerable.Range(0, size) _
-                    .OrderBy(Function(j) distance(weights(i), weights(j))) _
+                    .OrderBy(Function(j) distance(weights(offset), weights(j))) _
                     .Take(neighborCount) _
                     .ToArray()
             Next
 
-            For iteration As Integer = 1 To options.MaxIterations
+            For Each iteration As Integer In TqdmWrapper.Range(1, options.MaxIterations)
                 If ctx.Budget.Stopped Then Exit For
 
                 For i As Integer = 0 To size - 1

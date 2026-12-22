@@ -94,8 +94,12 @@ Public Class PLS
         dataArray = statObject.CopyX()
         yArray = statObject.CopyY()
 
-        Dim ssPred, cPred As Double()
-        Dim wPred, pPred, tPred, uPred As Double(,)
+        Dim ssPred As Double() = Nothing
+        Dim cPred As Double() = Nothing
+        Dim wPred As Double(,) = Nothing
+        Dim pPred As Double(,) = Nothing
+        Dim tPred As Double(,) = Nothing
+        Dim uPred As Double(,) = Nothing
 
         PlsModeling(optfactor, yArray, dataArray, ssPred, wPred, pPred, cPred, tPred, uPred)
 

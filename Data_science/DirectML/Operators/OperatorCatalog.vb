@@ -178,7 +178,7 @@ Namespace Operators
 
         ''' <summary>查询映射说明。</summary>
         Public Function Find(opType As String) As DmlOperatorSupport
-            Dim support As DmlOperatorSupport
+            Dim support As DmlOperatorSupport = Nothing
 
             If _table.TryGetValue(opType, support) Then
                 Return support

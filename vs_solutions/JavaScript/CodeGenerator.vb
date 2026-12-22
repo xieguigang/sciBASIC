@@ -1387,6 +1387,10 @@ Public NotInheritable Class CodeGenerator
             Case "path" : Return "JsRuntime.PathBuiltin"
             Case "process" : Return "JsRuntime.ProcessBuiltin"
             Case "Buffer" : Return "JsRuntime.BufferBuiltin"
+            Case "http" : Return "JsRuntime.HttpBuiltin"
+            Case "https" : Return "JsRuntime.HttpsBuiltin"
+            Case "ArrayBuffer" : Return "JsRuntime.ArrayBufferBuiltin"
+            Case "Uint8Array" : Return "JsRuntime.Uint8ArrayBuiltin"
             Case "__dirname" : Return "ProcessModule.ScriptDir"
             Case "__filename" : Return "ProcessModule.ScriptFile"
             Case "TypeError", "RangeError", "SyntaxError", "ReferenceError"
@@ -1394,7 +1398,7 @@ Public NotInheritable Class CodeGenerator
             Case "undefined" : Return "JsRuntime.Undef"
             Case "NaN" : Return "Double.NaN"
             Case "Infinity" : Return "Double.PositiveInfinity"
-            Case "parseInt", "parseFloat", "isNaN", "isFinite", "String", "Number", "Boolean"
+            Case "parseInt", "parseFloat", "isNaN", "isFinite", "String", "Number", "Boolean", "fetch", "Headers"
                 Return $"JsRuntime.JsGet(JsRuntime.GlobalObj, {VbString(name)})"
             ' script introspection magics: resolved through the same 'global' object as the
             ' interpreter does, so here()/scriptDir()/... behave identically in translated code

@@ -32,6 +32,10 @@ Module Program
             Call RunSuite("suite:raw-errors", AddressOf SnappyRawTests.Errors)
             Call RunSuite("suite:framed", AddressOf SnappyFramedTests.RoundTripAndChunks)
             Call RunSuite("suite:framed-errors", AddressOf SnappyFramedTests.Errors)
+            Call RunSuite("suite:zstd-vectors", AddressOf ZstdTests.Vectors)
+            Call RunSuite("suite:zstd-roundtrip", AddressOf ZstdTests.RoundTrip)
+            Call RunSuite("suite:zstd-streams", AddressOf ZstdTests.Streams)
+            Call RunSuite("suite:zstd-errors", AddressOf ZstdTests.Errors)
             Call RunSuite("suite:alloc-bench", AddressOf AllocBench.Run)
         Catch ex As Exception
             Call DebugAudit.Mark("fatal", ex.ToString())

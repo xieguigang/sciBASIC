@@ -267,7 +267,10 @@ Namespace Kernel.BayesianBeliefNetwork
                     If i = j OrElse raw(i).Length > raw(j).Length Then
                         Continue For
                     End If
-                    If raw(i).All(Function(x) raw(j).Contains(x)) Then
+
+                    Dim offset As Integer = j
+
+                    If raw(i).All(Function(x) raw(offset).Contains(x)) Then
                         If raw(i).Length = raw(j).Length Then
                             ' 大小相同的重复团只保留第一个
                             redundant = (j < i)

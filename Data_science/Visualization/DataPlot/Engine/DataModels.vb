@@ -666,6 +666,10 @@ Public Class BarDataGroup
 
         Return out
     End Function
+
+    Public Shared Narrowing Operator CType(barData As BarDataGroup) As BarSerial()
+        Throw New NotImplementedException
+    End Operator
 End Class
 
 ''' <summary>样本正态性视图需要的矩估计结果（由统计量被调用方填进来）</summary>

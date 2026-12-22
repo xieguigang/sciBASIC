@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>test</RootNamespace>
+    <AssemblyName>Microsoft.VisualBasic.MachineLearning.JAX.Tests</AssemblyName>
+    <StartupObject>test.Tests.Program</StartupObject>
+    <OptionInfer>On</OptionInfer>
+    <OptionExplicit>On</OptionExplicit>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\JAX.vbproj" />
+    <ProjectReference Include="..\..\TensorFlow\TensorFlow.vbproj" />
+    <ProjectReference Include="..\..\..\..\Microsoft.VisualBasic.Core\src\Core.vbproj" />
+  </ItemGroup>
+
+</Project>

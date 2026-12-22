@@ -89,7 +89,7 @@ Namespace Core
 
         ''' <summary>取出张量参数；不存在时返回 <c>Nothing</c>。</summary>
         Public Function GetTensor(name As String) As Tensor
-            Dim value As Tensor
+            Dim value As Tensor = Nothing
 
             If _tensors.TryGetValue(name, value) Then
                 Return value

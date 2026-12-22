@@ -21,13 +21,13 @@
     <Version>10.8.9840.27444</Version>
     <AssemblyVersion>1.0.9840.27444</AssemblyVersion>
     <Title>Binary Data Stream Reader, Writer and Compression Codec Toolkit</Title>
-    <Description>A low-level binary data toolkit for sciBASIC#: endianness-aware BinaryReader and BinaryWriter extensions, a Java-style ByteBuffer, a pooled buffer allocator, BZip2, LZW, LZ4, LZMA and Snappy compression codecs, XDR encoding and a Python pickle codec for parsing custom binary file formats.</Description>
+    <Description>A low-level binary data toolkit for sciBASIC#: endianness-aware BinaryReader and BinaryWriter extensions, a Java-style ByteBuffer, a pooled buffer allocator, BZip2, LZW, LZ4, LZMA, Snappy and Zstandard compression codecs, XDR encoding and a Python pickle codec for parsing custom binary file formats.</Description>
     <AssemblyTitle>Microsoft.VisualBasic.Data.IO</AssemblyTitle>
     <Authors>xieguigang &lt;I@xieguigang.me&gt;</Authors>
     <Company>sciBASIC.NET Foundation</Company>
     <Copyright>Copyright (c) sciBASIC.NET Foundation</Copyright>
-    <PackageTags>scibasic;binary-data;endianness;buffer-pool;snappy;bzip2;lzw;pickle;xdr</PackageTags>
-    <PackageReleaseNotes>This cycle: Added a pooled buffer allocator with allocation benchmarks; Improved the BinaryDataReader/Writer and the Snappy raw encoder and input stream; Fixed the namespace reference errors.</PackageReleaseNotes>
+    <PackageTags>scibasic;binary-data;endianness;buffer-pool;snappy;zstd;zstandard;bzip2;lzw;pickle;xdr</PackageTags>
+    <PackageReleaseNotes>This cycle: Added Zstandard (Zstd) compression based on the pure-managed ZstdSharp port, with block-level APIs and streaming input/output; Added a pooled buffer allocator with allocation benchmarks; Improved the BinaryDataReader/Writer and the Snappy raw encoder and input stream.</PackageReleaseNotes>
     <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>
 
@@ -256,6 +256,10 @@
       <Pack>True</Pack>
       <PackagePath>\</PackagePath>
     </None>
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="ZstdSharp.Port" Version="0.8.8" />
   </ItemGroup>
 
   <ItemGroup>

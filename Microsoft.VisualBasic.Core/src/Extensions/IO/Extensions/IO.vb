@@ -420,4 +420,17 @@ Public Module IOExtensions
         End If
         Return rawStream.FlushStream(savePath)
     End Function
+
+    <Extension>
+    Public Function DirectoryTotalSize(dir As String) As Long
+        Return FileIO.Directory.FromLocalFileSystem(dir).TotalSize
+    End Function
+
+    <Extension>
+    Public Function TotalSize(dir As IFileSystemEnvironment) As Long
+        Dim allFiles As String() = dir.GetFiles.ToArray
+        Dim allSizes As Long() = allFiles.Select(Function(f) dir.FileSize(f)).ToArray
+
+        Return allSizes.Sum
+    End Function
 End Module

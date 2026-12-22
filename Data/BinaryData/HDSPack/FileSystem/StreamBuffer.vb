@@ -246,7 +246,7 @@ Namespace FileSystem
             basefile.Position = block.offset
 
             Dim length As Integer = CInt(buffer.Length)
-            Dim view As ArraySegment(Of Byte)
+            Dim view As ArraySegment(Of Byte) = Nothing
 
             ' MemoryStream.ToArray 会把整个内存块再完整复制一份；
             ' 这里直接取底层缓冲完成零拷贝写出。

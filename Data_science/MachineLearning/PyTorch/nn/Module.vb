@@ -269,7 +269,7 @@ Namespace nn
             Dim loaded As Integer = 0
 
             For Each item As NamedParameter In parameters
-                Dim tensor As Tensor
+                Dim tensor As Tensor = Nothing
 
                 If state.TryGetTensor(item.Name, tensor) Then
                     Call CopyInto(item.Name, item.Value.Data, tensor)
@@ -278,7 +278,7 @@ Namespace nn
             Next
 
             For Each item As KeyValuePair(Of String, Tensor) In buffers
-                Dim tensor As Tensor
+                Dim tensor As Tensor = Nothing
 
                 If state.TryGetTensor(item.Key, tensor) Then
                     Call CopyInto(item.Key, item.Value, tensor)

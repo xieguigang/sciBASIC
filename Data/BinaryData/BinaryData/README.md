@@ -6,7 +6,7 @@
 
 - **字节序**：同一份 spec 在大小端机器上读出来完全不同；
 - **字符串长度前缀**：1 字节 / 2 字节 / 4 字节 / 零结尾，各不相同；
-- **压缩**：BZip2、LZW、Snappy 是常见的内嵌压缩；
+- **压缩**：BZip2、LZW、Snappy、Zstandard 是常见的内嵌压缩；
 - **偏移回填**：写文件时先占位、最后再回填长度或偏移；
 - **异构载荷**：XDR、Python pickle、Java 风格的缓冲区语义。
 
@@ -15,7 +15,7 @@
 ## 设计目标
 
 - **格式可切换**：字节序、字符串格式、日期格式都是**运行时可切换的属性**，而不是编译期分支；
-- **零原生依赖**：BZip2、LZW、LZ4、LZMA 与 Snappy 均为纯托管实现；
+- **零原生依赖**：BZip2、LZW、LZ4、LZMA、Snappy 与 Zstandard 均为纯托管实现；
 - **可回填**：写入器支持先保留偏移、写完后再回填，这是生成「长度未知的块」的关键能力。
 
 ## 核心特性
@@ -23,6 +23,7 @@
 - `BinaryDataReader` / `BinaryDataWriter` 扩展了 `BinaryReader` / `BinaryWriter`：可切换的 `ByteOrder`、`BinaryStringFormat` 字符串编码（`ByteLengthPrefix`、`WordLengthPrefix`、`DwordLengthPrefix`、`UInt32LengthPrefix`、`ZeroTerminated`）与 `BinaryDateTimeFormat` 日期编码；
 - **纯托管 BZip2**：块压缩 / 解压、Huffman 阶段、MTF+RLE2、DivSufSort 与 CRC32，配合 LZW `Encoder` / `Decoder`；
 - **纯托管 Snappy**：原始块（raw block）压缩 / 解压，以及带 stream identifier、压缩 / 未压缩 / 可跳过分块与 masked CRC32C 校验的 framed 流式格式；
+- **纯托管 Zstandard**：RFC 8878 标准 frame 的一次性压缩 / 解压，以及流式读写，基于 zstd v1.6.0 的纯 C# 移植，兼容 zstd 命令行、python-zstandard 等实现；
 - **Python pickle 编解码**：`MinimalPicklePickler` / `MinimalPickleUnpickler` 把 Python 的 tuple、set、复数与通用对象图映射到 .NET 类型，并且支持 **.NET CLR 对象的往返**（`Pickle` 保存后再 `Unpickle` 得到原始类型而不是 `PythonObject` 包装器）；
 - **Java 风格 `ByteBuffer`**：position / limit / flip / compact 语义；XDR 打包辅助；以及特性驱动的结构映射（`BindAttribute`、`FieldAttribute`、`ReaderProvider`）。
 
@@ -37,6 +38,8 @@
 - `Microsoft.VisualBasic.Data.IO.Snappy.Snappy` —— Snappy 原始块压缩 / 解压、长度查询与合法性检查；
 - `Microsoft.VisualBasic.Data.IO.Snappy.SnappyOutputStream` / `SnappyInputStream` —— Snappy framed 分块流读写；
 - `Microsoft.VisualBasic.Data.IO.Snappy.Crc32C` —— CRC32C（Castagnoli）计算与 framed 流掩码；
+- `Microsoft.VisualBasic.Data.IO.Zstd.Zstd` —— Zstandard frame 压缩 / 解压、长度查询、魔数与合法性检查；
+- `Microsoft.VisualBasic.Data.IO.Zstd.ZstdOutputStream` / `ZstdInputStream` —— Zstandard 流式压缩写入与解压读取；
 - `Microsoft.VisualBasic.Data.IO.Pickle.MinimalPickleUnpickler` / `MinimalPicklePickler` —— Python pickle 解码 / 编码；
 - `Microsoft.VisualBasic.Data.IO.Xdr.XdrEncoding` —— XDR（RFC 4506）编码辅助。
 
@@ -96,6 +99,43 @@ End Using
 - framed 流的分块未压缩数据上限为 65536 字节，压缩后没有变小时自动写作未压缩分块；
 - CRC32C 使用 Castagnoli 多项式 `0x82F63B78`，与 BZip2 的 IEEE CRC32 不同，`Crc32C` 公开了计算、掩码与反掩码方法；
 - 控制台测试位于 `test/`，运行后会在输出目录生成 `snappy-test-report.json`。
+
+## Zstandard 压缩
+
+Zstandard（RFC 8878）提供可调节窗口与压缩级别，兼顾压缩率与速度。本库通过纯托管移植提供标准 frame 格式，可与 zstd 生态互操作：
+
+```vbnet
+Imports Microsoft.VisualBasic.Data.IO.Zstd
+
+' 1) 一次性压缩 / 解压
+Dim packed As Byte() = Zstd.Compress(payload, level:=6)
+Dim original As Byte() = Zstd.Uncompress(packed)
+
+' 查询 frame 声明的未压缩大小（-1 表示未知）；判断魔数与缓冲区合法性
+Dim size As Long = Zstd.GetDecompressedSize(packed)
+Dim ok As Boolean = Zstd.IsValidCompressedBuffer(packed)
+
+' 2) 流式压缩与解压
+Using output As New MemoryStream()
+    Using compressor As New ZstdOutputStream(output, level:=6, leaveOpen:=True)
+        compressor.Write(payload, 0, payload.Length)
+    End Using
+
+    Using input As New MemoryStream(output.ToArray())
+        Using decompressor As New ZstdInputStream(input, leaveOpen:=True)
+            Using restored As New MemoryStream()
+                decompressor.CopyTo(restored)
+                ' restored.ToArray() 即原始 payload
+            End Using
+        End Using
+    End Using
+End Using
+```
+
+- 输出是标准 zstd frame，可与 `zstd` 命令行、python-zstandard 等实现互相解压；
+- 支持拼接的多个 frame 与可跳过分块（skippable frame）；
+- 底层为 `ZstdSharp.Port`（zstd v1.6.0 纯 C# 移植），无需加载任何原生动态库；
+- 压缩级别遵循 zstd 语义：负数偏速度，22 偏压缩率，默认 3。
 
 ## 实现要点
 
@@ -157,5 +197,5 @@ EMPTY_TUPLE / REDUCE          # 构造一个"未填充"的实例
 
 - Assembly：`Microsoft.VisualBasic.Data.BinaryData`
 - TargetFramework：`net10.0`
-- Tags：`scibasic;binary-data;binary-reader;endianness;bzip2;lzw;snappy;xdr;pickle;byte-buffer`
+- Tags：`scibasic;binary-data;binary-reader;endianness;bzip2;lzw;snappy;zstd;zstandard;xdr;pickle;byte-buffer`
 - 许可：GPL-3.0-or-later

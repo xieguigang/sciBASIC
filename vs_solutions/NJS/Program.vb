@@ -12,7 +12,7 @@ Imports JsProgram = Microsoft.VisualBasic.ApplicationServices.VM.JavaScript.Prog
 ''' <para>
 ''' <c>njs script.js [args...]</c> runs a file in a Node style environment
 ''' (process.cwd / __dirname / __filename / process.argv plus the fs / path / process /
-''' Buffer modules), designed so its stdout can be diffed against
+''' Buffer / http / https modules and browser-style fetch / Headers globals), designed so its stdout can be diffed against
 ''' <c>node &lt;script.js&gt;</c>.
 ''' </para>
 ''' <para>

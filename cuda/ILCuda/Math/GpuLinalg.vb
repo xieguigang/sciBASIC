@@ -253,6 +253,389 @@ Namespace Math
         ' 内部工具
         ' ==================================================================
 
+        ' ==================================================================
+        ' 批量小矩阵：对称特征分解（Jacobi eigh）与 3x3 SVD
+        ' ==================================================================
+
+        ''' <summary>
+        ''' 批量对称特征分解（FP32）：输入 batch 个 [n,n] 对称矩阵（n &lt;= 8）；
+        ''' 输出特征值升序 [batch, n] 与特征向量 [batch, n, n]（列 col 对应特征值 col）。
+        ''' </summary>
+        Public Function EighSymmetric(engine As CudaEngine, a As Single(), n As Integer, batch As Integer) As (Eigenvalues As Single(), Eigenvectors As Single())
+            ValidateEigh(a.Length, n, batch)
+
+            If engine Is Nothing OrElse Not CanUseGpuByName(engine, KernelNames.EighSymF32) Then
+                Return EighSymmetricSingleCpu(a, n, batch)
+            End If
+
+            Using da As New DeviceBuffer(Of Single)(a.Length),
+                  dw As New DeviceBuffer(Of Single)(batch * n),
+                  dv As New DeviceBuffer(Of Single)(batch * n * n)
+
+                da.Write(a)
+
+                Dim grid As Integer = (batch + 31) \ 32
+
+                engine.GetKernel(KernelNames.EighSymF32).Launch(
+                    CType(Nothing, CudaStream), grid, 1, 32, 1, 0, da, dw, dv, n, batch)
+
+                Return (dw.Read(), dv.Read())
+            End Using
+        End Function
+
+        ''' <summary>批量对称特征分解（FP64）。</summary>
+        Public Function EighSymmetric(engine As CudaEngine, a As Double(), n As Integer, batch As Integer) As (Eigenvalues As Double(), Eigenvectors As Double())
+            ValidateEigh(a.Length, n, batch)
+
+            If engine Is Nothing OrElse Not CanUseGpuByName(engine, KernelNames.EighSymF64) Then
+                Return EighSymmetricCpu(a, n, batch)
+            End If
+
+            Using da As New DeviceBuffer(Of Double)(a.Length),
+                  dw As New DeviceBuffer(Of Double)(batch * n),
+                  dv As New DeviceBuffer(Of Double)(batch * n * n)
+
+                da.Write(a)
+
+                Dim grid As Integer = (batch + 31) \ 32
+
+                engine.GetKernel(KernelNames.EighSymF64).Launch(
+                    CType(Nothing, CudaStream), grid, 1, 32, 1, 0, da, dw, dv, n, batch)
+
+                Return (dw.Read(), dv.Read())
+            End Using
+        End Function
+
+        ''' <summary>eigh 的 CPU 参考实现（双精度）。</summary>
+        Public Function EighSymmetricCpu(a As Double(), n As Integer, batch As Integer) As (Eigenvalues As Double(), Eigenvectors As Double())
+            ValidateEigh(a.Length, n, batch)
+
+            Dim w(batch * n - 1) As Double
+            Dim v(batch * n * n - 1) As Double
+
+            For idx As Integer = 0 To batch - 1
+                Dim matA(n - 1, n - 1) As Double
+                Dim matV(n - 1, n - 1) As Double
+                Dim srcBase As Integer = idx * n * n
+
+                For i As Integer = 0 To n - 1
+                    For j As Integer = 0 To n - 1
+                        matA(i, j) = a(srcBase + i * n + j)
+                        matV(i, j) = If(i = j, 1.0, 0.0)
+                    Next
+                Next
+
+                For i As Integer = 0 To n - 1
+                    For j As Integer = i + 1 To n - 1
+                        Dim avg As Double = 0.5 * (matA(i, j) + matA(j, i))
+                        matA(i, j) = avg
+                        matA(j, i) = avg
+                    Next
+                Next
+
+                For sweep As Integer = 0 To 63
+                    Dim off As Double = 0.0
+
+                    For p As Integer = 0 To n - 2
+                        For q As Integer = p + 1 To n - 1
+                            off += matA(p, q) * matA(p, q)
+                        Next
+                    Next
+
+                    If off <= 1.0E-30 Then Exit For
+
+                    For p As Integer = 0 To n - 2
+                        For q As Integer = p + 1 To n - 1
+                            Dim apq As Double = matA(p, q)
+                            If std.Abs(apq) <= 1.0E-18 Then Continue For
+
+                            Dim app As Double = matA(p, p)
+                            Dim aqq As Double = matA(q, q)
+                            Dim tau As Double = (aqq - app) / (2.0 * apq)
+                            Dim t As Double = If(tau >= 0.0, 1.0, -1.0) / (std.Abs(tau) + std.Sqrt(1.0 + tau * tau))
+                            Dim c As Double = 1.0 / std.Sqrt(1.0 + t * t)
+                            Dim s As Double = t * c
+
+                            matA(p, p) = app - t * apq
+                            matA(q, q) = aqq + t * apq
+                            matA(p, q) = 0.0
+                            matA(q, p) = 0.0
+
+                            For i As Integer = 0 To n - 1
+                                If i = p OrElse i = q Then Continue For
+
+                                Dim aip As Double = matA(i, p)
+                                Dim aiq As Double = matA(i, q)
+                                matA(i, p) = c * aip - s * aiq
+                                matA(p, i) = matA(i, p)
+                                matA(i, q) = s * aip + c * aiq
+                                matA(q, i) = matA(i, q)
+                            Next
+
+                            For i As Integer = 0 To n - 1
+                                Dim vip As Double = matV(i, p)
+                                Dim viq As Double = matV(i, q)
+                                matV(i, p) = c * vip - s * viq
+                                matV(i, q) = s * vip + c * viq
+                            Next
+                        Next
+                    Next
+                Next
+
+                Dim order(n - 1) As Integer
+
+                For i As Integer = 0 To n - 1
+                    order(i) = i
+                Next
+
+                For i As Integer = 0 To n - 2
+                    Dim minPos As Integer = i
+
+                    For j As Integer = i + 1 To n - 1
+                        If matA(order(j), order(j)) < matA(order(minPos), order(minPos)) Then minPos = j
+                    Next
+
+                    Dim tmp As Integer = order(i)
+                    order(i) = order(minPos)
+                    order(minPos) = tmp
+                Next
+
+                For col As Integer = 0 To n - 1
+                    w(idx * n + col) = matA(order(col), order(col))
+                Next
+
+                For row As Integer = 0 To n - 1
+                    For col As Integer = 0 To n - 1
+                        v((idx * n + row) * n + col) = matV(row, order(col))
+                    Next
+                Next
+            Next
+
+            Return (w, v)
+        End Function
+
+        Private Function EighSymmetricSingleCpu(a As Single(), n As Integer, batch As Integer) As (Eigenvalues As Single(), Eigenvectors As Single())
+            Dim ad(batch * n * n - 1) As Double
+
+            For i As Integer = 0 To ad.Length - 1
+                ad(i) = CDbl(a(i))
+            Next
+
+            Dim r = EighSymmetricCpu(ad, n, batch)
+            Dim w(batch * n - 1) As Single
+            Dim v(batch * n * n - 1) As Single
+
+            For i As Integer = 0 To w.Length - 1
+                w(i) = CSng(r.Eigenvalues(i))
+            Next
+
+            For i As Integer = 0 To v.Length - 1
+                v(i) = CSng(r.Eigenvectors(i))
+            Next
+
+            Return (w, v)
+        End Function
+
+        Private Sub ValidateEigh(count As Integer, n As Integer, batch As Integer)
+            If n <= 0 OrElse n > 8 Then Throw New ArgumentOutOfRangeException(NameOf(n), "eigh 目前支持 n = 1..8")
+            If batch <= 0 Then Throw New ArgumentOutOfRangeException(NameOf(batch))
+            If count <> batch * n * n Then Throw New ArgumentException($"A 长度 {count} 与 batch*{n}*{n} 不一致")
+        End Sub
+
+        ''' <summary>
+        ''' 批量 3x3 SVD（FP32）：输出 U、奇异值 S（降序）、Vt，均为单精度；
+        ''' U/Vt 的行主序布局满足 A ≈ U · diag(S) · Vt。
+        ''' </summary>
+        Public Function Svd3x3(engine As CudaEngine, a As Single(), batch As Integer) As (U As Single(), S As Single(), Vt As Single())
+            ValidateSvd(a.Length, batch)
+
+            If engine Is Nothing OrElse Not CanUseGpuByName(engine, KernelNames.Svd3x3F32) Then
+                Return Svd3x3SingleCpu(a, batch)
+            End If
+
+            Using da As New DeviceBuffer(Of Single)(a.Length),
+                  du As New DeviceBuffer(Of Single)(batch * 9),
+                  ds As New DeviceBuffer(Of Single)(batch * 3),
+                  dvt As New DeviceBuffer(Of Single)(batch * 9)
+
+                da.Write(a)
+
+                Dim grid As Integer = (batch + 31) \ 32
+
+                engine.GetKernel(KernelNames.Svd3x3F32).Launch(
+                    CType(Nothing, CudaStream), grid, 1, 32, 1, 0, da, du, ds, dvt, batch)
+
+                Return (du.Read(), ds.Read(), dvt.Read())
+            End Using
+        End Function
+
+        ''' <summary>批量 3x3 SVD（FP64）。</summary>
+        Public Function Svd3x3(engine As CudaEngine, a As Double(), batch As Integer) As (U As Double(), S As Double(), Vt As Double())
+            ValidateSvd(a.Length, batch)
+
+            If engine Is Nothing OrElse Not CanUseGpuByName(engine, KernelNames.Svd3x3F64) Then
+                Return Svd3x3Cpu(a, batch)
+            End If
+
+            Using da As New DeviceBuffer(Of Double)(a.Length),
+                  du As New DeviceBuffer(Of Double)(batch * 9),
+                  ds As New DeviceBuffer(Of Double)(batch * 3),
+                  dvt As New DeviceBuffer(Of Double)(batch * 9)
+
+                da.Write(a)
+
+                Dim grid As Integer = (batch + 31) \ 32
+
+                engine.GetKernel(KernelNames.Svd3x3F64).Launch(
+                    CType(Nothing, CudaStream), grid, 1, 32, 1, 0, da, du, ds, dvt, batch)
+
+                Return (du.Read(), ds.Read(), dvt.Read())
+            End Using
+        End Function
+
+        ''' <summary>3x3 SVD 的 CPU 参考实现（双精度单边 Jacobi）。</summary>
+        Public Function Svd3x3Cpu(a As Double(), batch As Integer) As (U As Double(), S As Double(), Vt As Double())
+            ValidateSvd(a.Length, batch)
+
+            Dim uOut(batch * 9 - 1) As Double
+            Dim sOut(batch * 3 - 1) As Double
+            Dim vtOut(batch * 9 - 1) As Double
+
+            For idx As Integer = 0 To batch - 1
+                Dim matA(2, 2) As Double
+                Dim matV(2, 2) As Double
+                Dim srcBase As Integer = idx * 9
+
+                For i As Integer = 0 To 2
+                    For j As Integer = 0 To 2
+                        matA(i, j) = a(srcBase + i * 3 + j)
+                        matV(i, j) = If(i = j, 1.0, 0.0)
+                    Next
+                Next
+
+                For sweep As Integer = 0 To 63
+                    Dim changed As Boolean = False
+
+                    For p As Integer = 0 To 1
+                        For q As Integer = p + 1 To 2
+                            Dim alpha As Double = 0.0, beta As Double = 0.0, gamma As Double = 0.0
+
+                            For i As Integer = 0 To 2
+                                alpha += matA(i, p) * matA(i, p)
+                                beta += matA(i, q) * matA(i, q)
+                                gamma += matA(i, p) * matA(i, q)
+                            Next
+
+                            Dim scale As Double = std.Sqrt(alpha * beta)
+                            If scale <= 1.0E-30 Then Continue For
+                            If std.Abs(gamma) <= 1.0E-30 * scale Then Continue For
+
+                            changed = True
+                            Dim zeta As Double = (beta - alpha) / (2.0 * gamma)
+                            Dim t As Double = If(zeta >= 0.0, 1.0, -1.0) / (std.Abs(zeta) + std.Sqrt(1.0 + zeta * zeta))
+                            Dim c As Double = 1.0 / std.Sqrt(1.0 + t * t)
+                            Dim s As Double = t * c
+
+                            For i As Integer = 0 To 2
+                                Dim ap As Double = matA(i, p)
+                                Dim aq As Double = matA(i, q)
+                                matA(i, p) = c * ap - s * aq
+                                matA(i, q) = s * ap + c * aq
+
+                                Dim vp As Double = matV(i, p)
+                                Dim vq As Double = matV(i, q)
+                                matV(i, p) = c * vp - s * vq
+                                matV(i, q) = s * vp + c * vq
+                            Next
+                        Next
+                    Next
+
+                    If Not changed Then Exit For
+                Next
+
+                Dim sigma(2) As Double
+                Dim perm As Integer() = {0, 1, 2}
+
+                For p As Integer = 0 To 2
+                    Dim n2 As Double = 0.0
+
+                    For i As Integer = 0 To 2
+                        n2 += matA(i, p) * matA(i, p)
+                    Next
+
+                    sigma(p) = std.Sqrt(n2)
+                Next
+
+                For i As Integer = 0 To 1
+                    Dim maxPos As Integer = i
+
+                    For j As Integer = i + 1 To 2
+                        If sigma(perm(j)) > sigma(perm(maxPos)) Then maxPos = j
+                    Next
+
+                    Dim tmp As Integer = perm(i)
+                    perm(i) = perm(maxPos)
+                    perm(maxPos) = tmp
+                Next
+
+                For k As Integer = 0 To 2
+                    Dim p As Integer = perm(k)
+                    Dim sig As Double = sigma(p)
+                    sOut(idx * 3 + k) = sig
+
+                    For i As Integer = 0 To 2
+                        Dim uv As Double = If(sig > 1.0E-30, matA(i, p) / sig, 0.0)
+                        uOut(idx * 9 + i * 3 + k) = uv
+                    Next
+
+                    For j As Integer = 0 To 2
+                        vtOut(idx * 9 + k * 3 + j) = matV(j, p)
+                    Next
+                Next
+            Next
+
+            Return (uOut, sOut, vtOut)
+        End Function
+
+        Private Function Svd3x3SingleCpu(a As Single(), batch As Integer) As (U As Single(), S As Single(), Vt As Single())
+            Dim ad(batch * 9 - 1) As Double
+
+            For i As Integer = 0 To ad.Length - 1
+                ad(i) = CDbl(a(i))
+            Next
+
+            Dim r = Svd3x3Cpu(ad, batch)
+            Dim u(batch * 9 - 1) As Single
+            Dim s(batch * 3 - 1) As Single
+            Dim vt(batch * 9 - 1) As Single
+
+            For i As Integer = 0 To u.Length - 1
+                u(i) = CSng(r.U(i))
+            Next
+
+            For i As Integer = 0 To s.Length - 1
+                s(i) = CSng(r.S(i))
+            Next
+
+            For i As Integer = 0 To vt.Length - 1
+                vt(i) = CSng(r.Vt(i))
+            Next
+
+            Return (u, s, vt)
+        End Function
+
+        Private Sub ValidateSvd(count As Integer, batch As Integer)
+            If batch <= 0 Then Throw New ArgumentOutOfRangeException(NameOf(batch))
+            If count <> batch * 9 Then Throw New ArgumentException($"A 长度 {count} 与 batch*9 不一致")
+        End Sub
+
+        Private Function CanUseGpuByName(engine As CudaEngine, kernelName As String) As Boolean
+            If engine Is Nothing Then Return False
+
+            Dim kernel As CudaKernel = Nothing
+            Return engine.TryGetKernel(kernelName, kernel)
+        End Function
+
         ''' <summary>规模过小、引擎缺失或内核缺失时走 CPU。</summary>
         Public Function CanUseGpu(engine As CudaEngine, elements As Long, kernelName As String) As Boolean
             If engine Is Nothing Then Return False

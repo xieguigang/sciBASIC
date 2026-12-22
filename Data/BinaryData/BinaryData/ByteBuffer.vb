@@ -177,7 +177,7 @@ Public Class ByteBuffer : Inherits DataView
         mode = IOWorkModes.Write
 
         Dim ms As MemoryStream = TryCast(stream, MemoryStream)
-        Dim view As ArraySegment(Of Byte)
+        Dim view As ArraySegment(Of Byte) = Nothing
 
         ' Stream.CopyTo 每次调用都会租用约 80 KB 的内部临时数组，并且之后再拷贝一次到目标流。
         ' 这里直接访问 MemoryStream 的底层缓冲区完成零拷贝搬运，避免该临时数组分配。

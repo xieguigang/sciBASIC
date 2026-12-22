@@ -272,8 +272,7 @@ Namespace LASSO
             Return sb.ToString().Trim()
         End Function
 
-        <Obsolete("use toNumericTable instead", False)>
-        Public Function toDataFrame() As Dictionary(Of String, Array)
+        Public Function toDataFields() As Dictionary(Of String, Array)
             Dim len As Integer = intercepts.Length
             Dim weights As New Dictionary(Of String, Double())
 

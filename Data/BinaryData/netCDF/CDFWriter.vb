@@ -871,9 +871,9 @@ Public Class CDFWriter : Implements IDisposable
 
 #Region "IDisposable Support"
     ''' <summary>
-	''' Flag which prevents <see cref="Dispose(disposing As Boolean)"/> from running twice.
-	''' </summary>
-	Private disposedValue As Boolean ' To detect redundant calls
+    ''' Flag which prevents <see cref="Dispose"/> from running twice.
+    ''' </summary>
+    Private disposedValue As Boolean ' To detect redundant calls
     ''' <summary>
 	''' Flag which prevents <see cref="Save"/> from writing the file twice.
 	''' </summary>

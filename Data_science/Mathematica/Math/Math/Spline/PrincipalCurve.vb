@@ -67,7 +67,7 @@
 
 Imports Microsoft.VisualBasic.Imaging
 Imports Microsoft.VisualBasic.Imaging.Math2D
-Imports Microsoft.VisualBasic.Math.Distributions
+Imports gaussDist = Microsoft.VisualBasic.Math.Distributions.Gaussian
 Imports std = System.Math
 
 Namespace Interpolation
@@ -266,11 +266,11 @@ Namespace Interpolation
                 For Each proj In sortedProjections
                     ' 使用高斯核计算权重（基于参数距离）
                     Dim paramDistance = std.Abs(proj.CurveParameter - curveParam)
-                    Dim weight = Gaussian.StandadizedGaussianFunction(paramDistance, _bandwidth)
+                    Dim weight = gaussDist.StandadizedGaussianFunction(paramDistance, _bandwidth)
 
                     ' 也考虑数据点到当前曲线点的距离
                     Dim spatialDistance = _curvePoints(i).DistanceTo(proj.DataPoint)
-                    Dim spatialWeight = Gaussian.StandadizedGaussianFunction(spatialDistance, _bandwidth * 2)
+                    Dim spatialWeight = gaussDist.StandadizedGaussianFunction(spatialDistance, _bandwidth * 2)
 
                     Dim totalWeightHere = weight * spatialWeight
 

@@ -33,7 +33,7 @@ Namespace PT
         End Property
 
         Public Overrides Function ToString() As String
-            Dim shape As String = String.Join(", ", Shape)
+            Dim shape As String = String.Join(", ", Me.Shape)
 
             Return $"{Name}: [{shape}] {PtDataType.DTypeName(ElementType)}"
         End Function
@@ -150,7 +150,7 @@ Namespace PT
         ''' <param name="name">权重名称</param>
         ''' <param name="value">输出参数：命中的张量</param>
         Public Function TryGetTensor(name As String, ByRef value As Tensor) As Boolean
-            Dim entry As PtTensorEntry
+            Dim entry As PtTensorEntry = Nothing
 
             If TryGetEntry(name, entry) Then
                 value = entry.Value

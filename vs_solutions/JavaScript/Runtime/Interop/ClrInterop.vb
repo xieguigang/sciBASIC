@@ -550,6 +550,8 @@ Namespace Runtime
             Try
                 Return ClrConvert.ToJs(DirectCast(resolved.Info, MethodInfo).Invoke(instance, resolved.Args))
             Catch ex As Exception
+                Dim inner = If(TypeOf ex Is TargetInvocationException AndAlso ex.InnerException IsNot Nothing, ex.InnerException, ex)
+                If TypeOf inner Is HostTerminationSignal Then Throw inner
                 Throw ClrConvert.NormalizeFailure(ex)
             End Try
         End Function

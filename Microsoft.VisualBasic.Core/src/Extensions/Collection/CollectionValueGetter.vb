@@ -55,14 +55,11 @@
 
 Imports System.Reflection
 Imports System.Runtime.CompilerServices
+Imports Microsoft.VisualBasic.ApplicationServices.Debugging
 Imports Microsoft.VisualBasic.ComponentModel.Algorithm.base
 Imports Microsoft.VisualBasic.Language
-Imports std = System.Math
-
-#If DEBUG Then
 Imports Microsoft.VisualBasic.Serialization.JSON
-#End If
-
+Imports std = System.Math
 Public Module CollectionValueGetter
 
     <Extension>
@@ -336,21 +333,18 @@ Public Module CollectionValueGetter
     Public Function TryGetValue(Of TKey, TValue)(table As Dictionary(Of TKey, TValue),
                                                  keys As TKey(),
                                                  Optional [default] As TValue = Nothing,
-                                                 Optional mute As Boolean = False,
-                                                 <CallerMemberName>
-                                                 Optional trace$ = Nothing) As TValue
+                                                 <CallerArgumentExpression("table")> Optional tbl_expr As String = Nothing,
+                                                 <CallerArgumentExpression("keys")> Optional keys_expr As String = Nothing,
+                                                 <CallerFilePath> Optional sourceFile As String = Nothing,
+                                                 <CallerLineNumber> Optional line As Integer = -1,
+                                                 <CallerMemberName> Optional callee As String = Nothing) As TValue
+
+        Call DebugAudit.Check(Not table Is Nothing, "Hash_table is nothing!", tbl_expr, sourceFile, line, callee)
+        Call DebugAudit.Check(Not keys.IsNullOrEmpty, "Index key is nothing!", keys_expr, sourceFile, line, callee)
 
         ' 表示空的，或者键名是空的，都意味着键名不存在与表之中
         ' 直接返回默认值
-        If table Is Nothing Then
-#If DEBUG Then
-            Call PrintException("Hash_table is nothing!")
-#End If
-            Return [default]
-        ElseIf keys.IsNullOrEmpty Then
-#If DEBUG Then
-            Call PrintException("Index key is nothing!")
-#End If
+        If table Is Nothing OrElse keys.IsNullOrEmpty Then
             Return [default]
         Else
             ' scan the synonym keys
@@ -360,11 +354,8 @@ Public Module CollectionValueGetter
                 End If
             Next
 
-#If DEBUG Then
-            If Not mute Then
-                Call PrintException($"missing_index:={keys.Select(AddressOf Scripting.ToString).GetJson}!", trace)
-            End If
-#End If
+            Call DebugAudit.Check(False, $"missing_index:={keys.Select(AddressOf Scripting.ToString).GetJson}!", tbl_expr & $"({keys_expr})", sourceFile, line, callee)
+
             Return [default]
         End If
     End Function

@@ -7,7 +7,7 @@
     <OptionInfer>On</OptionInfer>
     <Version>10.8.9840.27444</Version>
     <AssemblyVersion>1.0.9840.27444</AssemblyVersion>
-    <Configurations>Debug;Release;nuget_release</Configurations>
+    <Configurations>Debug;Release;nuget_release;Rsharp_app_release</Configurations>
     <Platforms>AnyCPU;x64</Platforms>
     <Title>PyTorch-Compatible Autograd and Neural Network API over the sciBASIC# Tensor Engine</Title>
     <Description>A PyTorch style API for sciBASIC#: a tape based autograd engine with Variable and Parameter types, torch.nn layers (Linear, Conv2d, MaxPool2d, Embedding, LayerNorm, Dropout, Softmax and the standard activations) with PyTorch identical parameter names and weight layouts, SGD, Adam and AdamW optimizers, plus readers and writers for .pt archives, legacy torch.save files and state_dict round-tripping.</Description>
@@ -26,6 +26,11 @@
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='nuget_release|x64'">
+    <PlatformTarget>x64</PlatformTarget>
+    <OutputPath>../../../.nuget/</OutputPath>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Rsharp_app_release|x64'">
     <PlatformTarget>x64</PlatformTarget>
     <OutputPath>../../../.nuget/</OutputPath>
   </PropertyGroup>
