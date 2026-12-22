@@ -78,10 +78,6 @@ Namespace LLVM.IR
         Public ReadOnly Property Attributes As String
 
         Public Sub New(name As String, type As IRType, Optional attributes As String = Nothing)
-            If String.IsNullOrWhiteSpace(name) Then
-                Throw New ArgumentException("Parameter name cannot be empty", NameOf(name))
-            End If
-
             _Name = name
             _Type = If(type, IRType.I32)
             _Attributes = If(attributes, "")
@@ -89,6 +85,11 @@ Namespace LLVM.IR
 
         Public Overrides Function ToString() As String
             Dim suffix As String = If(String.IsNullOrEmpty(_Attributes), "", " " & _Attributes)
+
+            If String.IsNullOrWhiteSpace(_Name) Then
+                Return $"{_Type}{suffix}"
+            End If
+
             Return $"{_Type} %{_Name}{suffix}"
         End Function
     End Class

@@ -30,8 +30,11 @@ Module IRTest
         DebugAudit.ThrowOnFailure = False
         Call DebugAudit.Mark("ir-selftest", "object-model -> IR text -> LLVM x64")
 
+        Dim binDir As String = Path.Combine(LLVMConfig.DefaultX64LLVMRoot, "bin")
+        Call LLVMConfig.SetLLVMBinPath(binDir)
+
         Dim options As New LLVMOptions With {
-            .LLVMBinDir = LLVMConfig.DefaultX64LLVMRoot & "\bin",
+            .LLVMBinDir = binDir,
             .TargetTriple = "x86_64-pc-windows-msvc"
         }
 
@@ -76,7 +79,7 @@ Module IRTest
         Call DebugAudit.AreEqual("1.5", IRConstant.Float(1.5).ToString())
         Call DebugAudit.AreEqual("null", IRConstant.NullPtr().ToString())
         Call DebugAudit.AreEqual("zeroinitializer", IRConstant.Zero(IRType.I32).ToString())
-        Call DebugAudit.AreEqual("c""41 0A 42 00""", IRConstant.CString("A" & vbLf & "B").ToString())
+        Call DebugAudit.AreEqual("c""A\0AB\00""", IRConstant.CString("A" & vbLf & "B").ToString())
     End Sub
 
     Private Function BuildSampleModule() As IRModule
@@ -111,8 +114,8 @@ Module IRTest
         Call DebugAudit.AreEqual(1, built.Globals.Count)
         Call DebugAudit.AreEqual(1, built.GetFunction("main").BasicBlocks.Count)
         Call DebugAudit.Test(text.Contains("target triple = ""x86_64-pc-windows-msvc"""), "missing target triple")
-        Call DebugAudit.Test(text.Contains("@msg = private unnamed_addr constant [11 x i8] c""4C4C564D204952204F4B 00"""), "missing string global")
-        Call DebugAudit.Test(text.Contains("define i32 @add_i32(i32 %a, i32 %b)"), "missing add_i32 signature")
+        Call DebugAudit.Test(text.Contains("@msg = private unnamed_addr constant [11 x i8] c""LLVM IR OK\00"""), "missing string global")
+        Call DebugAudit.Test(text.Contains("define dso_local i32 @add_i32(i32 %a, i32 %b)"), "missing add_i32 signature")
         Call DebugAudit.Test(text.Contains("%sum = add i32 %a, %b"), "missing add instruction")
         Call DebugAudit.Test(text.Contains("call i32 @puts(ptr @msg)"), "missing puts call")
         Call DebugAudit.Test(text.Contains("call i32 @add_i32(i32 40, i32 2)"), "missing add_i32 call")

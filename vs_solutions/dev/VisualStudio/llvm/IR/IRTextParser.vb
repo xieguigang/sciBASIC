@@ -103,13 +103,13 @@ Namespace LLVM.IR
             End If
 
             Dim start As Integer = idx + prefix.Length
-            Dim endQuote As Integer = line.IndexOf("'"c, start)
+            Dim endQuote As Integer = line.IndexOf("'"c, start + 1)
 
             If endQuote < 0 Then
                 Return Nothing
             End If
 
-            Return line.Substring(start, endQuote - start)
+            Return line.Substring(start + 1, endQuote - start - 1)
         End Function
 
         Private Function Unquote(token As String) As String
@@ -150,7 +150,7 @@ Namespace LLVM.IR
                     End If
                 ElseIf c = "c"c AndAlso i + 1 < line.Length AndAlso line(i + 1) = """"c Then
                     Dim start As Integer = i
-                    i += 1
+                    i += 2
 
                     While i < line.Length
                         If line(i) = ChrW(92) AndAlso i + 1 < line.Length Then
@@ -463,7 +463,7 @@ Namespace LLVM.IR
 
                 Dim pos As Integer = 0
                 Dim type As IRType = ReadType(segment, pos)
-                Dim name As String = "arg" & parameters.Count.ToString(CultureInfo.InvariantCulture)
+                Dim name As String = Nothing
 
                 If pos < segment.Count AndAlso segment(pos).StartsWith("%"c) Then
                     name = segment(pos).Substring(1)

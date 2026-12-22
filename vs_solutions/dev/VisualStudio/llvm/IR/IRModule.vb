@@ -225,7 +225,7 @@ Namespace LLVM.IR
             Dim parameters As New List(Of IRParameter)()
 
             For i As Integer = 0 To parameterTypes.Length - 1
-                Call parameters.Add(New IRParameter("arg" & i.ToString(), parameterTypes(i)))
+                Call parameters.Add(New IRParameter(Nothing, parameterTypes(i)))
             Next
 
             Return AddFunction(New IRFunction(name, returnType, parameters, isDeclaration:=True))
