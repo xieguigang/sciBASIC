@@ -25,6 +25,9 @@ Module Program
             Call RunSuite("training", AddressOf TrainingAudit.Run, root)
             Call RunSuite("generation", AddressOf GenerationAudit.Run, root)
             Call RunSuite("checkpoint", AddressOf CheckpointAudit.Run, root)
+            Call RunSuite("gpt2-model", AddressOf Gpt2ModelAudit.Run, root)
+            Call RunSuite("gpt2-generation", AddressOf Gpt2GenerationAudit.Run, root)
+            Call RunSuite("gpt2-huggingface", AddressOf Gpt2HuggingFaceAudit.Run, root)
         Catch ex As Exception
             Call DebugAudit.Test(False, $"审计套件不应抛出未处理异常：{ex.Message}")
             Call DebugAudit.Mark("audit.crash", ex.ToString())

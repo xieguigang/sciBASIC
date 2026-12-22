@@ -6,6 +6,7 @@ Imports Microsoft.VisualBasic.Computing.ILCuda.GPUTensor
 Imports Microsoft.VisualBasic.Data.NLP.GPT
 Imports Microsoft.VisualBasic.Data.NLP.GPT.Corpus
 Imports Microsoft.VisualBasic.Data.NLP.GPT.Generation
+Imports Microsoft.VisualBasic.Data.NLP.GPT.Gpt2
 Imports Microsoft.VisualBasic.Data.NLP.GPT.Tokenization
 Imports Microsoft.VisualBasic.DeepLearning.LLM.Sampler
 Imports Microsoft.VisualBasic.DeepLearning.LLM.Trainer
@@ -98,6 +99,14 @@ Module Program
         Dim cpuEvalLoss = cpuModel.CreateTrainer().Evaluate(batch)
         Dim cpuStepReport = cpuModel.CreateTrainer(trainingConfig).TrainStep(batch)
 
+        Dim gpt2Config = TestSupport.NewGpt2Config(16)
+        Dim gpt2Cpu As New Gpt2Model(gpt2Config, weightDecay:=0.01, seed:=123)
+        Dim gpt2Ids(0, 3) As Integer
+        gpt2Ids(0, 0) = 1 : gpt2Ids(0, 1) = 2 : gpt2Ids(0, 2) = 3 : gpt2Ids(0, 3) = 4
+        Dim gpt2WeightsPath = SysIO.Path.Combine(root, "gpt2-baseline.gpt2")
+        Call gpt2Cpu.Save(gpt2WeightsPath)
+        Dim gpt2CpuLogits = gpt2Cpu.Forward(gpt2Ids, isTraining:=False).Data.ToArray()
+
         Call DebugAudit.Mark("cpu.eval_loss", cpuEvalLoss)
         Call DebugAudit.Mark("cpu.step_loss", cpuStepReport.Loss)
 
@@ -163,6 +172,15 @@ Module Program
 
         Call TestSupport.AssertNear(cpuStepReport.Loss, gpuStepReport.Loss, NumericTolerance,
                                     "单步训练报告损失与 GPU 评估路径一致")
+
+        ' 原版 GPT-2 前向同样启用现有 CUDA 后端（矩阵乘、softmax 等），对比 CPU 基线 logits。
+        Dim gpt2Gpu = Gpt2Model.Load(gpt2WeightsPath, seed:=0)
+        Dim gpt2GpuLogits = gpt2Gpu.Forward(gpt2Ids, isTraining:=False).Data.ToArray()
+        Dim gpt2Diff = MaxAbsDiff(gpt2CpuLogits, gpt2GpuLogits)
+
+        Call DebugAudit.Mark("gpu.gpt2.logits.max_abs_diff", gpt2Diff)
+        Call DebugAudit.Test(gpt2Diff <= NumericTolerance,
+                             $"GPT-2 CPU/GPU 前向 logits 最大绝对误差不超过 {NumericTolerance:G4}")
     End Sub
 
     Private Sub RegisterCuda(ByRef registered As Boolean)

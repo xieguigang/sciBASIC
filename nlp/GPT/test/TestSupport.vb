@@ -5,6 +5,7 @@ Imports System.Linq
 Imports Microsoft.VisualBasic.ApplicationServices.Debugging
 Imports Microsoft.VisualBasic.Data.NLP.ChineseTokenizer.HuggingFace
 Imports Microsoft.VisualBasic.Data.NLP.GPT
+Imports Microsoft.VisualBasic.Data.NLP.GPT.Gpt2
 Imports Microsoft.VisualBasic.Data.NLP.GPT.Tokenization
 
 Module TestSupport
@@ -55,6 +56,21 @@ Module TestSupport
 
     Public Function NewModel(tokenizer As GptTokenizer) As GptModel
         Return GptModel.Create(NewConfig(tokenizer.TotalVocabSize), tokenizer)
+    End Function
+
+    Public Function NewGpt2Config(Optional vocabSize As Integer = 16) As Gpt2Config
+        Return New Gpt2Config With {
+            .VocabSize = vocabSize,
+            .ContextLength = 16,
+            .EmbeddingSize = 16,
+            .NumLayers = 2,
+            .NumHeads = 2,
+            .FeedForwardSize = 64,
+            .LayerNormEps = 0.00001,
+            .EmbedDropout = 0.0,
+            .ResidDropout = 0.0,
+            .AttentionDropout = 0.0
+        }
     End Function
 
     Public Function NewModel(root As String, Optional withAddedSpecial As Boolean = True) As GptModel

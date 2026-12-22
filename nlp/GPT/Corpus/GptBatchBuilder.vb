@@ -33,16 +33,32 @@ Namespace Global.Microsoft.VisualBasic.Data.NLP.GPT.Corpus
                                      config As GptConfig,
                                      Optional fallbackPadTokenId As Integer = -1) As IReadOnlyList(Of LMBatch)
 
-            If corpus Is Nothing Then Throw New ArgumentNullException(NameOf(corpus))
-            If options Is Nothing Then Throw New ArgumentNullException(NameOf(options))
             If config Is Nothing Then Throw New ArgumentNullException(NameOf(config))
 
             Call config.Validate()
+
+            Return Build(corpus, options, config.VocabSize, config.ContextLength, fallbackPadTokenId)
+        End Function
+
+        ''' <summary>
+        ''' 使用显式词表大小与上下文长度构造训练批次（供不依赖 <see cref="GptConfig"/> 的模型复用）。
+        ''' </summary>
+        Public Shared Function Build(corpus As GptCorpus,
+                                     options As GptBatchOptions,
+                                     vocabSize As Integer,
+                                     contextLength As Integer,
+                                     Optional fallbackPadTokenId As Integer = -1) As IReadOnlyList(Of LMBatch)
+
+            If corpus Is Nothing Then Throw New ArgumentNullException(NameOf(corpus))
+            If options Is Nothing Then Throw New ArgumentNullException(NameOf(options))
+            If vocabSize <= 0 Then Throw New ArgumentOutOfRangeException(NameOf(vocabSize))
+            If contextLength <= 0 Then Throw New ArgumentOutOfRangeException(NameOf(contextLength))
+
             Call options.Validate()
 
-            If options.SequenceLength > config.ContextLength Then
+            If options.SequenceLength > contextLength Then
                 Throw New ArgumentException(
-                    $"SequenceLength({options.SequenceLength}) 不能超过模型上下文长度 {config.ContextLength}",
+                    $"SequenceLength({options.SequenceLength}) 不能超过模型上下文长度 {contextLength}",
                     NameOf(options))
             End If
 
@@ -53,8 +69,8 @@ Namespace Global.Microsoft.VisualBasic.Data.NLP.GPT.Corpus
             End If
 
             For Each id As Integer In tokens
-                If id < 0 OrElse id >= config.VocabSize Then
-                    Throw New ArgumentException($"语料包含越界 token id {id}（词表大小 {config.VocabSize}）", NameOf(corpus))
+                If id < 0 OrElse id >= vocabSize Then
+                    Throw New ArgumentException($"语料包含越界 token id {id}（词表大小 {vocabSize}）", NameOf(corpus))
                 End If
             Next
 
@@ -67,8 +83,8 @@ Namespace Global.Microsoft.VisualBasic.Data.NLP.GPT.Corpus
                 Throw New InvalidOperationException("没有可用的填充 token；请设置 GptBatchOptions.PadTokenId 或为语料提供 EOS")
             End If
 
-            If padTokenId >= config.VocabSize Then
-                Throw New ArgumentException($"填充 token id {padTokenId} 超出词表大小 {config.VocabSize}")
+            If padTokenId >= vocabSize Then
+                Throw New ArgumentException($"填充 token id {padTokenId} 超出词表大小 {vocabSize}")
             End If
 
             Dim windowLength = options.SequenceLength + 1
