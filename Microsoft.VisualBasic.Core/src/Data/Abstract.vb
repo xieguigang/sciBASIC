@@ -138,7 +138,7 @@ Namespace ComponentModel.DataSourceModel
         ''' should be enum type
         ''' </typeparam>
         ''' <returns></returns>
-        Public Shared Function ParseEnum(Of T As Structure)(str As String) As T
+        Public Shared Function ParseEnum(Of T As Structure)(str As String, Optional [throw] As String = Nothing) As T
             Dim fields As T() = Enums(Of T)()
 
             For Each field As T In fields
@@ -156,7 +156,9 @@ Namespace ComponentModel.DataSourceModel
                 End If
             Next
 
-            Throw New InvalidDataContractException($"can not cast the given string '{str}' to a specific enum: {GetType(T).Name}")
+            [throw] = If([throw], $"can not cast the given string '{str}' to a specific enum: {GetType(T).Name}")
+
+            Throw New InvalidDataContractException([throw])
         End Function
 
     End Class
