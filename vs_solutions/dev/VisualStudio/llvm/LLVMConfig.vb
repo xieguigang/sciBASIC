@@ -24,7 +24,12 @@ Namespace LLVM
     Public Module LLVMConfig
 
         ''' <summary>
-        ''' Well-known default LLVM installation used by this project.
+        ''' Well-known x86-64 LLVM installation used by this project on Windows x64 hosts.
+        ''' </summary>
+        Public Const DefaultX64LLVMRoot As String = "C:\clang+llvm-23.1.7-x86_64-pc-windows-msvc"
+
+        ''' <summary>
+        ''' Well-known ARM64 LLVM installation (for ARM64 hosts only).
         ''' </summary>
         Public Const DefaultLLVMRoot As String = "C:\clang+llvm-23.1.8-aarch64-pc-windows-msvc"
 
@@ -81,13 +86,15 @@ Namespace LLVM
                 End If
             End If
 
-            If Directory.Exists(DefaultLLVMRoot) Then
-                candidate = Path.Combine(DefaultLLVMRoot, "bin")
+            For Each root As String In {DefaultX64LLVMRoot, DefaultLLVMRoot}
+                If Directory.Exists(root) Then
+                    candidate = Path.Combine(root, "bin")
 
-                If File.Exists(Path.Combine(candidate, NativeLibraryName)) Then
-                    Return Path.GetFullPath(candidate)
+                    If File.Exists(Path.Combine(candidate, NativeLibraryName)) Then
+                        Return Path.GetFullPath(candidate)
+                    End If
                 End If
-            End If
+            Next
 
             Dim fromPath As String = FindInPath(NativeLibraryName)
 
@@ -95,7 +102,7 @@ Namespace LLVM
                 Return Path.GetDirectoryName(fromPath)
             End If
 
-            Return Path.GetFullPath(Path.Combine(DefaultLLVMRoot, "bin"))
+            Return Path.GetFullPath(Path.Combine(DefaultX64LLVMRoot, "bin"))
         End Function
 
         ''' <summary>
@@ -271,7 +278,7 @@ Namespace LLVM
             End SyncLock
         End Sub
 
-        Private Function ResolveLLVMC(libraryName As String, assembly As Assembly, searchPath As String) As IntPtr
+        Private Function ResolveLLVMC(libraryName As String, assembly As Assembly, searchPath As DllImportSearchPath?) As IntPtr
             If Not String.Equals(Path.GetFileName(libraryName), NativeLibraryName, StringComparison.OrdinalIgnoreCase) Then
                 Return IntPtr.Zero
             End If

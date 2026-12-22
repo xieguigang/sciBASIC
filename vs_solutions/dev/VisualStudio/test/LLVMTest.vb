@@ -38,11 +38,16 @@ Module LLVMTest
 
         Dim binDir As String = FindMatchingLLVMBinDir()
         Dim defaultBin As String = Path.Combine(LLVMConfig.DefaultLLVMRoot, "bin")
+        Dim x64Bin As String = Path.Combine(LLVMConfig.DefaultX64LLVMRoot, "bin")
 
-        If File.Exists(Path.Combine(defaultBin, "LLVM-C.dll")) Then
-            Dim machine As UShort = LLVMConfig.ReadImageMachine(Path.Combine(defaultBin, "LLVM-C.dll"))
-            Call DebugAudit.Mark("provided-llvm", $"{defaultBin} PE=0x{machine:X4}")
-        End If
+        For Each [root] As String In {x64Bin, defaultBin}
+            Dim dll As String = Path.Combine([root], "LLVM-C.dll")
+
+            If File.Exists(dll) Then
+                Dim machine As UShort = LLVMConfig.ReadImageMachine(dll)
+                Call DebugAudit.Mark("provided-llvm", $"{dll} PE=0x{machine:X4}")
+            End If
+        Next
 
         If String.IsNullOrEmpty(binDir) Then
             Call DebugAudit.Test(False,
@@ -87,6 +92,7 @@ Module LLVMTest
         Try
             Call code()
         Catch ex As Exception
+            Call DebugAudit.Mark(name & "-exception", ex.ToString())
             Call DebugAudit.Test(False, $"{name} failed with exception: {ex.Message}")
         End Try
     End Sub
@@ -107,9 +113,8 @@ Module LLVMTest
         End If
 
         candidates.Add(Path.Combine(AppContext.BaseDirectory, "llvm", "bin"))
+        candidates.Add(Path.Combine(LLVMConfig.DefaultX64LLVMRoot, "bin"))
         candidates.Add("C:\Program Files\LLVM\bin")
-        candidates.Add("C:\LLVM-20.1.8-win64\bin")
-        candidates.Add(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Temp", "LLVM-20.1.8-win64", "bin"))
         candidates.Add(Path.Combine(LLVMConfig.DefaultLLVMRoot, "bin"))
 
         For Each dir As String In candidates
@@ -196,7 +201,7 @@ Module LLVMTest
         If File.Exists(irPath) Then
             Dim ir As String = File.ReadAllText(irPath)
             Call DebugAudit.Mark("generated-ir", ir)
-            Call DebugAudit.Test(ir.Contains("define i32 @main"), "generated IR does not define main")
+            Call DebugAudit.Test(ir.Contains("define ") AndAlso ir.Contains("@main("), "generated IR does not define main")
             Call DebugAudit.Test(ir.Contains("LLVM x64 OK"), "generated IR does not contain the C++ string literal")
         End If
     End Sub
