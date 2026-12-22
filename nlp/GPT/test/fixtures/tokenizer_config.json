@@ -1,0 +1,11 @@
+{
+  "bos_token": "[BOS]",
+  "eos_token": "[EOS]",
+  "pad_token": "[PAD]",
+  "unk_token": "[UNK]",
+  "add_bos_token": true,
+  "add_eos_token": true,
+  "clean_up_tokenization_spaces": false,
+  "model_max_length": 1024,
+  "tokenizer_class": "WordPieceTokenizer"
+}

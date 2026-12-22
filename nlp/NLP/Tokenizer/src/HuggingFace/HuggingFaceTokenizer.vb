@@ -104,6 +104,7 @@ Namespace ChineseTokenizer.HuggingFace
         Private ReadOnly _decoder As IDecoder
         Private ReadOnly _config As TokenizerConfig
         Private ReadOnly _modelType As String
+        Private ReadOnly _totalVocabSize As Integer
 
         ''' <summary>
         ''' 子词模型的类型：<c>BPE</c> / <c>WordPiece</c> / <c>Unigram</c>。
@@ -120,6 +121,19 @@ Namespace ChineseTokenizer.HuggingFace
         Public ReadOnly Property VocabSize As Integer
             Get
                 Return _model.VocabSize
+            End Get
+        End Property
+
+        ''' <summary>
+        ''' 完整词表容量：基础模型与 <c>added_tokens</c> 中最大 token id 加一。
+        ''' </summary>
+        ''' <remarks>
+        ''' 该值可能大于 <see cref="VocabSize"/>，因为追加词（特殊标记等）的编号可以
+        ''' 超出基础子词模型的范围。模型词表大小应使用本属性，而不是 <see cref="VocabSize"/>。
+        ''' </remarks>
+        Public ReadOnly Property TotalVocabSize As Integer
+            Get
+                Return _totalVocabSize
             End Get
         End Property
 
@@ -168,7 +182,35 @@ Namespace ChineseTokenizer.HuggingFace
             _model = TokenizerFactory.CreateModel(json.Model)
             _postProcessor = TokenizerFactory.CreatePostProcessor(json.PostProcessor, AddressOf _model.TokenToId)
             _decoder = TokenizerFactory.CreateDecoder(json.Decoder)
+            _totalVocabSize = ComputeTotalVocabSize(json)
         End Sub
+
+        ''' <summary>
+        ''' 计算完整词表容量，覆盖模型词表与追加词中可能不连续的最大编号。
+        ''' </summary>
+        Private Shared Function ComputeTotalVocabSize(json As TokenizerJson) As Integer
+            Dim maxId As Integer = -1
+
+            If json.Model IsNot Nothing Then
+                If json.Model.IdToToken IsNot Nothing AndAlso json.Model.IdToToken.Length > 0 Then
+                    maxId = System.Math.Max(maxId, json.Model.IdToToken.Length - 1)
+                End If
+
+                If json.Model.Vocab IsNot Nothing Then
+                    For Each id As Integer In json.Model.Vocab.Values
+                        maxId = System.Math.Max(maxId, id)
+                    Next
+                End If
+            End If
+
+            If json.AddedTokens IsNot Nothing Then
+                For Each token As AddedTokenInfo In json.AddedTokens
+                    maxId = System.Math.Max(maxId, token.Id)
+                Next
+            End If
+
+            Return maxId + 1
+        End Function
 
         ''' <summary>
         ''' 从一个模型目录中加载分词器，等价于 python 端的
@@ -352,6 +394,13 @@ Namespace ChineseTokenizer.HuggingFace
             Dim token As String = _addedVocab.IdToToken(id)
 
             Return If(token, _model.IdToToken(id))
+        End Function
+
+        ''' <summary>
+        ''' 判断指定 token id 是否是被标记为 special 的追加词。
+        ''' </summary>
+        Public Function IsSpecialToken(id As Integer) As Boolean
+            Return _addedVocab.IsSpecial(id)
         End Function
 
         ''' <summary>
