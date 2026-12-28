@@ -1,17 +1,12 @@
 #Region "Microsoft.VisualBasic::llvm\LLVMModels.vb"
 
-    ' Author:
-    '
-    '       xieguigang (xie.guigang@live.com)
-    '
-    ' Copyright (c) 2018 GPL3 Licensed
+' Author:
+'
+'       xieguigang (xie.guigang@live.com)
+'
+' Copyright (c) 2018 GPL3 Licensed
 
 #End Region
-
-Imports System
-Imports System.Diagnostics
-Imports System.IO
-Imports System.Text
 
 Namespace LLVM
 
