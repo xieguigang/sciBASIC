@@ -8,6 +8,8 @@
 
 #End Region
 
+Imports Microsoft.VisualBasic.CommandLine.InteropService.Pipeline
+
 Namespace LLVM
 
     ''' <summary>
@@ -86,20 +88,15 @@ Namespace LLVM
     ''' <summary>
     ''' Structured result of an external LLVM tool invocation or an IR compilation step.
     ''' </summary>
-    Public Class LLVMToolResult
+    Public Class LLVMToolResult : Inherits TaskToolRun
 
-        Public Property Success As Boolean
-        Public Property ExitCode As Integer
-        Public Property StandardOutput As String = ""
-        Public Property StandardError As String = ""
         Public Property OutputFile As String
-        Public Property ErrorMessage As String = ""
 
         Public Overrides Function ToString() As String
             If Success Then
                 Return $"OK (exit={ExitCode}): {OutputFile}"
             Else
-                Dim detail As String = If(String.IsNullOrWhiteSpace(ErrorMessage), StandardError, ErrorMessage)
+                Dim detail As String = If(String.IsNullOrWhiteSpace(ErrorMessage), StdErr, ErrorMessage)
 
                 Return $"FAILED (exit={ExitCode}): {detail.Trim()}"
             End If
@@ -107,17 +104,15 @@ Namespace LLVM
 
         Friend Shared Function FromProcess(exitCode As Integer, stdOut As String, stdErr As String, outputFile As String) As LLVMToolResult
             Return New LLVMToolResult With {
-                .Success = exitCode = 0,
                 .ExitCode = exitCode,
-                .StandardOutput = If(stdOut, ""),
-                .StandardError = If(stdErr, ""),
+                .StdOut = If(stdOut, ""),
+                .StdErr = If(stdErr, ""),
                 .OutputFile = outputFile
             }
         End Function
 
         Friend Shared Function Failure(message As String, Optional outputFile As String = Nothing) As LLVMToolResult
             Return New LLVMToolResult With {
-                .Success = False,
                 .ExitCode = -1,
                 .ErrorMessage = If(message, "unknown LLVM error"),
                 .OutputFile = outputFile

@@ -1,10 +1,10 @@
 #Region "Microsoft.VisualBasic::llvm\LLVMCompiler.vb"
 
-    ' Author:
-    '
-    '       xieguigang (xie.guigang@live.com)
-    '
-    ' Copyright (c) 2018 GPL3 Licensed
+' Author:
+'
+'       xieguigang (xie.guigang@live.com)
+'
+' Copyright (c) 2018 GPL3 Licensed
 
 #End Region
 
@@ -72,7 +72,7 @@ Namespace LLVM
             result.OutputFile = irPath
 
             If result.Success AndAlso Not File.Exists(irPath) Then
-                result.Success = False
+                result.ExitCode = -1
                 result.ErrorMessage = $"clang exited successfully but no IR file was created: {irPath}"
             End If
 
@@ -222,8 +222,8 @@ Namespace LLVM
             End If
 
             Dim compiled As LLVMToolResult = CompileIR(irPath, exePath, opts, LLVMOutputKind.Executable)
-            compiled.StandardOutput = ir.StandardOutput & compiled.StandardOutput
-            compiled.StandardError = ir.StandardError & compiled.StandardError
+            compiled.StdOut = ir.StdOut & compiled.StdOut
+            compiled.StdErr = ir.StdErr & compiled.StdErr
             Return compiled
         End Function
 
