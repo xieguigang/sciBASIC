@@ -7,7 +7,8 @@ Namespace Zstd
     ''' # Zstandard（Zstd）压缩编解码
     '''
     ''' 本命名空间为 sciBASIC# 提供 RFC 8878 标准 Zstandard frame 的压缩与解压能力，
-    ''' 底层基于纯托管移植 <c>ZstdSharp.Port</c>（zstd v1.6.0），不加载任何原生动态库。
+    ''' 底层为本项目内的纯托管 VB.NET 实现（由 ZstdSharp 的 zstd v1.6.0 源码移植而来），
+    ''' 不依赖任何第三方 NuGet 包，也不加载任何原生动态库。
     '''
     ''' ## 核心类型
     ''' - <see cref="Zstd"/>：一次性压缩 / 解压、长度查询、魔数识别与合法性检查；

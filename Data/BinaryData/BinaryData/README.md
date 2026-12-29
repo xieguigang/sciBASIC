@@ -23,7 +23,7 @@
 - `BinaryDataReader` / `BinaryDataWriter` 扩展了 `BinaryReader` / `BinaryWriter`：可切换的 `ByteOrder`、`BinaryStringFormat` 字符串编码（`ByteLengthPrefix`、`WordLengthPrefix`、`DwordLengthPrefix`、`UInt32LengthPrefix`、`ZeroTerminated`）与 `BinaryDateTimeFormat` 日期编码；
 - **纯托管 BZip2**：块压缩 / 解压、Huffman 阶段、MTF+RLE2、DivSufSort 与 CRC32，配合 LZW `Encoder` / `Decoder`；
 - **纯托管 Snappy**：原始块（raw block）压缩 / 解压，以及带 stream identifier、压缩 / 未压缩 / 可跳过分块与 masked CRC32C 校验的 framed 流式格式；
-- **纯托管 Zstandard**：RFC 8878 标准 frame 的一次性压缩 / 解压，以及流式读写，基于 zstd v1.6.0 的纯 C# 移植，兼容 zstd 命令行、python-zstandard 等实现；
+- **纯托管 Zstandard**：RFC 8878 标准 frame 的一次性压缩 / 解压，以及流式读写，由 ZstdSharp（zstd v1.6.0）源码移植为纯 VB.NET 托管实现，兼容 zstd 命令行、python-zstandard 等实现；
 - **Python pickle 编解码**：`MinimalPicklePickler` / `MinimalPickleUnpickler` 把 Python 的 tuple、set、复数与通用对象图映射到 .NET 类型，并且支持 **.NET CLR 对象的往返**（`Pickle` 保存后再 `Unpickle` 得到原始类型而不是 `PythonObject` 包装器）；
 - **Java 风格 `ByteBuffer`**：position / limit / flip / compact 语义；XDR 打包辅助；以及特性驱动的结构映射（`BindAttribute`、`FieldAttribute`、`ReaderProvider`）。
 
@@ -134,7 +134,9 @@ End Using
 
 - 输出是标准 zstd frame，可与 `zstd` 命令行、python-zstandard 等实现互相解压；
 - 支持拼接的多个 frame 与可跳过分块（skippable frame）；
-- 底层为 `ZstdSharp.Port`（zstd v1.6.0 纯 C# 移植），无需加载任何原生动态库；
+- 底层为本项目内的纯托管 VB.NET 实现（`Zstd/Managed`），由 ZstdSharp 源码移植而来，不依赖 `ZstdSharp.Port` 或任何原生动态库；
+- `Zstd/Translated` 保留了通过 Roslyn 转换工具（见 `G:\DevAgent\src\RoslynConverter`）自动翻译且可编译的 ZstdSharp 辅助类型；包含指针的部分因 VB.NET 不支持 `unsafe` 指针，已改写为托管数组实现；
+- 提供预定义 FSE 序列编码的 LZ77 压缩器与完整 zstd 解码器（含 FSE/Huffman 字面量、重复偏移与校验和验证）；
 - 压缩级别遵循 zstd 语义：负数偏速度，22 偏压缩率，默认 3。
 
 ## 实现要点

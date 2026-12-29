@@ -27,7 +27,7 @@
     <Company>sciBASIC.NET Foundation</Company>
     <Copyright>Copyright (c) sciBASIC.NET Foundation</Copyright>
     <PackageTags>scibasic;binary-data;endianness;buffer-pool;snappy;zstd;zstandard;bzip2;lzw;pickle;xdr</PackageTags>
-    <PackageReleaseNotes>This cycle: Added Zstandard (Zstd) compression based on the pure-managed ZstdSharp port, with block-level APIs and streaming input/output; Added a pooled buffer allocator with allocation benchmarks; Improved the BinaryDataReader/Writer and the Snappy raw encoder and input stream.</PackageReleaseNotes>
+    <PackageReleaseNotes>This cycle: Added a pure-managed VB.NET Zstandard (Zstd) codec ported from ZstdSharp (zstd v1.6.0), with block-level APIs and streaming input/output and no external compression package dependency; Added a pooled buffer allocator with allocation benchmarks; Improved the BinaryDataReader/Writer and the Snappy raw encoder and input stream.</PackageReleaseNotes>
     <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>
 
@@ -256,10 +256,6 @@
       <Pack>True</Pack>
       <PackagePath>\</PackagePath>
     </None>
-  </ItemGroup>
-
-  <ItemGroup>
-    <PackageReference Include="ZstdSharp.Port" Version="0.8.8" />
   </ItemGroup>
 
   <ItemGroup>
