@@ -350,8 +350,12 @@ Public Module PathExtensions
     ''' 这个函数是会直接枚举出所有的文件路径的
     ''' </summary>
     ''' <param name="dir">目标文件夹路径</param>
-    ''' <param name="[option]"></param>
-    ''' <returns></returns>
+    ''' <param name="option">
+    ''' directory search level options, search the top level directory by default
+    ''' </param>
+    ''' <returns>
+    ''' this function may returns empty collection if the given directory is missing or have no access right
+    ''' </returns>
     <Extension>
     Public Iterator Function ReadDirectory(dir$, Optional [option] As FileIO.SearchOption = FileIO.SearchOption.SearchTopLevelOnly) As IEnumerable(Of String)
         Dim current As New DirectoryInfo(dir)
