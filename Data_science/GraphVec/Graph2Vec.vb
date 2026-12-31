@@ -76,7 +76,9 @@ Public Class Graph2Vec
 
     Public Function Setup(terms As IEnumerable(Of String)) As Graph2Vec
         For Each term As String In terms.JoinIterates({other})
-            Call vocabulary.Add(term, Chr(offset + vocabulary.Count))
+            If Not vocabulary.ContainsKey(term) Then
+                Call vocabulary.Add(term, Chr(offset + vocabulary.Count))
+            End If
         Next
 
         If vocabulary.Count >= (127 - offset) Then
@@ -93,27 +95,66 @@ Public Class Graph2Vec
         Return Me
     End Function
 
-    Public Function GraphVector(g As Graph) As Double()
+    ''' <summary>
+    ''' embed the graph object as a vector:
+    ''' 
+    ''' 1. random walk on the graph for generate the node chain sequences
+    ''' 2. mapping the node chain to a alphabet chars sequence via the vocabulary
+    ''' 3. fit SGT embedding vector for each of the walk chars sequence
+    ''' 4. takes the mean vector of all of the walks as the graph embedding vector
+    ''' </summary>
+    ''' <param name="g"></param>
+    ''' <param name="numWalks"></param>
+    ''' <param name="walkLength"></param>
+    ''' <returns></returns>
+    ''' <remarks>
+    ''' the previous version of this function was embedding the graph node labels
+    ''' as a chars sequence that sorted by the norm of the node2vec embedding vectors.
+    ''' such chars sequence will produces the SGT features between node pairs that
+    ''' never linked by an edge in the graph, and hence makes the graph embedding
+    ''' vector contains no topology information of the graph object.
+    ''' </remarks>
+    Public Function GraphVector(g As Graph,
+                                Optional numWalks As Integer = 10,
+                                Optional walkLength As Integer = 20) As Double()
         Dim graph As New node2vec.Graph(g)
-        Dim nodes As VectorModel = node2vec.CreateEmbedding(graph, dimensions:=3)
-        Dim sort As NamedCollection(Of Single)() = nodes _
-            .AsEnumerable _
-            .OrderBy(Function(v) (New Vector(v) ^ 2).Sum) _
-            .ToArray
         Dim vertexSet = g.vertex.ToDictionary(Function(v) v.label)
-        Dim chars As Char() = sort _
-            .Select(Function(lb) getVocabulary(vertexSet(lb.name))) _
-            .Select(Function(key)
-                        If vocabulary.ContainsKey(key) Then
-                            Return vocabulary(key)
-                        Else
-                            Return vocabulary(other)
-                        End If
-                    End Function) _
-            .ToArray
-        Dim vector As Double() = sgt.fitVector(New String(chars))
+        Dim vectors As New List(Of Double())
 
-        Return vector
+        For Each path As IList(Of Vertex) In graph.simulateWalks(numWalks, walkLength)
+            Dim chars As Char() = path _
+                .Select(Function(v) getVocabulary(vertexSet(v.label))) _
+                .Select(Function(key)
+                            If vocabulary.ContainsKey(key) Then
+                                Return vocabulary(key)
+                            Else
+                                Return vocabulary(other)
+                            End If
+                        End Function) _
+                .ToArray
+            Dim seq As String = New String(chars)
+
+            Call vectors.Add(sgt.fitVector(seq))
+        Next
+
+        If vectors.Count = 0 Then
+            Return {}
+        End If
+
+        Dim size As Integer = vectors(0).Length
+        Dim mean(size - 1) As Double
+
+        For Each vec As Double() In vectors
+            For i As Integer = 0 To size - 1
+                mean(i) += vec(i)
+            Next
+        Next
+
+        For i As Integer = 0 To size - 1
+            mean(i) /= vectors.Count
+        Next
+
+        Return mean
     End Function
 
 End Class

@@ -350,13 +350,11 @@ Public MustInherit Class Graph(Of V As {New, TV}, Edge As {New, Edge(Of V)}, G A
 
     <MethodImpl(MethodImplOptions.AggressiveInlining)>
     Public Overridable Function AddEdge(i%, j%, Optional weight# = 0) As G
-        Dim newLink As New Edge With {
+        Return Insert(New Edge With {
             .U = buffer(key:=CUInt(i)),
             .V = buffer(key:=CUInt(j)),
             .weight = weight
-        }
-        Call edges.Add(newLink.ID, newLink)
-        Return Me
+        })
     End Function
 
     ''' <summary>
@@ -367,9 +365,14 @@ Public MustInherit Class Graph(Of V As {New, TV}, Edge As {New, Edge(Of V)}, G A
     ''' <param name="weight"></param>
     ''' <returns></returns>
     Public Overridable Function AddEdge(u$, v$, Optional weight# = 0) As G
-        Dim newLink As Edge = CreateEdge(u, v, weight)
-        Call edges.Add(newLink.ID, newLink)
-        Return Me
+        If Not ExistVertex(u) Then
+            Call AddVertex(u)
+        End If
+        If Not ExistVertex(v) Then
+            Call AddVertex(v)
+        End If
+
+        Return Insert(CreateEdge(u, v, weight))
     End Function
 
     Public Overloads Function Add(edge As (u$, v$)) As G
