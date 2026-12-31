@@ -1,8 +1,13 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <RootNamespace>GraphVec</RootNamespace>
+    <RootNamespace>Microsoft.VisualBasic.Data.GraphTheory</RootNamespace>
     <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>Microsoft.VisualBasic.Data.GraphVec</AssemblyName>
+    <AssemblyTitle>Graph embedding to vector</AssemblyTitle>
+    <GenerateDocumentationFile>True</GenerateDocumentationFile>
+    <GeneratePackageOnBuild>True</GeneratePackageOnBuild>
+    <Title>Graph embedding to vector</Title>
   </PropertyGroup>
 
 </Project>
