@@ -10,4 +10,12 @@
     <Title>Graph embedding to vector</Title>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\..\Microsoft.VisualBasic.Core\src\Core.vbproj" />
+    <ProjectReference Include="..\..\nlp\NLP\NLP.NET.vbproj" />
+    <ProjectReference Include="..\..\nlp\word2vec\word2vec.vbproj" />
+    <ProjectReference Include="..\Graph\graph-netcore5.vbproj" />
+    <ProjectReference Include="..\Mathematica\Math\Math\Math.NET5.vbproj" />
+  </ItemGroup>
+
 </Project>
