@@ -58,9 +58,7 @@
 
 Imports System.IO
 Imports System.Text
-Imports Microsoft.VisualBasic.Data.GraphTheory.GraphEmbedding.util
 Imports Microsoft.VisualBasic.Language
-Imports Microsoft.VisualBasic.MachineLearning.Bootstrapping.GraphEmbedding.util
 Imports randf = Microsoft.VisualBasic.Math.RandomExtensions
 
 Namespace GraphEmbedding.struct

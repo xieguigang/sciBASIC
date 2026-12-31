@@ -54,7 +54,6 @@
 #End Region
 
 Imports Microsoft.VisualBasic.Data.GraphTheory.GraphEmbedding.struct
-Imports Microsoft.VisualBasic.MachineLearning.Bootstrapping.GraphEmbedding.struct
 
 Namespace GraphEmbedding.complex_R
 

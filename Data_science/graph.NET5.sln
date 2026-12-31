@@ -225,8 +225,8 @@ Global
 		{06DD75F9-A007-4D93-AB20-86554B4E2973}.Rsharp_app_release|x64.Build.0 = Release|Any CPU
 		{AF795174-71EA-4A0C-8BFB-ABBA797EB2E8}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{AF795174-71EA-4A0C-8BFB-ABBA797EB2E8}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{AF795174-71EA-4A0C-8BFB-ABBA797EB2E8}.Debug|x64.ActiveCfg = Debug|Any CPU
-		{AF795174-71EA-4A0C-8BFB-ABBA797EB2E8}.Debug|x64.Build.0 = Debug|Any CPU
+		{AF795174-71EA-4A0C-8BFB-ABBA797EB2E8}.Debug|x64.ActiveCfg = Debug|x64
+		{AF795174-71EA-4A0C-8BFB-ABBA797EB2E8}.Debug|x64.Build.0 = Debug|x64
 		{AF795174-71EA-4A0C-8BFB-ABBA797EB2E8}.gcmodeller_desktop|Any CPU.ActiveCfg = Release|Any CPU
 		{AF795174-71EA-4A0C-8BFB-ABBA797EB2E8}.gcmodeller_desktop|Any CPU.Build.0 = Release|Any CPU
 		{AF795174-71EA-4A0C-8BFB-ABBA797EB2E8}.gcmodeller_desktop|x64.ActiveCfg = Release|Any CPU
