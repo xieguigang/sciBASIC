@@ -336,7 +336,7 @@ Namespace node2vec
             If directed Then
                 If hasEdge(src, dst) Then
                     ' update the weight of the edge
-                    Call getEdge(src, dst).weight = weight
+                    getEdge(src, dst).weight = weight
                 Else
                     Dim edge As New Edge(src, dst, weight)
 
@@ -350,8 +350,8 @@ Namespace node2vec
             Else
                 If hasEdge(src, dst) Then
                     ' update the weight of the edges
-                    Call getEdge(src, dst).weight = weight
-                    Call getEdge(dst, src).weight = weight
+                    getEdge(src, dst).weight = weight
+                    getEdge(dst, src).weight = weight
                 Else
                     Dim edge1 As New Edge(src, dst, weight)
                     Dim edge2 As New Edge(dst, src, weight)
