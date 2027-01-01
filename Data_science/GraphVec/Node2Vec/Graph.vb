@@ -57,6 +57,7 @@
 
 #End Region
 
+Imports System.Runtime.CompilerServices
 Imports Microsoft.VisualBasic.ApplicationServices.Terminal.ProgressBar
 Imports Microsoft.VisualBasic.Data
 Imports Microsoft.VisualBasic.Data.GraphTheory
@@ -226,6 +227,40 @@ Namespace node2vec
                     Yield walk(walkLength, node)
                 Next
             Next
+        End Function
+
+        ''' <summary>
+        ''' simulation of a bunch of walks in parallel threads for the large scale
+        ''' graph embedding. 
+        ''' </summary>
+        ''' <param name="numWalks"> iteration times </param>
+        ''' <param name="walkLength"> steps of every walk </param>
+        ''' <returns>
+        ''' the list of paths that we've walked. (the order of the walk results
+        ''' is not deterministic)
+        ''' </returns>
+        ''' <remarks>
+        ''' all of the graph topology data(<see cref="aliasNodes"/>, <see cref="aliasEdges"/>,
+        ''' <see cref="edgeMap"/>, <see cref="neighbors"/>) are read-only after the
+        ''' <see cref="preprocess"/> was called, and the random number generator is
+        ''' thread-local, and then the walk steps could be running in parallel safely.
+        ''' </remarks>
+        Public Function SimulateWalksParallel(numWalks As Integer, walkLength As Integer) As IList(Of IList(Of Node))
+            Dim nodeList As New List(Of Node)(nodeSet)
+            Dim result As New List(Of IList(Of Node))(numWalks * nodeList.Count)
+
+            For i As Integer = 0 To numWalks - 1
+                Call nodeList.Shuffle()
+
+                Dim walks As IList(Of Node)() = nodeList _
+                    .AsParallel() _
+                    .Select(Function(node) walk(walkLength, node)) _
+                    .ToArray()
+
+                Call result.AddRange(walks)
+            Next
+
+            Return result
         End Function
 
         ''' <summary>
