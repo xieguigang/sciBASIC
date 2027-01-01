@@ -58,7 +58,6 @@ Imports Microsoft.VisualBasic.Data.GraphTheory.SequenceGraphTransform
 Imports Microsoft.VisualBasic.Data.NLP.Word2Vec
 Imports Microsoft.VisualBasic.Linq
 Imports Microsoft.VisualBasic.Math.LinearAlgebra
-Imports Microsoft.VisualBasic.Math.SIMD
 
 Public Class Graph2Vec
 
@@ -125,7 +124,7 @@ Public Class Graph2Vec
                                 Optional walkLength As Integer = 20) As Double()
         Dim graph As New node2vec.Graph(g)
         Dim vertexSet = g.vertex.ToDictionary(Function(v) v.label)
-        Dim vectors As New List(Of Double())
+        Dim corpus As New List(Of String)()
 
         ' 20261231 performance optimization:
         ' generate the random walks in parallel threads (the random number
@@ -142,24 +141,20 @@ Public Class Graph2Vec
                             End If
                         End Function) _
                 .ToArray
-            Dim seq As String = New String(chars)
 
-            Call vectors.Add(sgt.fitVector(seq))
+            Call corpus.Add(New String(chars))
         Next
 
-        If vectors.Count = 0 Then
+        If corpus.Count = 0 Then
             Return {}
         End If
 
         ' 20261231 performance optimization:
-        ' accumulate and normalize the mean vector of the walks via SIMD
-        Dim mean As Double() = vectors(0)
-
-        For i As Integer = 1 To vectors.Count - 1
-            mean = SimdParallel.Add(mean, vectors(i))
-        Next
-
-        Return SimdParallel.MultiplyScalar(1.0 / vectors.Count, mean)
+        ' fit the sgt vector on the whole walk corpus: accumulate the bigram
+        ' counts of all of the walks first and then apply the sgt transform
+        ' just once, instead of build and aggregate one huge vector for each
+        ' of the walks
+        Return sgt.fitFastCorpus(corpus.ToArray)
     End Function
 
 End Class

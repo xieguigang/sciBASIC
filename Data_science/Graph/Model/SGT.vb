@@ -373,38 +373,57 @@ Public Class SequenceGraphTransform
     ''' $$ W0(u, v) = count(uv), Wk(u, v) = count(uv) \cdot e^{-kappa} $$
     ''' </remarks>
     Private Function fitFast(sequence As String) As Double()
+        Return fitFastCorpus({sequence})
+    End Function
+
+    ''' <summary>
+    ''' fit the sgt embedding vector for a corpus of sequences in the fast mode:
+    ''' accumulate the bigram counts of all of the sequences first, and then
+    ''' apply the sgt transform just once. 
+    ''' </summary>
+    ''' <param name="corpus"></param>
+    ''' <returns></returns>
+    ''' <remarks>
+    ''' 20261231 performance optimization for the large scale graph embedding:
+    ''' the graph embedding vector can be computed as the sgt transform of the
+    ''' accumulated bigram counts of the whole random walk corpus, and hence
+    ''' avoids to build and to aggregate one huge vector for each of the walks.
+    ''' </remarks>
+    Public Function fitFastCorpus(corpus As String()) As Double()
         Dim size = alphabets.Length
         Dim W0 As NumericMatrix = NumericMatrix.Zero(size, size)
         Dim Wk As NumericMatrix = NumericMatrix.Zero(size, size)
         ' bigram counts keyed by pos_u * size + pos_v
-        Dim counts As New Dictionary(Of Long, Integer)
-        Dim l As Integer = 0
+        Dim counts As New Dictionary(Of Long, Long)
+        Dim l As Long = 0
 
-        For i As Integer = 0 To sequence.Length - 2
-            Dim u As Char = sequence(i)
-            Dim v As Char = sequence(i + 1)
-            Dim pos_i As Integer = _alphabetsIndex(u)
+        For Each sequence As String In corpus
+            For i As Integer = 0 To sequence.Length - 2
+                Dim u As Char = sequence(i)
+                Dim v As Char = sequence(i + 1)
+                Dim pos_i As Integer = _alphabetsIndex(u)
 
-            If pos_i >= 0 Then
-                l += 1
+                If pos_i >= 0 Then
+                    l += 1
 
-                Dim pos_j As Integer = _alphabetsIndex(v)
+                    Dim pos_j As Integer = _alphabetsIndex(v)
 
-                If pos_j >= 0 Then
-                    Dim key As Long = CLng(pos_i) * size + pos_j
+                    If pos_j >= 0 Then
+                        Dim key As Long = CLng(pos_i) * size + pos_j
 
-                    If counts.ContainsKey(key) Then
-                        counts(key) += 1
-                    Else
-                        counts(key) = 1
+                        If counts.ContainsKey(key) Then
+                            counts(key) += 1
+                        Else
+                            counts(key) = 1
+                        End If
                     End If
                 End If
-            End If
+            Next
         Next
 
         Dim bigramExp As Double = System.Math.Exp(-kappa)
 
-        For Each bigram As KeyValuePair(Of Long, Integer) In counts
+        For Each bigram As KeyValuePair(Of Long, Long) In counts
             Dim pi As Integer = CInt(bigram.Key \ size)
             Dim pj As Integer = CInt(bigram.Key Mod size)
 

@@ -87,6 +87,9 @@ Namespace node2vec
         '    the original O(|E|) linear scan of hasEdge/getEdge
         ReadOnly neighbors As New Dictionary(Of Integer, List(Of Node))()
         ReadOnly edgeMap As New Dictionary(Of Long, Edge)()
+        ' the node hash map index, keyed by node id, for replace the original
+        ' O(|V|) linear scan in addNode
+        ReadOnly nodeMapId As New Dictionary(Of Integer, Node)()
 
         Sub New(Optional directed As Boolean = False, Optional p As Double = 1, Optional q As Double = 1)
             Me.directed = directed
@@ -374,16 +377,22 @@ Namespace node2vec
         ''' if not, create a new node, add it to the graph and return it </summary>
         ''' <param name="id"> the id of the node </param>
         ''' <returns> the node found </returns>
+        ''' <remarks>
+        ''' 20261231 performance optimization: query the node id hash map index
+        ''' in O(1) instead of the linear scan of the whole node set in O(|V|).
+        ''' </remarks>
         Friend Function addNode(id As Integer, Optional label As String = Nothing) As Node
-            For Each v In nodeSet
-                If v.ID = id Then
-                    Return v
-                End If
-            Next
+            Dim node As Node = Nothing
+
+            If nodeMapId.TryGetValue(id, node) Then
+                Return node
+            End If
+
             ' not exists, create a new node with the id
-            Dim node As New Node(id) With {.label = If(label, id.ToString)}
+            node = New Node(id) With {.label = If(label, id.ToString)}
             ' add it to the nodeSet
-            nodeSet.Add(node)
+            Call nodeSet.Add(node)
+            Call nodeMapId.Add(id, node)
             Return node
         End Function
     End Class
