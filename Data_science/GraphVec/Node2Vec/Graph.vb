@@ -299,29 +299,36 @@ Namespace node2vec
         ''' <param name="weight"> of the edge </param>
         Friend Sub addEdge(src As Node, dst As Node, weight As Double)
             If directed Then
-                Dim edge As Edge
                 If hasEdge(src, dst) Then
-                    edge = getEdge(src, dst)
-                    edge.weight = weight ' update the weight of the edge
+                    ' update the weight of the edge
+                    Call getEdge(src, dst).weight = weight
                 Else
-                    edge = New Edge(src, dst, weight)
-                    edgeSet.Add(edge) ' add it to edge set
+                    Dim edge As New Edge(src, dst, weight)
+
+                    ' add it to edge set
+                    Call edgeSet.Add(edge)
+                    ' update the edge index
+                    edgeMap(edgeKey(src, dst)) = edge
+                    ' invalidate the sorted neighbors list cache
+                    Call neighbors.Clear()
                 End If
             Else
-                Dim edge1 As Edge
-                Dim edge2 As Edge
                 If hasEdge(src, dst) Then
-                    edge1 = getEdge(src, dst)
-                    edge2 = getEdge(dst, src)
                     ' update the weight of the edges
-                    edge1.weight = weight
-                    edge2.weight = weight
+                    Call getEdge(src, dst).weight = weight
+                    Call getEdge(dst, src).weight = weight
                 Else
-                    edge1 = New Edge(src, dst, weight)
-                    edge2 = New Edge(dst, src, weight)
+                    Dim edge1 As New Edge(src, dst, weight)
+                    Dim edge2 As New Edge(dst, src, weight)
+
                     ' add it to edge set
-                    edgeSet.Add(edge1)
-                    edgeSet.Add(edge2)
+                    Call edgeSet.Add(edge1)
+                    Call edgeSet.Add(edge2)
+                    ' update the edge index
+                    edgeMap(edgeKey(src, dst)) = edge1
+                    edgeMap(edgeKey(dst, src)) = edge2
+                    ' invalidate the sorted neighbors list cache
+                    Call neighbors.Clear()
                 End If
             End If
         End Sub
