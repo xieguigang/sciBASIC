@@ -107,6 +107,10 @@ Namespace node2vec
         ''' <param name="walkLength"></param>
         ''' <param name="dimensions"></param>
         ''' <param name="windowSize"></param>
+        ''' <param name="parallelWalks">
+        ''' generate the random walks in parallel threads for the large scale graph data.
+        ''' (the order of the walk corpus is not deterministic in this mode)
+        ''' </param>
         ''' <returns>node mapping to a vector</returns>
         ''' <remarks>
         ''' implements of the graph embedding to vector via node2vec:
@@ -121,7 +125,8 @@ Namespace node2vec
                                         Optional numWalks As Integer = 10,
                                         Optional walkLength As Integer = 80,
                                         Optional dimensions As Integer = 20,
-                                        Optional windowSize As Integer = 10) As VectorModel
+                                        Optional windowSize As Integer = 10,
+                                        Optional parallelWalks As Boolean = True) As VectorModel
 
             ' use word2vec to do word embedding
             Dim model As New Word2VecFactory
@@ -132,10 +137,16 @@ Namespace node2vec
                 .build()
 
             ' random walks get node chains(path)
-            For Each path As IList(Of Vertex) In graph.simulateWalks(numWalks, walkLength)
-                ' convert path list to string
-                engine.readTokens(path.Select(Function(v) v.label).ToArray)
-            Next
+            If parallelWalks Then
+                For Each path As IList(Of Vertex) In graph.SimulateWalksParallel(numWalks, walkLength)
+                    ' convert path list to string
+                    Call engine.readTokens(path.Select(Function(v) v.label).ToArray)
+                Next
+            Else
+                For Each path As IList(Of Vertex) In graph.simulateWalks(numWalks, walkLength)
+                    Call engine.readTokens(path.Select(Function(v) v.label).ToArray)
+                Next
+            End If
 
             ' make embedding of the nodes
             Call VBDebugger.EchoLine("Learning Embedding...")

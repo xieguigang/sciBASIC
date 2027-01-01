@@ -1,4 +1,4 @@
-﻿#Region "Microsoft.VisualBasic::8f02277fbcbdeec0cd55ebc16cc9be72, Data_science\MachineLearning\Bootstrapping\GraphEmbedding\complex_NNE\Gradients.vb"
+﻿#Region "Microsoft.VisualBasic::eb0deff6a877b58274d11f2912e908ae, Data_science\MachineLearning\Bootstrapping\GraphEmbedding\complex\Gradients.vb"
 
 ' Author:
 ' 
@@ -34,13 +34,13 @@
 
 ' Code Statistics:
 
-'   Total Lines: 83
-'    Code Lines: 74 (89.16%)
+'   Total Lines: 94
+'    Code Lines: 85 (90.43%)
 ' Comment Lines: 0 (0.00%)
 '    - Xml Docs: 0.00%
 ' 
-'   Blank Lines: 9 (10.84%)
-'     File Size: 4.88 KB
+'   Blank Lines: 9 (9.57%)
+'     File Size: 5.11 KB
 
 
 '     Class Gradients
@@ -103,37 +103,66 @@ Namespace GraphEmbedding.complex_NNE
         End Function
 
         Public Overridable Sub calculateGradients()
+            ' 20261231 performance optimization: cache the involved matrix rows
+            ' locally to avoid the bounds check and double index indirection of
+            ' the matrix .get/.add method calls inside the factor loop
             Dim iNumberOfFactors As Integer = Real_MatrixE.columns()
             Dim iHead As Integer = curTriple.head()
             Dim iTail As Integer = curTriple.tail()
             Dim iRelation As Integer = curTriple.relation()
+            Dim reHead As Double() = Real_MatrixE.row(iHead)
+            Dim reTail As Double() = Real_MatrixE.row(iTail)
+            Dim reRel As Double() = Real_MatrixR.row(iRelation)
+            Dim imHead As Double() = Imag_MatrixE.row(iHead)
+            Dim imTail As Double() = Imag_MatrixE.row(iTail)
+            Dim imRel As Double() = Imag_MatrixR.row(iRelation)
+            Dim gReHead As Double() = Real_MatrixEGradient.row(iHead)
+            Dim gReTail As Double() = Real_MatrixEGradient.row(iTail)
+            Dim gReRel As Double() = Real_MatrixRGradient.row(iRelation)
+            Dim gImHead As Double() = Imag_MatrixEGradient.row(iHead)
+            Dim gImTail As Double() = Imag_MatrixEGradient.row(iTail)
+            Dim gImRel As Double() = Imag_MatrixRGradient.row(iRelation)
             Dim dEta = 0.0
+
             For p = 0 To iNumberOfFactors - 1
-                dEta += Real_MatrixE.get(iHead, p) * Real_MatrixR.get(iRelation, p) * Real_MatrixE.get(iTail, p) - Imag_MatrixE.get(iHead, p) * Imag_MatrixR.get(iRelation, p) * Real_MatrixE.get(iTail, p) + Real_MatrixE.get(iHead, p) * Imag_MatrixR.get(iRelation, p) * Imag_MatrixE.get(iTail, p) + Imag_MatrixE.get(iHead, p) * Real_MatrixR.get(iRelation, p) * Imag_MatrixE.get(iTail, p)
+                dEta += reHead(p) *
+                    reRel(p) *
+                    reTail(p) -
+                    imHead(p) *
+                    imRel(p) *
+                    reTail(p) +
+                    reHead(p) *
+                    imRel(p) *
+                    imTail(p) +
+                    imHead(p) *
+                    reRel(p) *
+                    imTail(p)
             Next
+
             Dim dPartial = -dLabel * sigmoid(-dLabel * dEta)
+            Dim dRegular As Double = 2.0 * (dLambda / iNumberOfFactors)
 
             For p = 0 To iNumberOfFactors - 1
-                Dim dRealHead = 0.0
-                Dim dRealTail = 0.0
-                Dim dRealRel = 0.0
-                Dim dImagHead = 0.0
-                Dim dImagTail = 0.0
-                Dim dImagRel = 0.0
+                Dim dRealHead As Double
+                Dim dRealTail As Double
+                Dim dRealRel As Double
+                Dim dImagHead As Double
+                Dim dImagTail As Double
+                Dim dImagRel As Double
 
-                dRealHead = Real_MatrixR.get(iRelation, p) * Real_MatrixE.get(iTail, p) + Imag_MatrixR.get(iRelation, p) * Imag_MatrixE.get(iTail, p)
-                dRealTail = Real_MatrixR.get(iRelation, p) * Real_MatrixE.get(iHead, p) - Imag_MatrixR.get(iRelation, p) * Imag_MatrixE.get(iHead, p)
-                dRealRel = Real_MatrixE.get(iHead, p) * Real_MatrixE.get(iTail, p) + Imag_MatrixE.get(iHead, p) * Imag_MatrixE.get(iTail, p)
-                dImagHead = Real_MatrixR.get(iRelation, p) * Imag_MatrixE.get(iTail, p) - Imag_MatrixR.get(iRelation, p) * Real_MatrixE.get(iTail, p)
-                dImagTail = Real_MatrixR.get(iRelation, p) * Imag_MatrixE.get(iHead, p) + Imag_MatrixR.get(iRelation, p) * Real_MatrixE.get(iHead, p)
-                dImagRel = Real_MatrixE.get(iHead, p) * Imag_MatrixE.get(iTail, p) - Imag_MatrixE.get(iHead, p) * Real_MatrixE.get(iTail, p)
+                dRealHead = reRel(p) * reTail(p) + imRel(p) * imTail(p)
+                dRealTail = reRel(p) * reHead(p) - imRel(p) * imHead(p)
+                dRealRel = reHead(p) * reTail(p) + imHead(p) * imTail(p)
+                dImagHead = reRel(p) * imTail(p) - imRel(p) * reTail(p)
+                dImagTail = reRel(p) * imHead(p) + imRel(p) * reHead(p)
+                dImagRel = reHead(p) * imTail(p) - imHead(p) * reTail(p)
 
-                Real_MatrixEGradient.add(iHead, p, (dPartial * dRealHead + 2.0 * (dLambda / iNumberOfFactors) * Real_MatrixE.get(iHead, p)) / dSize)
-                Real_MatrixEGradient.add(iTail, p, (dPartial * dRealTail + 2.0 * (dLambda / iNumberOfFactors) * Real_MatrixE.get(iTail, p)) / dSize)
-                Real_MatrixRGradient.add(iRelation, p, (dPartial * dRealRel + 2.0 * (dLambda / iNumberOfFactors) * Real_MatrixR.get(iRelation, p)) / dSize)
-                Imag_MatrixEGradient.add(iHead, p, (dPartial * dImagHead + 2.0 * (dLambda / iNumberOfFactors) * Imag_MatrixE.get(iHead, p)) / dSize)
-                Imag_MatrixEGradient.add(iTail, p, (dPartial * dImagTail + 2.0 * (dLambda / iNumberOfFactors) * Imag_MatrixE.get(iTail, p)) / dSize)
-                Imag_MatrixRGradient.add(iRelation, p, (dPartial * dImagRel + 2.0 * (dLambda / iNumberOfFactors) * Imag_MatrixR.get(iRelation, p)) / dSize)
+                gReHead(p) += (dPartial * dRealHead + dRegular * reHead(p)) / dSize
+                gReTail(p) += (dPartial * dRealTail + dRegular * reTail(p)) / dSize
+                gReRel(p) += (dPartial * dRealRel + dRegular * reRel(p)) / dSize
+                gImHead(p) += (dPartial * dImagHead + dRegular * imHead(p)) / dSize
+                gImTail(p) += (dPartial * dImagTail + dRegular * imTail(p)) / dSize
+                gImRel(p) += (dPartial * dImagRel + dRegular * imRel(p)) / dSize
             Next
         End Sub
     End Class

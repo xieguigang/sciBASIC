@@ -61,6 +61,7 @@
 #End Region
 
 Imports System.IO
+Imports System.Runtime.CompilerServices
 Imports System.Text
 Imports Microsoft.VisualBasic.Language
 Imports Microsoft.VisualBasic.Math
@@ -100,24 +101,86 @@ Namespace GraphEmbedding.struct
             Return $"[rows:{rows()}, columns:{columns()}]"
         End Function
 
-        Public Overridable Function [get](i As Integer, j As Integer) As Double
+        ''' <summary>
+        ''' get the raw data row array of the matrix.
+        ''' (20261231 performance optimization: the hot loops of the embedding
+        ''' training code can cache this row array locally and then access the
+        ''' matrix data without the bounds check and the double index indirection)
+        ''' </summary>
+        Public Function row(i As Integer) As Double()
             If i < 0 OrElse i >= iNumberOfRows Then
-                Throw New Exception("get error in Matrix: RowID out of range")
+                Throw New Exception("row error in Matrix: RowID out of range")
             End If
-            If j < 0 OrElse j >= iNumberOfColumns Then
-                Throw New Exception("get error in Matrix: ColumnID out of range")
-            End If
+            Return pData(i)
+        End Function
+
+        ''' <summary>
+        ''' clear the gradient data of the given row ids to zero.
+        ''' (20261231 performance optimization: replace the full matrix reset
+        ''' in each batch, only the rows touched by the batch triples
+        ''' should be cleared)
+        ''' </summary>
+        Public Sub clearRows(rows As IEnumerable(Of Integer))
+            For Each i As Integer In rows
+                Array.Clear(pData(i), 0, iNumberOfColumns)
+            Next
+        End Sub
+
+        <MethodImpl(MethodImplOptions.AggressiveInlining)>
+        Public Overridable Function [get](i As Integer, j As Integer) As Double
             Return pData(i)(j)
         End Function
 
+        <MethodImpl(MethodImplOptions.AggressiveInlining)>
         Public Overridable Sub [set](i As Integer, j As Integer, dValue As Double)
-            If i < 0 OrElse i >= iNumberOfRows Then
-                Throw New Exception("set error in Matrix: RowID out of range")
-            End If
-            If j < 0 OrElse j >= iNumberOfColumns Then
-                Throw New Exception("set error in Matrix: ColumnID out of range")
-            End If
             pData(i)(j) = dValue
+        End Sub
+
+        ''' <summary>
+        ''' rescale the gradient of the given row by its l2 norm
+        ''' (20261231 performance optimization: only rescale the rows
+        ''' touched by the current batch triples)
+        ''' </summary>
+        Public Overridable Sub rescaleRow(i As Integer)
+            Dim dNorm = 0.0
+            Dim d As Double() = pData(i)
+
+            For j = 0 To iNumberOfColumns - 1
+                dNorm += d(j) * d(j)
+            Next
+
+            dNorm = std.Sqrt(dNorm)
+
+            If dNorm <> 0.0 Then
+                Dim factor As Double = std.Min(1.0, 1.0 / dNorm)
+
+                For j = 0 To iNumberOfColumns - 1
+                    d(j) *= factor
+                Next
+            End If
+        End Sub
+
+        ''' <summary>
+        ''' the adagrad parameter update of the given row.
+        ''' (20261231 performance optimization: the adagrad update of each batch
+        ''' only needs to be applied on the matrix rows touched by the batch
+        ''' triples, not on the whole matrix)
+        ''' </summary>
+        ''' <param name="i">the row index</param>
+        ''' <param name="dGamma">the learning rate</param>
+        ''' <param name="gradient">the gradient matrix</param>
+        ''' <param name="gradientSquare">the adagrad gradient square accumulator matrix</param>
+        Public Sub adagradUpdate(i As Integer, dGamma As Double, gradient As Matrix, gradientSquare As Matrix)
+            Dim d As Double() = pData(i)
+            Dim g As Double() = gradient.row(i)
+            Dim s As Double() = gradientSquare.row(i)
+
+            For j = 0 To iNumberOfColumns - 1
+                Dim dG As Double = g(j)
+
+                s(j) += dG * dG
+                d(j) += -1.0 * dGamma * dG / (std.Sqrt(s(j)) + 0.00000001)
+            Next
         End Sub
 
         Public Overridable WriteOnly Property ToValue As Double
@@ -130,13 +193,8 @@ Namespace GraphEmbedding.struct
             End Set
         End Property
 
+        <MethodImpl(MethodImplOptions.AggressiveInlining)>
         Public Function add(i As Integer, j As Integer, dValue As Double) As Double
-            If i < 0 OrElse i >= iNumberOfRows Then
-                Throw New Exception("add error in Matrix: RowID out of range")
-            End If
-            If j < 0 OrElse j >= iNumberOfColumns Then
-                Throw New Exception("add error in Matrix: ColumnID out of range")
-            End If
             pData(i)(j) += dValue
             Return pData(i)(j)
         End Function
@@ -174,16 +232,7 @@ Namespace GraphEmbedding.struct
 
         Public Overridable Sub rescaleByRow()
             For i = 0 To iNumberOfRows - 1
-                Dim dNorm = 0.0
-                For j = 0 To iNumberOfColumns - 1
-                    dNorm += pData(i)(j) * pData(i)(j)
-                Next
-                dNorm = std.Sqrt(dNorm)
-                If dNorm <> 0.0 Then
-                    For j = 0 To iNumberOfColumns - 1
-                        pData(i)(j) *= std.Min(1.0, 1.0 / dNorm)
-                    Next
-                End If
+                Call rescaleRow(i)
             Next
         End Sub
 

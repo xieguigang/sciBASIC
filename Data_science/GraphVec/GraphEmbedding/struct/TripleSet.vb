@@ -131,24 +131,22 @@ Namespace GraphEmbedding.struct
             reader.Close()
         End Sub
 
+        ''' <summary>
+        ''' 20261231 performance optimization: use the Fisher-Yates shuffle
+        ''' O(n) instead of the original sorted dictionary based shuffle
+        ''' O(n log n). (the original implementation also drops triples when
+        ''' two random keys collides with each other)
+        ''' </summary>
         Public Overridable Sub randomShuffle()
-            Dim tmpMap As SortedDictionary(Of Double, Triple) = New SortedDictionary(Of Double, Triple)()
-            For iID = 0 To iNumberOfTriples - 1
-                Dim i As Integer = pTriple(iID).head()
-                Dim j As Integer = pTriple(iID).tail()
-                Dim k As Integer = pTriple(iID).relation()
-                tmpMap(randf.NextDouble) = New Triple(i, j, k)
-            Next
+            For i As Integer = iNumberOfTriples - 1 To 1 Step -1
+                Dim j As Integer = randf.NextInteger(i + 1)
 
-            pTriple = New List(Of Triple)()
-            Dim iterValues As IEnumerator(Of Double) = tmpMap.Keys.GetEnumerator()
-            While iterValues.MoveNext()
-                Dim dRand = iterValues.Current
-                Dim trip = tmpMap(dRand)
-                pTriple.Add(New Triple(trip.head(), trip.tail(), trip.relation()))
-            End While
-            iNumberOfTriples = pTriple.Count
-            tmpMap.Clear()
+                If j <> i Then
+                    Dim tmp As Triple = pTriple(i)
+                    pTriple(i) = pTriple(j)
+                    pTriple(j) = tmp
+                End If
+            Next
         End Sub
     End Class
 

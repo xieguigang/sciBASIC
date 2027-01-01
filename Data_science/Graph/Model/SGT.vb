@@ -360,8 +360,101 @@ Public Class SequenceGraphTransform
         Return m
     End Function
 
+    ''' <summary>
+    ''' the fast mode sgt embedding via a single pass O(L) bigram counting.
+    ''' </summary>
+    ''' <param name="sequence"></param>
+    ''' <returns></returns>
+    ''' <remarks>
+    ''' in the fast mode, every pair (i, j) is a continuous bigram pair of the
+    ''' sequence, that means |i - j| is always be 1, and then the factor of
+    ''' ``Wk`` is a constant value of ``exp(-kappa)``:
+    '''
+    ''' $$ W0(u, v) = count(uv), Wk(u, v) = count(uv) \cdot e^{-kappa} $$
+    ''' </remarks>
+    Private Function fitFast(sequence As String) As Double()
+        Return fitFastCorpus({sequence})
+    End Function
+
+    ''' <summary>
+    ''' fit the sgt embedding vector for a corpus of sequences in the fast mode:
+    ''' accumulate the bigram counts of all of the sequences first, and then
+    ''' apply the sgt transform just once. 
+    ''' </summary>
+    ''' <param name="corpus"></param>
+    ''' <returns></returns>
+    ''' <remarks>
+    ''' 20261231 performance optimization for the large scale graph embedding:
+    ''' the graph embedding vector can be computed as the sgt transform of the
+    ''' accumulated bigram counts of the whole random walk corpus, and hence
+    ''' avoids to build and to aggregate one huge vector for each of the walks.
+    ''' </remarks>
+    Public Function fitFastCorpus(corpus As String()) As Double()
+        Dim size = alphabets.Length
+        Dim W0 As NumericMatrix = NumericMatrix.Zero(size, size)
+        Dim Wk As NumericMatrix = NumericMatrix.Zero(size, size)
+        ' bigram counts keyed by pos_u * size + pos_v
+        Dim counts As New Dictionary(Of Long, Long)
+        Dim l As Long = 0
+
+        For Each sequence As String In corpus
+            For i As Integer = 0 To sequence.Length - 2
+                Dim u As Char = sequence(i)
+                Dim v As Char = sequence(i + 1)
+                Dim pos_i As Integer = _alphabetsIndex(u)
+
+                If pos_i >= 0 Then
+                    l += 1
+
+                    Dim pos_j As Integer = _alphabetsIndex(v)
+
+                    If pos_j >= 0 Then
+                        Dim key As Long = CLng(pos_i) * size + pos_j
+
+                        If counts.ContainsKey(key) Then
+                            counts(key) += 1
+                        Else
+                            counts(key) = 1
+                        End If
+                    End If
+                End If
+            Next
+        Next
+
+        Dim bigramExp As Double = System.Math.Exp(-kappa)
+
+        For Each bigram As KeyValuePair(Of Long, Long) In counts
+            Dim pi As Integer = CInt(bigram.Key \ size)
+            Dim pj As Integer = CInt(bigram.Key Mod size)
+
+            W0(pi, pj) = bigram.Value
+            Wk(pi, pj) = bigram.Value * bigramExp
+        Next
+
+        If lengthsensitive AndAlso l > 0 Then
+            W0 /= l
+        End If
+
+        ' avoid divide by 0
+        W0(W0 = 0.0) = 10000000.0
+
+        Dim sgt = (Wk / W0) ^ (1 / kappa)
+        Dim sgtv As Double() = sgt.ArrayPack.IteratesALL.ToArray
+
+        Return sgtv
+    End Function
+
     Private Function fitInternal(sequence As String) As Double()
         Dim size = alphabets.Length
+
+        ' 20261231 performance optimization for the fast mode:
+        ' the fast mode only counts the continuous bigram, and hence the whole
+        ' sgt matrix can be built in a single pass O(L) scan of the sequence,
+        ' instead of the original O(A^2 * L) scans via InStr search
+        If mode = Modes.Fast Then
+            Return fitFast(sequence)
+        End If
+
         Dim l = 0
         Dim W0 As NumericMatrix = NumericMatrix.Zero(size, size)
         Dim Wk As NumericMatrix = NumericMatrix.Zero(size, size)
@@ -402,11 +495,8 @@ Public Class SequenceGraphTransform
                     Continue For
                 End If
 
-                If mode = Modes.Fast Then
-                    c = CombineFast(sequence, u, v).ToArray
-                Else
-                    c = combine(Upos, V2).ToArray
-                End If
+                ' fast mode has been handled in the fitFast function above
+                c = combine(Upos, V2).ToArray
 
                 cu = c.Select(Function(ic) ic.i).ToArray
                 cv = c.Select(Function(ic) ic.j).ToArray
