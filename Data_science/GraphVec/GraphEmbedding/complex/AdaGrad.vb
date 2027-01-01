@@ -97,68 +97,72 @@ Namespace GraphEmbedding.complex
             dLambda = inLambda
         End Sub
 
+        ''' <summary>
+        ''' 20261231 performance optimization:
+        ''' each batch only touches the matrix rows that referenced by the batch
+        ''' triples, and so:
+        ''' 
+        ''' 1. clear the gradient rows of the touched rows only
+        ''' 2. rescale the gradient of the touched rows only
+        ''' 3. apply the adagrad parameter update on the touched rows only
+        ''' 
+        ''' the gradient rows that not touched by the current batch are all zero,
+        ''' and hence the adagrad update and the gradient square accumulation on
+        ''' those rows are all no-op, and can be skipped safely.
+        ''' </summary>
         Public Overridable Sub gradientDescent()
-            Real_MatrixEGradient.ToValue = 0.0
-            Real_MatrixRGradient.ToValue = 0.0
-            Imag_MatrixEGradient.ToValue = 0.0
-            Imag_MatrixRGradient.ToValue = 0.0
+            Dim touchedEntities As New HashSet(Of Integer)()
+            Dim touchedRelations As New HashSet(Of Integer)()
 
-            Dim iSize = lstPosTriples.Count + lstHeadNegTriples.Count + lstTailNegTriples.Count
             For iID = 0 To lstPosTriples.Count - 1
-                Dim PosTriple = lstPosTriples(iID)
-                Dim posGradients As Gradients = New Gradients(PosTriple, 1.0, Real_MatrixE, Real_MatrixR, Imag_MatrixE, Imag_MatrixR, Real_MatrixEGradient, Real_MatrixRGradient, Imag_MatrixEGradient, Imag_MatrixRGradient, dLambda, iSize)
-                posGradients.calculateGradients()
+                touchedEntities.Add(lstPosTriples(iID).head())
+                touchedEntities.Add(lstPosTriples(iID).tail())
+                touchedRelations.Add(lstPosTriples(iID).relation())
             Next
             For iID = 0 To lstHeadNegTriples.Count - 1
-                Dim HeadNegTriple = lstHeadNegTriples(iID)
-                Dim headGradients As Gradients = New Gradients(HeadNegTriple, -1.0, Real_MatrixE, Real_MatrixR, Imag_MatrixE, Imag_MatrixR, Real_MatrixEGradient, Real_MatrixRGradient, Imag_MatrixEGradient, Imag_MatrixRGradient, dLambda, iSize)
-                headGradients.calculateGradients()
+                touchedEntities.Add(lstHeadNegTriples(iID).head())
+                touchedEntities.Add(lstHeadNegTriples(iID).tail())
+                touchedRelations.Add(lstHeadNegTriples(iID).relation())
             Next
             For iID = 0 To lstTailNegTriples.Count - 1
-                Dim TailNegTriple = lstTailNegTriples(iID)
-                Dim tailGradients As Gradients = New Gradients(TailNegTriple, -1.0, Real_MatrixE, Real_MatrixR, Imag_MatrixE, Imag_MatrixR, Real_MatrixEGradient, Real_MatrixRGradient, Imag_MatrixEGradient, Imag_MatrixRGradient, dLambda, iSize)
-                tailGradients.calculateGradients()
-            Next
-            Real_MatrixEGradient.rescaleByRow()
-            Real_MatrixRGradient.rescaleByRow()
-            Imag_MatrixEGradient.rescaleByRow()
-            Imag_MatrixRGradient.rescaleByRow()
-
-            For i = 0 To Real_MatrixE.rows() - 1
-                For j = 0 To Real_MatrixE.columns() - 1
-                    Dim dG = Real_MatrixEGradient.get(i, j)
-                    Dim ri = Real_MatrixEGSquare.add(i, j, dG * dG)
-                    Dim dH = std.Sqrt(ri) + 0.00000001
-                    Real_MatrixE.add(i, j, -1.0 * dGamma * dG / dH)
-                Next
+                touchedEntities.Add(lstTailNegTriples(iID).head())
+                touchedEntities.Add(lstTailNegTriples(iID).tail())
+                touchedRelations.Add(lstTailNegTriples(iID).relation())
             Next
 
-            For i = 0 To Real_MatrixR.rows() - 1
-                For j = 0 To Real_MatrixR.columns() - 1
-                    Dim dG = Real_MatrixRGradient.get(i, j)
-                    Dim ri = Real_MatrixRGSquare.add(i, j, dG * dG)
-                    Dim dH = std.Sqrt(ri) + 0.00000001
-                    Real_MatrixR.add(i, j, -1.0 * dGamma * dG / dH)
-                Next
+            Real_MatrixEGradient.clearRows(touchedEntities)
+            Real_MatrixRGradient.clearRows(touchedRelations)
+            Imag_MatrixEGradient.clearRows(touchedEntities)
+            Imag_MatrixRGradient.clearRows(touchedRelations)
+
+            Dim iSize = lstPosTriples.Count + lstHeadNegTriples.Count + lstTailNegTriples.Count
+
+            For iID = 0 To lstPosTriples.Count - 1
+                Call New Gradients(lstPosTriples(iID), 1.0, Real_MatrixE, Real_MatrixR, Imag_MatrixE, Imag_MatrixR, Real_MatrixEGradient, Real_MatrixRGradient, Imag_MatrixEGradient, Imag_MatrixRGradient, dLambda, iSize).calculateGradients()
+            Next
+            For iID = 0 To lstHeadNegTriples.Count - 1
+                Call New Gradients(lstHeadNegTriples(iID), -1.0, Real_MatrixE, Real_MatrixR, Imag_MatrixE, Imag_MatrixR, Real_MatrixEGradient, Real_MatrixRGradient, Imag_MatrixEGradient, Imag_MatrixRGradient, dLambda, iSize).calculateGradients()
+            Next
+            For iID = 0 To lstTailNegTriples.Count - 1
+                Call New Gradients(lstTailNegTriples(iID), -1.0, Real_MatrixE, Real_MatrixR, Imag_MatrixE, Imag_MatrixR, Real_MatrixEGradient, Real_MatrixRGradient, Imag_MatrixEGradient, Imag_MatrixRGradient, dLambda, iSize).calculateGradients()
             Next
 
-            For i = 0 To Imag_MatrixE.rows() - 1
-                For j = 0 To Imag_MatrixE.columns() - 1
-                    Dim dG = Imag_MatrixEGradient.get(i, j)
-                    Dim ri = Imag_MatrixEGSquare.add(i, j, dG * dG)
-                    Dim dH = std.Sqrt(ri) + 0.00000001
-                    Imag_MatrixE.add(i, j, -1.0 * dGamma * dG / dH)
-
-                Next
+            For Each rowID As Integer In touchedEntities
+                Call Real_MatrixEGradient.rescaleRow(rowID)
+                Call Imag_MatrixEGradient.rescaleRow(rowID)
+            Next
+            For Each rowID As Integer In touchedRelations
+                Call Real_MatrixRGradient.rescaleRow(rowID)
+                Call Imag_MatrixRGradient.rescaleRow(rowID)
             Next
 
-            For i = 0 To Imag_MatrixR.rows() - 1
-                For j = 0 To Imag_MatrixR.columns() - 1
-                    Dim dG = Imag_MatrixRGradient.get(i, j)
-                    Dim ri = Imag_MatrixRGSquare.add(i, j, dG * dG)
-                    Dim dH = std.Sqrt(ri) + 0.00000001
-                    Imag_MatrixR.add(i, j, -1.0 * dGamma * dG / dH)
-                Next
+            For Each rowID As Integer In touchedEntities
+                Call Real_MatrixE.adagradUpdate(rowID, dGamma, Real_MatrixEGradient, Real_MatrixEGSquare)
+                Call Imag_MatrixE.adagradUpdate(rowID, dGamma, Imag_MatrixEGradient, Imag_MatrixEGSquare)
+            Next
+            For Each rowID As Integer In touchedRelations
+                Call Real_MatrixR.adagradUpdate(rowID, dGamma, Real_MatrixRGradient, Real_MatrixRGSquare)
+                Call Imag_MatrixR.adagradUpdate(rowID, dGamma, Imag_MatrixRGradient, Imag_MatrixRGSquare)
             Next
         End Sub
     End Class

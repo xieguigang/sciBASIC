@@ -28,6 +28,16 @@ Module Program
             Return
         End If
 
+        If cmd.Contains("embedtest") Then
+            Call EmbeddingTest.Run()
+            Return
+        End If
+
+        If cmd.Contains("embedbench") Then
+            Call EmbeddingTest.RunBenchmark()
+            Return
+        End If
+
         Dim failure0 As Integer = DebugAudit.FailureCount
 
         Call TestAliasMethod()

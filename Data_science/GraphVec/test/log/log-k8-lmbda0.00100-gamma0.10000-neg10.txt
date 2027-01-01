@@ -1,0 +1,14 @@
+﻿Complete iteration #1:
+------Best iteration #1	1
+Complete iteration #2:
+------Best iteration #1	1
+Complete iteration #3:
+------Best iteration #1	1
+################################################
+MRR:	0.1706501960371929
+MeanRank:	9.85
+Median:	9.5
+Hits@1:	0.03333333333333333
+Hits@3:	0.13333333333333333
+Hits@5:	0.23333333333333334
+Hits@10:	0.5333333333333333
