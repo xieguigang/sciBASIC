@@ -58,6 +58,7 @@ Imports Microsoft.VisualBasic.Data.GraphTheory.SequenceGraphTransform
 Imports Microsoft.VisualBasic.Data.NLP.Word2Vec
 Imports Microsoft.VisualBasic.Linq
 Imports Microsoft.VisualBasic.Math.LinearAlgebra
+Imports Microsoft.VisualBasic.Math.SIMD
 
 Public Class Graph2Vec
 
@@ -77,7 +78,12 @@ Public Class Graph2Vec
     Public Function Setup(terms As IEnumerable(Of String)) As Graph2Vec
         For Each term As String In terms.JoinIterates({other})
             If Not vocabulary.ContainsKey(term) Then
-                Call vocabulary.Add(term, Chr(offset + vocabulary.Count))
+                ' 20261231 use the ChrW instead of the Chr:
+                ' the Chr function depends on the current ANSI codepage of the
+                ' system locale, and will throw a NotSupportedException like
+                ' "No data is available for encoding 936" on the server system
+                ' that no such codepage data installed for the dotnet runtime
+                Call vocabulary.Add(term, ChrW(offset + vocabulary.Count))
             End If
         Next
 
@@ -121,7 +127,11 @@ Public Class Graph2Vec
         Dim vertexSet = g.vertex.ToDictionary(Function(v) v.label)
         Dim vectors As New List(Of Double())
 
-        For Each path As IList(Of Vertex) In graph.simulateWalks(numWalks, walkLength)
+        ' 20261231 performance optimization:
+        ' generate the random walks in parallel threads (the random number
+        ' generator is thread-local and the graph data is read-only after
+        ' the preprocess, and hence the walks can be running in parallel safely)
+        For Each path As IList(Of Vertex) In graph.SimulateWalksParallel(numWalks, walkLength)
             Dim chars As Char() = path _
                 .Select(Function(v) getVocabulary(vertexSet(v.label))) _
                 .Select(Function(key)
@@ -141,20 +151,15 @@ Public Class Graph2Vec
             Return {}
         End If
 
-        Dim size As Integer = vectors(0).Length
-        Dim mean(size - 1) As Double
+        ' 20261231 performance optimization:
+        ' accumulate and normalize the mean vector of the walks via SIMD
+        Dim mean As Double() = vectors(0)
 
-        For Each vec As Double() In vectors
-            For i As Integer = 0 To size - 1
-                mean(i) += vec(i)
-            Next
+        For i As Integer = 1 To vectors.Count - 1
+            mean = SimdParallel.Add(mean, vectors(i))
         Next
 
-        For i As Integer = 0 To size - 1
-            mean(i) /= vectors.Count
-        Next
-
-        Return mean
+        Return SimdParallel.MultiplyScalar(1.0 / vectors.Count, mean)
     End Function
 
 End Class
