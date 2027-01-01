@@ -1,11 +1,10 @@
 #Region "Microsoft.VisualBasic::Boruta::Types"
 
-    ' Boruta all-relevant feature selection for sciBASIC#.
-    ' Copyright (c) 2026 sciBASIC.NET Foundation, GPL3 Licensed.
+' Boruta all-relevant feature selection for sciBASIC#.
+' Copyright (c) 2026 sciBASIC.NET Foundation, GPL3 Licensed.
 
 #End Region
 
-Imports System
 
 Namespace Boruta
 

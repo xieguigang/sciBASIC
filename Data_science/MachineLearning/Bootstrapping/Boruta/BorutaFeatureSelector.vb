@@ -1,16 +1,13 @@
 #Region "Microsoft.VisualBasic::Boruta::FeatureSelector"
 
-    ' Boruta all-relevant feature selection for sciBASIC#.
-    ' Copyright (c) 2026 sciBASIC.NET Foundation, GPL3 Licensed.
+' Boruta all-relevant feature selection for sciBASIC#.
+' Copyright (c) 2026 sciBASIC.NET Foundation, GPL3 Licensed.
 
 #End Region
 
-Imports System
-Imports System.Collections.Generic
-Imports System.Linq
 Imports Microsoft.VisualBasic.MachineLearning.Bootstrapping.Ensemble
-Imports RF = Microsoft.VisualBasic.MachineLearning.RandomForests
 Imports randf = Microsoft.VisualBasic.Math.RandomExtensions
+Imports RF = Microsoft.VisualBasic.MachineLearning.RandomForests
 
 Namespace Boruta
 
