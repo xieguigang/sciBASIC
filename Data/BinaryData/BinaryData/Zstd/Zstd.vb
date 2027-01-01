@@ -2,17 +2,16 @@ Option Strict On
 Option Explicit On
 
 Imports System.IO
-Imports std = System.Math
-Imports ZstdSharp
 
 Namespace Zstd
 
     ''' <summary>
     ''' Zstandard（RFC 8878）压缩与解压入口。
     ''' <para>
-    ''' 底层使用纯托管移植 <c>ZstdSharp.Port</c>（基于 zstd v1.6.0），因此不依赖任何
-    ''' 原生动态库，跨平台行为与本项目其它 codec 一致。这里提供的是标准 zstd frame
-    ''' 格式：可与 <c>zstd</c> 命令行、python-zstandard 以及其它语言实现互操作。
+    ''' 本实现为纯托管 VB.NET 代码（从 ZstdSharp 的 zstd v1.6.0 算法移植并改为托管数组访问），
+    ''' 不依赖任何原生动态库，也不依赖第三方 NuGet 包，跨平台行为与本项目其它 codec 一致。
+    ''' 输出为标准 zstd frame 格式：可与 <c>zstd</c> 命令行、python-zstandard 以及其它
+    ''' 语言实现互操作。
     ''' </para>
     ''' <para>
     ''' 需要边写边压缩 / 边读边解压时请使用 <see cref="ZstdOutputStream"/> 与
@@ -29,9 +28,6 @@ Namespace Zstd
 
         ''' <summary>默认压缩级别，与 zstd 默认值一致。</summary>
         Public Const DefaultCompressionLevel As Integer = 3
-
-        ''' <summary>解压缓冲增长时的硬上限，防止损坏数据触发无界分配。</summary>
-        Private Const MaxOutputCapacity As Integer = 1024 * 1024 * 1024
 
         ''' <summary>压缩字节数组，使用 <see cref="DefaultCompressionLevel"/>。</summary>
         ''' <exception cref="ArgumentNullException"><paramref name="input"/> 为 Nothing。</exception>
@@ -76,20 +72,7 @@ Namespace Zstd
                 Throw New ArgumentOutOfRangeException("offset/count 超出了数据范围。")
             End If
 
-            Dim bound As Integer
-
-            Using compressor As New Compressor(level)
-                bound = compressor.GetCompressBound(count)
-                Dim dest(bound - 1) As Byte
-                Dim written As Integer = compressor.Wrap(input, offset, count, dest, 0, dest.Length)
-
-                If written = bound Then Return dest
-                If written = 0 Then Return New Byte() {}
-
-                Dim result(written - 1) As Byte
-                Buffer.BlockCopy(dest, 0, result, 0, written)
-                Return result
-            End Using
+            Return ZstdManagedEncoder.Compress(input, offset, count, level)
         End Function
 
         ''' <summary>解压一个完整的 Zstandard frame（或拼接的多个 frame）。</summary>
@@ -121,33 +104,7 @@ Namespace Zstd
                 Throw New ArgumentOutOfRangeException("offset/count 超出了数据范围。")
             End If
 
-            Try
-                Using decompressor As New Decompressor()
-                    Dim capacity As Integer = InitialCapacity(decompressor, compressed, offset, count)
-
-                    Do
-                        Dim dest(capacity - 1) As Byte
-                        Dim written As Integer = 0
-
-                        If decompressor.TryUnwrap(compressed, offset, count, dest, 0, dest.Length, written) Then
-                            If written = dest.Length Then Return dest
-                            If written = 0 Then Return New Byte() {}
-
-                            Dim result(written - 1) As Byte
-                            Buffer.BlockCopy(dest, 0, result, 0, written)
-                            Return result
-                        End If
-
-                        If capacity >= MaxOutputCapacity Then
-                            Throw New InvalidDataException("Zstd: 解压结果超过支持的最大缓冲。")
-                        End If
-
-                        capacity = CInt(std.Min(CLng(capacity) * 2L, CLng(MaxOutputCapacity)))
-                    Loop
-                End Using
-            Catch ex As ZstdException
-                Throw New InvalidDataException("Zstd: 无法解压给定的数据。", ex)
-            End Try
+            Return ZstdManagedDecoder.Decompress(compressed, offset, count)
         End Function
 
         ''' <summary>
@@ -155,26 +112,14 @@ Namespace Zstd
         ''' </summary>
         Public Shared Function GetDecompressedSize(compressed As Byte()) As Long
             If compressed Is Nothing OrElse compressed.Length = 0 Then Return -1L
-
-            Try
-                Using decompressor As New Decompressor()
-                    Dim size As ULong = decompressor.GetDecompressedSize(compressed, 0, compressed.Length)
-                    If size > Long.MaxValue Then Return -1L
-                    Return CLng(size)
-                End Using
-            Catch ex As ZstdException
-                Return -1L
-            End Try
+            Return ZstdManagedDecoder.GetDecompressedSize(compressed, 0, compressed.Length)
         End Function
 
         ''' <summary>返回压缩 <paramref name="sourceLength"/> 字节所需的输出缓冲上界。</summary>
         ''' <exception cref="ArgumentOutOfRangeException"><paramref name="sourceLength"/> 为负数。</exception>
         Public Shared Function MaxCompressedLength(sourceLength As Integer) As Integer
             If sourceLength < 0 Then Throw New ArgumentOutOfRangeException(NameOf(sourceLength))
-
-            Using compressor As New Compressor(DefaultCompressionLevel)
-                Return compressor.GetCompressBound(sourceLength)
-            End Using
+            Return ZstdManagedEncoder.CompressBound(sourceLength)
         End Function
 
         ''' <summary>判断缓冲区开头是否为标准 Zstandard frame 魔数。</summary>
@@ -203,29 +148,6 @@ Namespace Zstd
             Catch ex As ArgumentException
                 Return False
             End Try
-        End Function
-
-        ''' <summary>按 frame 声明的大小给出初始缓冲，失败时退回到压缩数据规模的 4 倍。</summary>
-        Private Shared Function InitialCapacity(decompressor As Decompressor,
-                                                compressed As Byte(),
-                                                offset As Integer,
-                                                count As Integer) As Integer
-            Dim declared As Long = -1L
-
-            Try
-                Dim size As ULong = decompressor.GetDecompressedSize(compressed, offset, count)
-                If size <= Integer.MaxValue Then declared = CLng(size)
-            Catch ex As ZstdException
-                ' 没有可解析的 frame content size 时依靠增长重试。
-            End Try
-
-            Dim fallback As Long = std.Max(256L, CLng(count) * 4L)
-
-            If declared > 0L Then
-                Return CInt(std.Min(std.Max(declared, fallback), CLng(MaxOutputCapacity)))
-            End If
-
-            Return CInt(std.Min(fallback, CLng(MaxOutputCapacity)))
         End Function
 
         Private Shared Function ReadUInt32LE(buffer As Byte(), index As Integer) As UInteger

@@ -349,17 +349,24 @@ Public Module PathExtensions
     ''' <summary>
     ''' 这个函数是会直接枚举出所有的文件路径的
     ''' </summary>
-    ''' <param name="DIR$"></param>
-    ''' <param name="[option]"></param>
-    ''' <returns></returns>
+    ''' <param name="dir">目标文件夹路径</param>
+    ''' <param name="option">
+    ''' directory search level options, search the top level directory by default
+    ''' </param>
+    ''' <returns>
+    ''' this function may returns empty collection if the given directory is missing or have no access right
+    ''' </returns>
     <Extension>
-    Public Iterator Function ReadDirectory(DIR$, Optional [option] As FileIO.SearchOption = FileIO.SearchOption.SearchTopLevelOnly) As IEnumerable(Of String)
-        Dim current As New DirectoryInfo(DIR)
+    Public Iterator Function ReadDirectory(dir$, Optional [option] As FileIO.SearchOption = FileIO.SearchOption.SearchTopLevelOnly) As IEnumerable(Of String)
+        Dim current As New DirectoryInfo(dir)
 
         ' 20200924 skip invalid directory which have no
         ' access 
         If current.FullName.Trim("\"c, "/"c).IsPattern("[A-Z][:][/\\]System Volume Information") Then
-            Call $"Can not access to the {current}, skip enumerate files".Warning
+            Call $"Can not access to the {current}, skip enumerate files".warning
+            Return
+        ElseIf Not current.Exists Then
+            Call $"Target directory '{dir}' could not be resolved on your filesystem!".warning
             Return
         End If
 
