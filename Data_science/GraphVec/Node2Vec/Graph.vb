@@ -79,6 +79,14 @@ Namespace node2vec
         ReadOnly aliasNodes As New Dictionary(Of Node, AliasMethod)()
         ReadOnly aliasEdges As New Dictionary(Of Edge, AliasMethod)()
 
+        ' 20261231 performance optimization for the large scale graph embedding:
+        '
+        ' 1. the sorted neighbors list cache for each node, keyed by node id
+        ' 2. the edge hash map index, keyed by (src.id, dst.id), for replace
+        '    the original O(|E|) linear scan of hasEdge/getEdge
+        ReadOnly neighbors As New Dictionary(Of Integer, List(Of Node))()
+        ReadOnly edgeMap As New Dictionary(Of Long, Edge)()
+
         Sub New(Optional directed As Boolean = False, Optional p As Double = 1, Optional q As Double = 1)
             Me.directed = directed
             Me.p = p
@@ -102,25 +110,54 @@ Namespace node2vec
         ''' <summary>
         ''' pre-processing of transition probabilities for guiding the random walks
         ''' </summary>
+        ''' <remarks>
+        ''' 20261231 performance optimization: build the adjacency list cache and the
+        ''' edge hash map in O(|E|) time, instead of the original O(|V| * |E|) scans
+        ''' over the node set and the edge set.
+        ''' </remarks>
         Friend Sub preprocess()
+            neighbors.Clear()
+            edgeMap.Clear()
+
             For Each node As Vertex In nodeSet
-                Dim neighbors = sortedNeighborList(node)
-                Dim probs As IList(Of Double) = New List(Of Double)()
-                Dim weightSum As Double = 0
-                For Each neighbor In neighbors
-                    ' assert has an edge
-                    Dim weight = getEdge(node, neighbor).weight
-                    probs.Add(weight)
-                    weightSum += weight
-                Next
-                Dim norm = weightSum
-                probs = probs.[Select](Function(aDouble, i) aDouble / norm).AsList()
-                aliasNodes(node) = New AliasMethod(probs)
+                Call neighbors.Add(node.ID, New List(Of Node)())
+            Next
+            For Each edge As Edge In edgeSet
+                edgeMap(edgeKey(edge.U, edge.V)) = edge
+                Call neighbors(edge.U.ID).Add(edge.V)
+            Next
+            For Each pair As KeyValuePair(Of Integer, List(Of Node)) In neighbors
+                Call pair.Value.Sort(Function(n) n.ID)
+            Next
+
+            For Each node As Vertex In nodeSet
+                Dim neighborsList As List(Of Node) = neighbors(node.ID)
+
+                ' isolated nodes has no neighbor, and then no transition probability data
+                If neighborsList.Count > 0 Then
+                    Dim probs As New List(Of Double)(neighborsList.Count)
+                    Dim weightSum As Double = 0
+                    For Each neighbor In neighborsList
+                        ' assert has an edge
+                        Dim weight = getEdge(node, neighbor).weight
+                        probs.Add(weight)
+                        weightSum += weight
+                    Next
+                    For i As Integer = 0 To probs.Count - 1
+                        probs(i) = probs(i) / weightSum
+                    Next
+                    aliasNodes(node) = New AliasMethod(probs)
+                End If
             Next
             For Each edge As Edge In edgeSet
                 aliasEdges(edge) = computeAliasEdge(edge)
             Next
         End Sub
+
+        <MethodImpl(MethodImplOptions.AggressiveInlining)>
+        Private Shared Function edgeKey(src As Node, dst As Node) As Long
+            Return (CLng(src.ID) << 32) Or CLng(CUInt(dst.ID))
+        End Function
 
         ''' <summary>
         ''' to compute the alias method for an edge </summary>
@@ -197,14 +234,27 @@ Namespace node2vec
         ''' sort the nodes according to its ids </summary>
         ''' <param name="node"> the node </param>
         ''' <returns> a sorted list of nodes </returns>
+        ''' <remarks>
+        ''' 20261231 performance optimization: the sorted neighbors list of each node
+        ''' is cached after the <see cref="preprocess"/> was called, and then the
+        ''' random walk steps can access this list in O(1) instead of re-scan the
+        ''' whole graph node set and edge set in O(|V| * |E|).
+        ''' </remarks>
         Private Function sortedNeighborList(node As Node) As IList(Of Node)
+            If neighbors.ContainsKey(node.ID) Then
+                Return neighbors(node.ID)
+            End If
+
             Dim neighborList As New List(Of Node)()
             For Each n In nodeSet
                 If hasEdge(node, n) Then
                     neighborList.Add(n) ' only node-->n
                 End If
             Next
-            neighborList = neighborList.Sort(Function(n) n.ID).AsList()
+            Call neighborList.Sort(Function(n) n.ID)
+
+            ' cache the result
+            neighbors(node.ID) = neighborList
             Return neighborList
         End Function
 
@@ -214,15 +264,12 @@ Namespace node2vec
         ''' <param name="src"> node1 </param>
         ''' <param name="dst"> node2 </param>
         ''' <returns> true is there is an edge </returns>
+        ''' <remarks>
+        ''' 20261231 performance optimization: query the edge hash map index
+        ''' in O(1) instead of the linear scan of the whole edge set in O(|E|).
+        ''' </remarks>
         Private Function hasEdge(src As Node, dst As Node) As Boolean
-            Dim find As New Edge(src, dst)
-
-            For Each edge As Edge In edgeSet
-                If edge.Equals(find) Then
-                    Return True
-                End If
-            Next
-            Return False
+            Return edgeMap.ContainsKey(edgeKey(src, dst))
         End Function
 
         ''' <summary>
@@ -231,14 +278,13 @@ Namespace node2vec
         ''' <param name="dst"> node2 </param>
         ''' <returns> the edge, null is not exist such an edge </returns>
         Private Function getEdge(src As Node, dst As Node) As Edge
-            Dim find As New Edge(src, dst)
+            Dim edge As Edge = Nothing
 
-            For Each edge As Edge In edgeSet
-                If edge.Equals(find) Then
-                    Return edge
-                End If
-            Next
-            Throw New MissingMemberException(find.ToString)
+            If edgeMap.TryGetValue(edgeKey(src, dst), edge) Then
+                Return edge
+            Else
+                Throw New MissingMemberException($"[{src.ID}]{src.label} -> [{dst.ID}]{dst.label}")
+            End If
         End Function
 
         ''' <summary>

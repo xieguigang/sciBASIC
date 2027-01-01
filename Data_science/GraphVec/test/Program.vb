@@ -21,6 +21,13 @@ Module Program
         App.CurrentDirectory & "/GraphVecTest-report.json"
 
     Sub Main()
+        Dim cmd As String() = Environment.GetCommandLineArgs
+
+        If cmd.Contains("bench") Then
+            Call Bench.Run(cmd)
+            Return
+        End If
+
         Dim failure0 As Integer = DebugAudit.FailureCount
 
         Call TestAliasMethod()
