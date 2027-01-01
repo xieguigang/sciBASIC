@@ -11,6 +11,7 @@
     <Platforms>AnyCPU;x64</Platforms>
     <!-- exclude the nested test project folder from the default compile globbing -->
     <DefaultItemExcludes>$(DefaultItemExcludes);test\**</DefaultItemExcludes>
+    <Configurations>Debug;Release;Rsharp_app_release</Configurations>
   </PropertyGroup>
 
   <ItemGroup>
