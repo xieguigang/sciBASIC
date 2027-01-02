@@ -107,6 +107,31 @@ Namespace CNN
         End Sub
 
         ''' <summary>
+        ''' Creates a builder pre-seeded with the output shape of an upstream trunk, so that independent
+        ''' head branches can be appended starting from the shared activation shape.
+        ''' </summary>
+        ''' <param name="inputShape">The shape of the shared activation feeding the first layer of this branch.</param>
+        Public Sub New(inputShape As OutputDefinition)
+            Call Me.New(initialized:=True)
+
+            If inputShape IsNot Nothing Then
+                def.outX = inputShape.outX
+                def.outY = inputShape.outY
+                def.depth = inputShape.depth
+            End If
+        End Sub
+
+        ''' <summary>
+        ''' The current output shape tracked by this builder; after building a trunk it equals the
+        ''' shape of the shared activation that head branches receive.
+        ''' </summary>
+        Public ReadOnly Property OutputShape As OutputDefinition
+            Get
+                Return def
+            End Get
+        End Property
+
+        ''' <summary>
         ''' Appends an already constructed layer and returns this builder so the fluent chain can continue.
         ''' </summary>
         ''' <param name="layer">The layer to append.</param>
