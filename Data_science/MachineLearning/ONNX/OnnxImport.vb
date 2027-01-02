@@ -258,7 +258,7 @@ Public Module OnnxImport
         Dim mean As Double() = Nothing
         Dim scale As Double() = Nothing
 
-        For i As Integer = 1 To trunkNodes - 1
+        For i As Integer = 0 To trunkNodes - 1
             Call ReadNodeLayer(nodes(i), model, options, consts, def, flattenShape, channelLast, mean, scale, trunkLayers)
         Next
 
