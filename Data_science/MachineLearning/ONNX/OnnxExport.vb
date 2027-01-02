@@ -98,108 +98,7 @@ Public Module OnnxExport
         Dim featureMap As Boolean = True
 
         For i As Integer = 1 To cnn.LayerNum - 1
-            Dim layer As Layer = cnn(i)
-
-            Select Case layer.Type
-                Case LayerTypes.Convolution
-                    current = WriteConvolution(graph, DirectCast(layer, ConvolutionLayer), current, options, counter)
-                    geo = DirectCast(layer, ConvolutionLayer).OutputShape
-                    shape = {1, geo.depth, geo.outY, geo.outX}
-                    featureMap = True
-
-                Case LayerTypes.Conv2DTranspose
-                    current = WriteConvTranspose(graph, DirectCast(layer, Conv2DTransposeLayer), current, options, counter)
-                    geo = DirectCast(layer, Conv2DTransposeLayer).OutputShape
-                    shape = {1, geo.depth, geo.outY, geo.outX}
-                    featureMap = True
-
-                Case LayerTypes.Pool
-                    current = WritePool(graph, DirectCast(layer, PoolingLayer), current, counter)
-                    geo = DirectCast(layer, PoolingLayer).OutputShape
-                    shape = {1, geo.depth, geo.outY, geo.outX}
-                    featureMap = True
-
-                Case LayerTypes.FullyConnected
-                    current = WriteFullyConnected(graph, DirectCast(layer, FullyConnectedLayer), current, geo, featureMap, options, counter)
-                    geo = DirectCast(layer, FullyConnectedLayer).OutputShape
-                    shape = {1, geo.depth}
-                    featureMap = False
-
-                Case LayerTypes.ReLU
-                    Call AssertPlainRelu(DirectCast(layer, RectifiedLinearUnitsLayer))
-                    current = Activation(graph, "Relu", current, counter)
-
-                Case LayerTypes.LeakyReLU
-                    current = Activation(graph, "LeakyRelu", current, counter,
-                                         New AttributeProto With {
-                                             .Name = "alpha",
-                                             .F = CSng(DirectCast(layer, LeakyReluLayer).Slope),
-                                             .Type = AttributeType.Float
-                                         })
-
-                Case LayerTypes.Elu
-                    current = Activation(graph, "Elu", current, counter,
-                                         New AttributeProto With {
-                                             .Name = "alpha",
-                                             .F = CSng(DirectCast(layer, EluLayer).Alpha),
-                                             .Type = AttributeType.Float
-                                         })
-
-                Case LayerTypes.Sigmoid
-                    current = Activation(graph, "Sigmoid", current, counter)
-
-                Case LayerTypes.Tanh
-                    current = Activation(graph, "Tanh", current, counter)
-
-                Case LayerTypes.LRN
-                    Dim lrn As LocalResponseNormalizationLayer = DirectCast(layer, LocalResponseNormalizationLayer)
-
-                    current = Activation(graph, "LRN", current, counter,
-                                         New AttributeProto With {
-                                             .Name = "size",
-                                             .i = lrn.Size,
-                                             .Type = AttributeType.Int
-                                         },
-                                         New AttributeProto With {
-                                             .Name = "alpha",
-                                             .F = CSng(lrn.AlphaValue),
-                                             .Type = AttributeType.Float
-                                         },
-                                         New AttributeProto With {
-                                             .Name = "beta",
-                                             .F = CSng(lrn.BetaValue),
-                                             .Type = AttributeType.Float
-                                         },
-                                         New AttributeProto With {
-                                             .Name = "bias",
-                                             .F = CSng(lrn.BiasValue),
-                                             .Type = AttributeType.Float
-                                         })
-
-                Case LayerTypes.Dropout
-                    ' 推理阶段 dropout 是恒等映射，直接跳过（不产生节点）
-                    Continue For
-
-                Case LayerTypes.Regression
-                    ' 回归损失层在前向推理时是恒等映射，不产生节点
-                    Continue For
-
-                Case LayerTypes.SoftMax
-                    current = Activation(graph, "Softmax", current, counter,
-                                         New AttributeProto With {
-                                             .Name = "axis",
-                                             .i = -1,
-                                             .Type = AttributeType.Int
-                                         })
-
-                Case LayerTypes.Input
-                    Continue For
-
-                Case Else
-                    Throw New NotSupportedException(
-                        $"无法把 {layer.Type} 层导出为 ONNX 标准算子（第 {i} 层：{layer}）")
-            End Select
-
+            Call WriteLayer(graph, cnn(i), current, geo, shape, featureMap, options, counter)
             counter += 1
         Next
 
@@ -248,6 +147,209 @@ Public Module OnnxExport
     ''' <param name="leaveOpen">写完后是否保持数据流打开。</param>
     Public Sub Write(cnn As ConvolutionalNN, stream As Stream, Optional options As OnnxExportOptions = Nothing, Optional leaveOpen As Boolean = True)
         Call ToModel(cnn, options).Save(stream, leaveOpen)
+    End Sub
+
+    ''' <summary>
+    ''' 把共享 trunk + 多输出 head 的 <see cref="MultiHeadNetwork"/> 导出为单个 ONNX 计算图。
+    ''' </summary>
+    ''' <remarks>
+    ''' trunk 的节点按序写在图的前段，随后按 <see cref="NetworkHead"/> 顺序依次写出每个 head 的节点，
+    ''' 并以名为 head.Name 的 <c>Identity</c> 节点作为对应输出。图元数据记录
+    ''' <c>architecture=multi_head</c>、<c>trunk_nodes</c>、<c>heads</c> 与 <c>head_weights</c>，
+    ''' 供 <c>OnnxImport.ToMultiHeadNetwork</c> 无损还原。
+    ''' </remarks>
+    Public Function ToModel(network As MultiHeadNetwork, Optional options As OnnxExportOptions = Nothing) As OnnxModel
+        If network Is Nothing Then
+            Throw New ArgumentNullException(NameOf(network))
+        End If
+
+        If options Is Nothing Then
+            options = New OnnxExportOptions()
+        End If
+
+        Dim graph As New GraphProto With {.Name = options.ModelName}
+        Dim inputLayer As InputLayer = network.input
+
+        If inputLayer Is Nothing Then
+            Throw New InvalidOperationException("网络没有输入层，无法导出为 ONNX")
+        End If
+
+        Dim shape As Integer() = {1, inputLayer.out_depth, inputLayer.dims.y, inputLayer.dims.x}
+        Dim trunkGeo As New OutputDefinition(inputLayer.dims.x, inputLayer.dims.y, inputLayer.out_depth)
+        Dim geo As New OutputDefinition(trunkGeo.outX, trunkGeo.outY, trunkGeo.depth)
+        Dim current As String = "input"
+        Dim counter As Integer = 0
+        Dim featureMap As Boolean = True
+
+        Call graph.Input.Add(ValueInfo("input", ElemType(options), shape))
+
+        For i As Integer = 1 To network.TrunkLayerCount - 1
+            Call WriteLayer(graph, network.Layer(i), current, geo, shape, featureMap, options, counter)
+            counter += 1
+        Next
+
+        Dim trunkNodes As Integer = graph.Node.Count
+        Dim trunkShape As Integer() = CType(shape.Clone(), Integer())
+        Dim trunkFeatureMap As Boolean = featureMap
+        Dim headNames As New List(Of String)
+        Dim headWeights As New List(Of String)
+
+        For Each head As NetworkHead In network.Heads
+            Dim headGeo As New OutputDefinition(trunkGeo.outX, trunkGeo.outY, trunkGeo.depth)
+            Dim headShape As Integer() = CType(trunkShape.Clone(), Integer())
+            Dim headFeatureMap As Boolean = trunkFeatureMap
+            Dim headTensor As String = current
+
+            For Each layer As Layer In head.Layers
+                Call WriteLayer(graph, layer, headTensor, headGeo, headShape, headFeatureMap, options, counter)
+                counter += 1
+            Next
+
+            Select Case head.Loss.Type
+                Case LayerTypes.SoftMax
+                    headTensor = Activation(graph, "Softmax", headTensor, counter,
+                                            New AttributeProto With {.Name = "axis", .i = -1, .Type = AttributeType.Int})
+                    counter += 1
+
+                Case LayerTypes.Regression
+                    ' 推理阶段为恒等映射，不产生节点
+
+                Case Else
+                    Throw New NotSupportedException($"head '{head.Name}' 的损失层 {head.Loss.Type} 无法导出为 ONNX")
+            End Select
+
+            Dim finalizer As New NodeProto With {.OpType = "Identity", .Name = head.Name}
+
+            Call finalizer.Input.Add(headTensor)
+            Call finalizer.Output.Add(head.Name)
+            Call graph.Node.Add(finalizer)
+            Call graph.Output.Add(ValueInfo(head.Name, ElemType(options), headShape))
+
+            Call headNames.Add(head.Name)
+            Call headWeights.Add(head.Weight.ToString(System.Globalization.CultureInfo.InvariantCulture))
+        Next
+
+        Dim model As New ModelProto With {
+            .IrVersion = options.IrVersion,
+            .ProducerName = options.ProducerName,
+            .ProducerVersion = options.ProducerVersion,
+            .graph = graph
+        }
+
+        Call model.OpsetImport.Add(New OperatorSetIdProto With {.Domain = "", .Version = options.Opset})
+        model.MetadataProps("architecture") = "multi_head"
+        model.MetadataProps("trunk_nodes") = trunkNodes.ToString()
+        model.MetadataProps("heads") = String.Join(";", headNames)
+        model.MetadataProps("head_weights") = String.Join(";", headWeights)
+        model.MetadataProps("exported_by") = "Microsoft.VisualBasic.MachineLearning.DataStorage.ONNX"
+
+        Return New OnnxModel(model)
+    End Function
+
+    ''' <summary>把共享 trunk 多 head 网络导出为 ONNX 文件。</summary>
+    Public Sub Save(network As MultiHeadNetwork, path As String, Optional options As OnnxExportOptions = Nothing)
+        Call ToModel(network, options).Save(path)
+    End Sub
+
+    ''' <summary>把共享 trunk 多 head 网络导出到数据流。</summary>
+    Public Sub Write(network As MultiHeadNetwork, stream As Stream, Optional options As OnnxExportOptions = Nothing, Optional leaveOpen As Boolean = True)
+        Call ToModel(network, options).Save(stream, leaveOpen)
+    End Sub
+
+    ''' <summary>写出一层对应的 ONNX 节点，并更新当前张量名、几何形状与计数器。</summary>
+    Private Sub WriteLayer(graph As GraphProto, layer As Layer, ByRef current As String,
+                           ByRef geo As OutputDefinition, ByRef shape As Integer(),
+                           ByRef featureMap As Boolean, options As OnnxExportOptions, counter As Integer)
+        Select Case layer.Type
+            Case LayerTypes.Convolution
+                current = WriteConvolution(graph, DirectCast(layer, ConvolutionLayer), current, options, counter)
+                geo = DirectCast(layer, ConvolutionLayer).OutputShape
+                shape = {1, geo.depth, geo.outY, geo.outX}
+                featureMap = True
+
+            Case LayerTypes.Conv2DTranspose
+                current = WriteConvTranspose(graph, DirectCast(layer, Conv2DTransposeLayer), current, options, counter)
+                geo = DirectCast(layer, Conv2DTransposeLayer).OutputShape
+                shape = {1, geo.depth, geo.outY, geo.outX}
+                featureMap = True
+
+            Case LayerTypes.Pool
+                current = WritePool(graph, DirectCast(layer, PoolingLayer), current, counter)
+                geo = DirectCast(layer, PoolingLayer).OutputShape
+                shape = {1, geo.depth, geo.outY, geo.outX}
+                featureMap = True
+
+            Case LayerTypes.FullyConnected
+                current = WriteFullyConnected(graph, DirectCast(layer, FullyConnectedLayer), current, geo, featureMap, options, counter)
+                geo = DirectCast(layer, FullyConnectedLayer).OutputShape
+                shape = {1, geo.depth}
+                featureMap = False
+
+            Case LayerTypes.ReLU
+                Call AssertPlainRelu(DirectCast(layer, RectifiedLinearUnitsLayer))
+                current = Activation(graph, "Relu", current, counter)
+
+            Case LayerTypes.LeakyReLU
+                current = Activation(graph, "LeakyRelu", current, counter,
+                                     New AttributeProto With {
+                                         .Name = "alpha",
+                                         .F = CSng(DirectCast(layer, LeakyReluLayer).Slope),
+                                         .Type = AttributeType.Float
+                                     })
+
+            Case LayerTypes.Elu
+                current = Activation(graph, "Elu", current, counter,
+                                     New AttributeProto With {
+                                         .Name = "alpha",
+                                         .F = CSng(DirectCast(layer, EluLayer).Alpha),
+                                         .Type = AttributeType.Float
+                                     })
+
+            Case LayerTypes.Sigmoid
+                current = Activation(graph, "Sigmoid", current, counter)
+
+            Case LayerTypes.Tanh
+                current = Activation(graph, "Tanh", current, counter)
+
+            Case LayerTypes.LRN
+                Dim lrn As LocalResponseNormalizationLayer = DirectCast(layer, LocalResponseNormalizationLayer)
+
+                current = Activation(graph, "LRN", current, counter,
+                                     New AttributeProto With {
+                                         .Name = "size",
+                                         .i = lrn.Size,
+                                         .Type = AttributeType.Int
+                                     },
+                                     New AttributeProto With {
+                                         .Name = "alpha",
+                                         .F = CSng(lrn.AlphaValue),
+                                         .Type = AttributeType.Float
+                                     },
+                                     New AttributeProto With {
+                                         .Name = "beta",
+                                         .F = CSng(lrn.BetaValue),
+                                         .Type = AttributeType.Float
+                                     },
+                                     New AttributeProto With {
+                                         .Name = "bias",
+                                         .F = CSng(lrn.BiasValue),
+                                         .Type = AttributeType.Float
+                                     })
+
+            Case LayerTypes.Dropout, LayerTypes.Regression, LayerTypes.Input
+                ' 推理阶段 dropout 与回归损失层都是恒等映射，不产生节点
+
+            Case LayerTypes.SoftMax
+                current = Activation(graph, "Softmax", current, counter,
+                                     New AttributeProto With {
+                                         .Name = "axis",
+                                         .i = -1,
+                                         .Type = AttributeType.Int
+                                     })
+
+            Case Else
+                Throw New NotSupportedException($"无法把 {layer.Type} 层导出为 ONNX 标准算子（{layer}）")
+        End Select
     End Sub
 
     Private Sub AssertPlainRelu(layer As RectifiedLinearUnitsLayer)

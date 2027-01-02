@@ -213,6 +213,204 @@ Public Module OnnxImport
         Return ToCNN(OnnxModel.FromStream(stream), options)
     End Function
 
+    ''' <summary>
+    ''' 把 <c>OnnxExport.ToModel(MultiHeadNetwork)</c> 导出的多输出 ONNX 图还原为共享 trunk 多 head 网络。
+    ''' </summary>
+    ''' <param name="model">已加载的 ONNX 模型。</param>
+    ''' <param name="options">导入选项。</param>
+    ''' <returns>可继续推理的 <see cref="MultiHeadNetwork"/>。</returns>
+    Public Function ToMultiHeadNetwork(model As OnnxModel, Optional options As OnnxImportOptions = Nothing) As MultiHeadNetwork
+        If model Is Nothing Then
+            Throw New ArgumentNullException(NameOf(model))
+        End If
+
+        If options Is Nothing Then
+            options = New OnnxImportOptions()
+        End If
+
+        Dim architecture As String = Nothing
+
+        If Not model.Metadata.TryGetValue("architecture", architecture) OrElse architecture <> "multi_head" Then
+            Throw New NotSupportedException("该 ONNX 模型不是由 MultiHeadNetwork 导出的多输出计算图")
+        End If
+
+        Dim trunkNodes As Integer = Integer.Parse(model.Metadata("trunk_nodes"))
+        Dim headNames As String() = model.Metadata("heads").Split(";"c, StringSplitOptions.RemoveEmptyEntries)
+        Dim headWeights As String() = If(model.Metadata.ContainsKey("head_weights"),
+                                         model.Metadata("head_weights").Split(";"c, StringSplitOptions.RemoveEmptyEntries),
+                                         New String() {})
+
+        Dim inputs As ValueInfoProto() = model.Inputs
+
+        If inputs.Length <> 1 Then
+            Throw New NotSupportedException($"只支持单输入的计算图，当前模型有 {inputs.Length} 个输入")
+        End If
+
+        Dim def As New OutputDefinition()
+        Dim inputDims As Integer() = inputs(0).GetDims().Select(Function(v) CInt(v)).ToArray()
+        Dim inputLayer As InputLayer = CreateInputLayer(def, inputDims, inputs(0).Name)
+        Dim nodes As List(Of NodeProto) = model.Graph.Node.ToList()
+        Dim consts As New Dictionary(Of String, OnnxTensor)(StringComparer.Ordinal)
+
+        Dim trunkLayers As New List(Of Layer) From {inputLayer}
+        Dim flattenShape As OutputDefinition = Nothing
+        Dim channelLast As Boolean = False
+        Dim mean As Double() = Nothing
+        Dim scale As Double() = Nothing
+
+        For i As Integer = 1 To trunkNodes - 1
+            Call ReadNodeLayer(nodes(i), model, options, consts, def, flattenShape, channelLast, mean, scale, trunkLayers)
+        Next
+
+        Dim trunkBuilder As New LayerBuilder(initialized:=True)
+
+        For Each layer As Layer In trunkLayers
+            Call trunkBuilder.add(layer)
+        Next
+
+        Dim trunkGeo As New OutputDefinition(def.outX, def.outY, def.depth)
+        Dim endIndices As New List(Of Integer)
+
+        For Each headName As String In headNames
+            Dim idx As Integer = nodes.FindIndex(
+                Function(n) n.OpType = "Identity" AndAlso n.Output.Count > 0 AndAlso n.Output(0) = headName)
+
+            If idx < 0 Then
+                Throw New InvalidDataException($"ONNX 图中找不到 head 输出节点 '{headName}'")
+            End If
+
+            Call endIndices.Add(idx)
+        Next
+
+        Dim heads As New List(Of NetworkHead)
+        Dim startIndex As Integer = trunkNodes
+
+        For h As Integer = 0 To headNames.Length - 1
+            Dim headDef As New OutputDefinition(trunkGeo.outX, trunkGeo.outY, trunkGeo.depth)
+            Dim headFlatten As OutputDefinition = Nothing
+            Dim headChannelLast As Boolean = False
+            Dim headMean As Double() = Nothing
+            Dim headScale As Double() = Nothing
+            Dim body As New List(Of Layer)
+
+            For i As Integer = startIndex To endIndices(h) - 1
+                Call ReadNodeLayer(nodes(i), model, options, consts, headDef, headFlatten, headChannelLast, headMean, headScale, body)
+            Next
+
+            Dim weight As Double = 1.0
+
+            If h < headWeights.Length Then
+                Double.TryParse(headWeights(h), System.Globalization.NumberStyles.Float,
+                                System.Globalization.CultureInfo.InvariantCulture, weight)
+            End If
+
+            Call heads.Add(New NetworkHead With {
+                .Name = headNames(h),
+                .Layers = body.ToArray(),
+                .Loss = New RegressionLayer(headDef),
+                .Weight = weight
+            })
+
+            startIndex = endIndices(h) + 1
+        Next
+
+        Return New MultiHeadNetwork(trunkBuilder, heads)
+    End Function
+
+    ''' <summary>从 ONNX 文件还原共享 trunk 多 head 网络。</summary>
+    Public Function LoadMultiHead(path As String, Optional options As OnnxImportOptions = Nothing) As MultiHeadNetwork
+        Return ToMultiHeadNetwork(OnnxModel.Load(path), options)
+    End Function
+
+    ''' <summary>解释单个 ONNX 节点，并把对应的 CNN 层追加到 <paramref name="layers"/>。</summary>
+    Private Sub ReadNodeLayer(node As NodeProto, model As OnnxModel, options As OnnxImportOptions,
+                              consts As Dictionary(Of String, OnnxTensor),
+                              def As OutputDefinition,
+                              ByRef flattenShape As OutputDefinition,
+                              ByRef channelLast As Boolean,
+                              ByRef mean As Double(),
+                              ByRef scale As Double(),
+                              ByRef layers As List(Of Layer))
+        Dim op As String = If(node.OpType, "").ToLowerInvariant()
+
+        Select Case op
+            Case "sub", "div"
+                If Not options.FoldNormalizer Then
+                    Throw New OnnxUnsupportedOperatorException(
+                        node, "计算图以输入归一化开头，但导入了 FoldNormalizer = False，无法还原该层")
+                End If
+
+                Dim operand As OnnxTensor = ResolveTensor(model, consts, node.Input(1), node)
+
+                If op = "sub" Then
+                    mean = operand.Data
+                Else
+                    scale = operand.Data
+                End If
+
+            Case "transpose"
+                Dim perm As Integer() = NodeAttributes.GetInts(node, "perm")
+
+                If perm.Length = 4 AndAlso perm(0) = 0 AndAlso perm(1) = 2 AndAlso perm(2) = 3 AndAlso perm(3) = 1 Then
+                    channelLast = True
+                Else
+                    Throw New OnnxUnsupportedOperatorException(node, $"只支持 NCHW -> NHWC 的转置，实际为 [{String.Join(", ", perm)}]")
+                End If
+
+            Case "flatten", "reshape"
+                flattenShape = New OutputDefinition(def.outX, def.outY, def.depth)
+
+            Case "identity", "dropout"
+                ' 恒等节点不产生层
+
+            Case "constant"
+                Dim values As OnnxTensor() = OnnxGraphEvaluator.Evaluate(node, New Dictionary(Of String, OnnxTensor))
+
+                If node.Output.Count > 0 Then
+                    consts(node.Output(0)) = values(0)
+                End If
+
+            Case "gemm"
+                Call layers.Add(ReadGemm(model, consts, node, def, flattenShape, channelLast, mean, scale))
+                mean = Nothing
+                scale = Nothing
+                flattenShape = Nothing
+
+            Case "conv"
+                Call layers.Add(ReadConvolution(model, consts, node, def))
+
+            Case "convtranspose"
+                Call layers.Add(ReadConvTranspose(model, consts, node, def))
+
+            Case "maxpool"
+                Call layers.Add(ReadMaxPool(node, def))
+
+            Case "relu"
+                Call layers.Add(New RectifiedLinearUnitsLayer())
+
+            Case "leakyrelu"
+                Call layers.Add(New LeakyReluLayer(NodeAttributes.GetFloat(node, "alpha", 0.01)))
+
+            Case "elu"
+                Call layers.Add(New EluLayer(NodeAttributes.GetFloat(node, "alpha", 1.0)))
+
+            Case "sigmoid"
+                Call layers.Add(New SigmoidLayer())
+
+            Case "tanh"
+                Call layers.Add(New TanhLayer())
+
+            Case "lrn"
+                Call layers.Add(ReadLRN(node))
+
+            Case "softmax"
+                Call layers.Add(New SoftMaxLayer(def))
+
+            Case Else
+                Throw New OnnxUnsupportedOperatorException(node)
+        End Select
+    End Sub
+
     Private Function CreateInputLayer(def As OutputDefinition, dims As Integer(), name As String) As InputLayer
         Select Case dims.Length
             Case 0
