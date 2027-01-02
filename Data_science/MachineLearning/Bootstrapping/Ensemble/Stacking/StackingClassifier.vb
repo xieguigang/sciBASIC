@@ -194,25 +194,37 @@ Namespace Ensemble
                 oof(i) = New Double(metaWidth - 1) {}
             Next
 
-            ' 每个基模型都在 K 折上训练，只为「测试折」写 OOF 预测
-            For l As Integer = 0 To learners.Length - 1
-                For Each testIndex As Integer() In foldIndex
-                    Dim trainIndex As Integer() = CrossValidation.Complement(n, testIndex)
-                    Dim xTrain As Double()() = BootstrapSampler.Resample(x, trainIndex)
-                    Dim yTrain As Integer() = BootstrapSampler.Resample(yIndex, trainIndex)
-                    Dim model As IClassifier = learners(l).Fit(xTrain, yTrain, encoder.Classes)
+            ' 每个基模型都在 K 折上训练，只为「测试折」写 OOF 预测。
+            ' 所有 (learner, fold) 组合相互独立（各自构造模型、写 oof 的不相交单元格），
+            ' 在并行训练外层按类并行的基础上进一步占满多核服务器。
+            Dim foldCount As Integer = foldIndex.Length
+            Dim foldTrainIndex As Integer()() = New Integer(foldCount - 1)() {}
 
-                    For Each i As Integer In testIndex
-                        Dim aligned As Double() = ProbabilityMath.AlignTo(
-                            model.PredictProbability(x(i)), model.Classes, encoder.Classes)
-                        Dim offset As Integer = l * classCount
+            For f As Integer = 0 To foldCount - 1
+                foldTrainIndex(f) = CrossValidation.Complement(n, foldIndex(f))
+            Next
 
-                        For k As Integer = 0 To classCount - 1
-                            oof(i)(offset + k) = aligned(k)
-                        Next
+            Dim jobCount As Integer = learners.Length * foldCount
+
+            Call System.Threading.Tasks.Parallel.For(0, jobCount, Sub(ix)
+                Dim l As Integer = ix \ foldCount
+                Dim f As Integer = ix Mod foldCount
+                Dim testIndex As Integer() = foldIndex(f)
+                Dim trainIndex As Integer() = foldTrainIndex(f)
+                Dim xTrain As Double()() = BootstrapSampler.Resample(x, trainIndex)
+                Dim yTrain As Integer() = BootstrapSampler.Resample(yIndex, trainIndex)
+                Dim model As IClassifier = learners(l).Fit(xTrain, yTrain, encoder.Classes)
+                Dim offset As Integer = l * classCount
+
+                For Each i As Integer In testIndex
+                    Dim aligned As Double() = ProbabilityMath.AlignTo(
+                        model.PredictProbability(x(i)), model.Classes, encoder.Classes)
+
+                    For k As Integer = 0 To classCount - 1
+                        oof(i)(offset + k) = aligned(k)
                     Next
                 Next
-            Next
+            End Sub)
 
             metaFitted = meta.Fit(oof, yIndex, encoder.Classes)
 

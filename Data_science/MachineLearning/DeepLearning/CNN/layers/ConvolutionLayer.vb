@@ -88,6 +88,14 @@ Namespace CNN.layers
         Friend filters As DataBlock()
         Friend biases As DataBlock
 
+        ''' <summary>
+        ''' Enables the per-output-channel <c>Parallel.For</c> inside filter packing/unpacking.
+        ''' When many independent network replicas are trained concurrently (data-parallel BSP),
+        ''' set this to <c>False</c> so every replica uses a single thread and nested thread-pool
+        ''' work never starves the pool.
+        ''' </summary>
+        Public Shared Property ParallelFilters As Boolean = True
+
         ''' <summary>Gets the filter and bias parameter blocks of this layer.</summary>
         Public Overridable ReadOnly Iterator Property BackPropagationResult As IEnumerable(Of BackPropResult) Implements Layer.BackPropagationResult
             Get
@@ -266,18 +274,27 @@ Namespace CNN.layers
             ' 各通道写入位置互不相交，因此不需要锁。
             ' 这是纯数据重排（带宽受限），搬 GPU 不会有收益，
             ' 并行是这个四重循环唯一真实的加速来源。
-            tpl.Parallel.For(0, OutC,
-                Sub(d As Integer)
-                    Dim src = filters(d).w
+            ' 当大量独立网络副本（数据并行 BSP）并发训练时关闭本层并行，
+            ' 由外层副本级并行占满 CPU 核，避免嵌套线程池工作互相饿死。
+            Dim body As Action(Of Integer) = Sub(d As Integer)
+                Dim src = filters(d).w
 
-                    For kh As Integer = 0 To sy - 1
-                        For kw As Integer = 0 To sx - 1
-                            For c As Integer = 0 To inDepth - 1
-                                w(((kh * sx + kw) * inDepth + c) * OutC + d) = src((sx * kh + kw) * inDepth + c)
-                            Next
+                For kh As Integer = 0 To sy - 1
+                    For kw As Integer = 0 To sx - 1
+                        For c As Integer = 0 To inDepth - 1
+                            w(((kh * sx + kw) * inDepth + c) * OutC + d) = src((sx * kh + kw) * inDepth + c)
                         Next
                     Next
-                End Sub)
+                Next
+            End Sub
+
+            If ParallelFilters Then
+                tpl.Parallel.For(0, OutC, body)
+            Else
+                For d As Integer = 0 To OutC - 1
+                    Call body(d)
+                Next
+            End If
 
             Return dst
         End Function
@@ -298,20 +315,27 @@ Namespace CNN.layers
 
             ' 同样按输出通道并行：每个通道只写自己的 filters(d).dw，互不重叠。
             ' 循环体是**累加**而不是赋值（见上文说明），并行化不改变这一语义。
-            tpl.Parallel.For(0, OutC,
-                Sub(d As Integer)
-                    Dim dst = filters(d).dw
+            Dim body As Action(Of Integer) = Sub(d As Integer)
+                Dim dst = filters(d).dw
 
-                    For kh As Integer = 0 To sy - 1
-                        For kw As Integer = 0 To sx - 1
-                            For c As Integer = 0 To inDepth - 1
-                                dst((sx * kh + kw) * inDepth + c) += src(((kh * sx + kw) * inDepth + c) * OutC + d)
-                            Next
+                For kh As Integer = 0 To sy - 1
+                    For kw As Integer = 0 To sx - 1
+                        For c As Integer = 0 To inDepth - 1
+                            dst((sx * kh + kw) * inDepth + c) += src(((kh * sx + kw) * inDepth + c) * OutC + d)
                         Next
                     Next
+                Next
 
-                    Call filters(d).MarkGradientModified()
-                End Sub)
+                Call filters(d).MarkGradientModified()
+            End Sub
+
+            If ParallelFilters Then
+                tpl.Parallel.For(0, OutC, body)
+            Else
+                For d As Integer = 0 To OutC - 1
+                    Call body(d)
+                Next
+            End If
         End Sub
 
         ''' <summary>
