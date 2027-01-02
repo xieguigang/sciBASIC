@@ -584,7 +584,7 @@ Namespace Compute
 
             Dim totalOps = CType(batch, Long) * outH * outW * outC * filtH * filtW * inC
 
-            If totalOps < ConvParallelThreshold Then
+            If SimdParallel.IsParallelSuppressed OrElse totalOps < ConvParallelThreshold Then
                 Return MyBase.Conv2D(x, filters, bias, stride, padding)
             End If
 
@@ -653,7 +653,7 @@ Namespace Compute
 
             Dim totalOps = CType(batch, Long) * outH * outW * outC * filtH * filtW * inC
 
-            If totalOps < ConvParallelThreshold Then
+            If SimdParallel.IsParallelSuppressed OrElse totalOps < ConvParallelThreshold Then
                 Return MyBase.Conv2DBackwardFilter(gradOutput, x, filterShape, stride, padding)
             End If
 
@@ -732,7 +732,7 @@ Namespace Compute
 
             Dim totalOps = CType(batch, Long) * outH * outW * outC * filtH * filtW * inC
 
-            If totalOps < ConvParallelThreshold Then
+            If SimdParallel.IsParallelSuppressed OrElse totalOps < ConvParallelThreshold Then
                 Return MyBase.Conv2DBackwardInput(gradOutput, filters, inputShape, stride, padding)
             End If
 
